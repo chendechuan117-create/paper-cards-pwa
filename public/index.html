@@ -16,15 +16,15 @@
   <div id="app">
     <!-- 主卡片流视图 (100vw × 100dvh, 严禁内部纵向滚动) -->
     <main id="feed-view" aria-label="实证微卡片阅读流">
-      <!-- 顶栏 -->
+      <!-- 顶栏：主干实证 / 前沿探索 双栏物理分流 + 多维客观筛选 -->
       <header id="top-bar">
-        <div class="tier-pills" role="tablist" aria-label="证据档位筛选">
-          <button class="tier-pill active" data-tier="全部" role="tab" aria-selected="true">全部</button>
-          <button class="tier-pill" data-tier="稳健" role="tab" aria-selected="false">稳健</button>
-          <button class="tier-pill" data-tier="激进" role="tab" aria-selected="false">激进</button>
+        <div class="tier-pills" role="tablist" aria-label="实证分栏切换">
+          <button class="tier-pill active" data-tier="主干实证" role="tab" aria-selected="true">主干实证</button>
+          <button class="tier-pill pill-explore" data-tier="前沿探索" role="tab" aria-selected="false">前沿探索</button>
+          <button id="btn-feed-filter" class="filter-pill-btn" type="button" aria-expanded="false">筛选</button>
         </div>
         <div class="top-actions">
-          <button id="btn-open-pool" class="pool-pill" type="button" aria-label="打开便签池">
+          <button id="btn-open-pool" class="pool-pill" type="button" aria-label="打开文献便签池">
             便签 · <span id="pool-count">0</span>
           </button>
           <div class="menu-wrap">
@@ -45,12 +45,39 @@
         </div>
       </header>
 
+      <!-- 主流多维客观筛选抽屉（按受试人群与8大主题过滤，零主观干预） -->
+      <div id="feed-filter-panel" class="feed-filter-panel hidden" role="region" aria-label="多维客观筛选面板">
+        <div class="ff-row">
+          <span class="ff-title">分栏范围</span>
+          <div class="ff-chips" id="ff-lane-chips">
+            <button type="button" class="ff-chip active" data-ff-lane="主干实证">主干实证 (Meta/大样本)</button>
+            <button type="button" class="ff-chip" data-ff-lane="前沿探索">前沿探索 (小样本/特殊条件)</button>
+            <button type="button" class="ff-chip" data-ff-lane="全部">合并全部</button>
+          </div>
+        </div>
+        <div class="ff-row">
+          <span class="ff-title">受试人群（可多选，空选即包含当前栏全部人群）</span>
+          <div class="ff-chips" id="ff-pop-chips"></div>
+        </div>
+        <div class="ff-row">
+          <span class="ff-title">主题领域（可多选并集）</span>
+          <div class="ff-chips" id="ff-tag-chips"></div>
+        </div>
+        <div class="ff-actions">
+          <span id="ff-match-count" class="ff-count">当前匹配 0 篇</span>
+          <div class="ff-btn-group">
+            <button id="btn-ff-reset" type="button" class="filter-util-btn">重置筛选</button>
+            <button id="btn-ff-close" type="button" class="pri-btn ff-done-btn">完成</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 卡片舞台：仅执行 80ms 原地透明度瞬切 -->
       <section id="card-stage" class="card-stage" aria-live="polite">
-        <!-- 单行防坑标签槽 -->
+        <!-- 单行客观文献档案标 -->
         <div id="card-meta-slot" class="meta-slot">
-          <span id="card-tier-badge" class="badge badge-robust">稳健</span>
-          <span id="card-type-badge" class="badge badge-type type-gain">实操增效</span>
+          <span id="card-tier-badge" class="badge badge-robust">主干实证</span>
+          <span id="card-design-badge" class="badge badge-design">荟萃分析</span>
           <span id="card-sample-badge" class="sample-badge">加载中...</span>
           <span class="meta-right">
             <span id="card-status-flag" class="status-flag">未读</span>
@@ -58,27 +85,27 @@
           </span>
         </div>
 
-        <!-- 首句黄金锚点：绝对锁定 top: 88px -->
-        <h1 id="card-headline" class="headline-anchor">正在载入实证题库...</h1>
+        <!-- 首句黄金锚点：绝对锁定 top: 88px（纪实对比陈述，禁用祈使宣传句） -->
+        <h1 id="card-headline" class="headline-anchor">正在载入文献库...</h1>
 
-        <!-- 四大封闭决策母版动态三栏与出处区（隐藏实验室受试与对照黑话，退居幕后供 AI 审查） -->
+        <!-- 零观点原文两栏拆包区（Methods 试验对照 + Results 实测数据） -->
         <div id="card-facts-zone" class="facts-zone">
+          <div id="explore-warning-bar" class="explore-warning-bar hidden">
+            ⚠️ 前沿探索记录 · 尚未形成广泛共识，非日常行动建议
+          </div>
           <div id="slot-row-1" class="fact-row">
-            <span id="slot-label-1" class="fact-label">能解决啥</span>
-            <p id="slot-val-1" class="fact-value">—</p>
+            <span id="slot-label-1" class="fact-label">试验与对照（原摘要 Methods 直译）</span>
+            <p id="slot-val-1" class="fact-value fact-method">—</p>
           </div>
-          <div id="slot-row-2" class="fact-row">
-            <span id="slot-label-2" class="fact-label">上手成本</span>
-            <p id="slot-val-2" class="fact-value">—</p>
-          </div>
-          <div id="slot-row-3" class="fact-row is-caution">
-            <span id="slot-label-3" class="fact-label">避坑红线</span>
-            <p id="slot-val-3" class="fact-value">—</p>
+          <div id="slot-row-2" class="fact-row fact-result-row">
+            <span id="slot-label-2" class="fact-label">实测数据（原摘要 Results 直译）</span>
+            <p id="slot-val-2" class="fact-value fact-result">—</p>
           </div>
           <div class="tags-citation-row">
             <div id="card-tags" class="card-tags"></div>
             <div id="card-citation" class="card-citation"></div>
           </div>
+          <div id="card-caveat-bar" class="caveat-bar">学术文献客观参数摘录，非医疗或行动建议</div>
         </div>
 
         <!-- 个人批注槽（已移除鸡肋评论预留与禁忌按钮，聚焦执行时间窗与个人体感） -->
@@ -132,7 +159,7 @@
     <section id="pool-sheet" class="pool-sheet" aria-hidden="true" aria-label="便签池与外部 AI 编译器">
       <div class="sheet-header">
         <div class="sheet-title-wrap">
-          <h2>便签池 &amp; AI 编译器</h2>
+          <h2>文献便签池 &amp; 参数导出</h2>
           <span id="pool-stats" class="pool-stats">已选 0 条 · 约 0 tokens</span>
         </div>
         <div class="sheet-header-actions">
@@ -151,13 +178,13 @@
         <div id="global-search-results" class="global-search-results"></div>
       </div>
 
-      <!-- 档位 + 7大标签多选并集筛选 -->
+      <!-- 分栏 + 8大标签多选并集筛选 -->
       <div class="sheet-filters">
         <div class="sheet-tier-row">
-          <span class="filter-label">档位：</span>
+          <span class="filter-label">分栏：</span>
           <button class="sheet-tier-pill active" data-pool-tier="全部" type="button">全部</button>
-          <button class="sheet-tier-pill" data-pool-tier="稳健" type="button">稳健</button>
-          <button class="sheet-tier-pill" data-pool-tier="激进" type="button">激进</button>
+          <button class="sheet-tier-pill" data-pool-tier="主干实证" type="button">主干实证</button>
+          <button class="sheet-tier-pill" data-pool-tier="前沿探索" type="button">前沿探索</button>
           <button id="btn-toggle-gap-input" class="filter-util-btn gap-trigger-btn hidden" type="button">? 记下跨卡疑问</button>
           <button id="btn-select-all-visible" class="filter-util-btn" type="button">全选可见</button>
         </div>
@@ -214,7 +241,7 @@
         </div>
         <div class="compiler-actions">
           <button id="btn-preview-md" class="sec-btn" type="button">预览文本</button>
-          <button id="btn-copy-md" class="pri-btn" type="button">一键复制 AI 数据包</button>
+          <button id="btn-copy-md" class="pri-btn" type="button">复制文献参数包</button>
         </div>
       </div>
     </section>

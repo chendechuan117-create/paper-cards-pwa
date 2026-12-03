@@ -12,25 +12,21 @@
     '#饮食策略',
     '#补剂摄入',
     '#冷热暴露',
-    '#认知专注'
+    '#认知专注',
+    '#用眼体态'
   ];
 
-  const ARCHETYPE_META = {
-    '实操增效': { badgeClass: 'type-gain', rowClasses: ['', '', 'is-caution'] },
-    '反向排雷': { badgeClass: 'type-hazard', rowClasses: ['', 'is-hazard', 'is-solution'] },
-    '平替省流': { badgeClass: 'type-swap', rowClasses: ['', '', 'is-caution'] },
-    '剂量边界': { badgeClass: 'type-bound', rowClasses: ['', '', 'is-caution'] }
-  };
+  const POP_CATEGORIES = [
+    '常规成人',
+    '运动训练者',
+    '超重/亚健康',
+    '中老年',
+    '特种/极限环境',
+    '动物/细胞'
+  ];
 
-  function getCardSlots(card) {
-    if (card && Array.isArray(card.slots) && card.slots.length === 3) {
-      return card.slots;
-    }
-    return [
-      { label: '能解决啥', text: (card && card.subject) || '—' },
-      { label: '上手成本', text: (card && card.protocol) || '—' },
-      { label: '避坑红线', text: (card && card.boundary) || '—' }
-    ];
+  function normalizeLane(raw) {
+    return raw === '前沿探索' || raw === '激进' ? '前沿探索' : '主干实证';
   }
 
   const CONFLICT_AXIS_LABELS = {
@@ -77,7 +73,9 @@
     cards: [],
     queue: [],
     currentIndex: 0,
-    feedTier: '全部',
+    feedTier: '主干实证',
+    feedPopSet: new Set(),
+    feedTagSet: new Set(),
     poolTier: '全部',
     selectedPoolTags: new Set(),
     checkedPoolIds: new Set(),
@@ -377,10 +375,83 @@
     return result;
   }
 
+  function syncTopLaneButtons() {
+    document.querySelectorAll('.tier-pill').forEach((btn) => {
+      const isMatch = btn.dataset.tier === state.feedTier;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-selected', String(isMatch));
+    });
+    const filterBtn = $('btn-feed-filter');
+    if (filterBtn) {
+      const hasExtra = state.feedTier === '全部' || state.feedPopSet.size > 0 || state.feedTagSet.size > 0;
+      filterBtn.classList.toggle('has-filter', hasExtra);
+      filterBtn.textContent = hasExtra ? '筛选 · 已启用' : '筛选';
+    }
+  }
+
+  function renderFeedFilterPanel() {
+    const panel = $('feed-filter-panel');
+    if (!panel) return;
+
+    document.querySelectorAll('#ff-lane-chips .ff-chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.ffLane === state.feedTier);
+    });
+
+    const popWrap = $('ff-pop-chips');
+    if (popWrap) {
+      popWrap.innerHTML = '';
+      POP_CATEGORIES.forEach((pop) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `ff-chip${state.feedPopSet.has(pop) ? ' active' : ''}`;
+        b.textContent = pop;
+        b.addEventListener('click', () => {
+          if (state.feedPopSet.has(pop)) state.feedPopSet.delete(pop);
+          else state.feedPopSet.add(pop);
+          rebuildQueue(null);
+          renderCurrentCard(true);
+          renderFeedFilterPanel();
+        });
+        popWrap.appendChild(b);
+      });
+    }
+
+    const tagWrap = $('ff-tag-chips');
+    if (tagWrap) {
+      tagWrap.innerHTML = '';
+      ALLOWED_TAGS.forEach((tag) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `ff-chip${state.feedTagSet.has(tag) ? ' active' : ''}`;
+        b.textContent = tag;
+        b.addEventListener('click', () => {
+          if (state.feedTagSet.has(tag)) state.feedTagSet.delete(tag);
+          else state.feedTagSet.add(tag);
+          rebuildQueue(null);
+          renderCurrentCard(true);
+          renderFeedFilterPanel();
+        });
+        tagWrap.appendChild(b);
+      });
+    }
+
+    const cntEl = $('ff-match-count');
+    if (cntEl) {
+      cntEl.textContent = `当前筛选匹配 ${state.queue.length} / ${state.cards.length} 篇文献`;
+    }
+    syncTopLaneButtons();
+  }
+
   function rebuildQueue(preserveCurrentId = null) {
     const filtered = state.cards.filter((c) => {
-      if (state.feedTier === '全部') return true;
-      return c.tier === state.feedTier;
+      const cLane = normalizeLane(c.lane || c.tier);
+      if (state.feedTier !== '全部' && cLane !== state.feedTier) return false;
+      if (state.feedPopSet.size > 0 && !state.feedPopSet.has(c.popCategory || '常规成人')) return false;
+      if (state.feedTagSet.size > 0) {
+        const hit = (c.tags || []).some((t) => state.feedTagSet.has(t));
+        if (!hit) return false;
+      }
+      return true;
     });
 
     const unread = [];
@@ -403,6 +474,7 @@
     orderedUnread = diversifyOrderedCards(orderedUnread);
 
     state.queue = orderedUnread.concat(read);
+    syncTopLaneButtons();
 
     if (preserveCurrentId) {
       const canonId = resolveCanonicalCardId(preserveCurrentId);
@@ -424,19 +496,23 @@
       showToast(`未在当前题库找到卡片 #${cardId}`);
       return false;
     }
-    if (state.feedTier !== '全部' && target.tier !== state.feedTier) {
-      state.feedTier = '全部';
-      document.querySelectorAll('.tier-pill').forEach((btn) => {
-        const isAll = btn.dataset.tier === '全部';
-        btn.classList.toggle('active', isAll);
-        btn.setAttribute('aria-selected', String(isAll));
-      });
+    const targetLane = normalizeLane(target.lane || target.tier);
+    if (state.feedTier !== '全部' && state.feedTier !== targetLane) {
+      state.feedTier = targetLane;
     }
+    if (state.feedPopSet.size > 0 && !state.feedPopSet.has(target.popCategory || '常规成人')) {
+      state.feedPopSet.clear();
+    }
+    if (state.feedTagSet.size > 0 && !(target.tags || []).some((t) => state.feedTagSet.has(t))) {
+      state.feedTagSet.clear();
+    }
+    const ffPanel = $('feed-filter-panel');
+    if (ffPanel) ffPanel.classList.add('hidden');
     rebuildQueue(target.id);
     closePoolSheet();
     closeAbstractDrawer();
     renderCurrentCard(true);
-    showToast(`已跳转至实证卡 #${target.id}`);
+    showToast(`已跳转至文献卡 #${target.id}`);
     return true;
   }
 
@@ -448,45 +524,49 @@
   function renderCurrentCard(animateFlash = false) {
     const card = currentCard();
     const stage = $('card-stage');
+    const feedView = $('feed-view');
     clearTimeout(state.exposureTimer);
 
     const paint = () => {
       updatePoolCountBadge();
       if (!card) {
+        if (feedView) feedView.classList.remove('is-explore-card');
         $('card-tier-badge').textContent = '空';
-        const typeBadge = $('card-type-badge');
-        if (typeBadge) {
-          typeBadge.textContent = '无';
-          typeBadge.className = 'badge badge-type type-gain';
-        }
-        $('card-sample-badge').textContent = '当前档位暂无卡片';
-        $('card-headline').textContent = '请切换顶部档位或先生成 cards_pack.json';
-        $('slot-label-1').textContent = '能解决啥';
-        $('slot-label-2').textContent = '上手成本';
-        $('slot-label-3').textContent = '避坑红线';
+        const dBadge = $('card-design-badge');
+        if (dBadge) dBadge.textContent = '无匹配';
+        $('card-sample-badge').textContent = '当前筛选下暂无卡片';
+        $('card-headline').textContent = '当前筛选条件无匹配文献，请点击顶栏「筛选」重置条件';
+        const expBar = $('explore-warning-bar');
+        if (expBar) expBar.classList.add('hidden');
+        $('slot-label-1').textContent = '试验与对照（原摘要 Methods 直译）';
+        $('slot-label-2').textContent = '实测数据（原摘要 Results 直译）';
         $('slot-val-1').textContent = '—';
         $('slot-val-2').textContent = '—';
-        $('slot-val-3').textContent = '—';
         $('card-tags').innerHTML = '';
         $('card-citation').textContent = '';
+        const cav = $('card-caveat-bar');
+        if (cav) cav.textContent = '学术文献客观参数摘录，非医疗或行动建议';
         $('card-index-flag').textContent = '0/0';
         return;
       }
 
       const st = getItemState(card.id);
-      const tierBadge = $('card-tier-badge');
-      tierBadge.textContent = card.tier;
-      tierBadge.className = `badge ${card.tier === '稳健' ? 'badge-robust' : 'badge-radical'}`;
-
-      const cType = ARCHETYPE_META[card.cardType] ? card.cardType : '实操增效';
-      const typeMeta = ARCHETYPE_META[cType];
-      const typeBadge = $('card-type-badge');
-      if (typeBadge) {
-        typeBadge.textContent = cType;
-        typeBadge.className = `badge badge-type ${typeMeta.badgeClass}`;
+      const cLane = normalizeLane(card.lane || card.tier);
+      const isExplore = cLane === '前沿探索';
+      if (feedView) {
+        feedView.classList.toggle('is-explore-card', isExplore);
       }
 
-      $('card-sample-badge').textContent = card.sampleBadge || '';
+      const tierBadge = $('card-tier-badge');
+      tierBadge.textContent = cLane;
+      tierBadge.className = `badge ${isExplore ? 'badge-explore' : 'badge-robust'}`;
+
+      const designBadge = $('card-design-badge');
+      if (designBadge) {
+        designBadge.textContent = card.designBadge || '实证研究';
+      }
+
+      $('card-sample-badge').textContent = card.popBadge || card.sampleBadge || '';
       $('card-index-flag').textContent = `${state.currentIndex + 1}/${state.queue.length}`;
 
       const statusFlag = $('card-status-flag');
@@ -503,34 +583,31 @@
       // Golden anchor headline (strictly locked at top: 88px)
       $('card-headline').textContent = card.headline || '';
 
-      // Dynamic 3-slot human decision template
-      const slots = getCardSlots(card);
-      slots.forEach((slot, idx) => {
-        const rowEl = $(`slot-row-${idx + 1}`);
-        const lblEl = $(`slot-label-${idx + 1}`);
-        const valEl = $(`slot-val-${idx + 1}`);
-        if (rowEl) {
-          const extraCls = typeMeta.rowClasses[idx];
-          rowEl.className = extraCls ? `fact-row ${extraCls}` : 'fact-row';
+      // Persistent crimson warning banner for Frontier Exploration cards
+      const expBar = $('explore-warning-bar');
+      if (expBar) {
+        if (isExplore) {
+          const reasonHead = String(card.caveatNote || '').split('｜')[0] || '小样本或特殊条件试验记录 · 尚未形成广泛共识';
+          expBar.textContent = `⚠️ ${reasonHead}（非日常行动建议）`;
+          expBar.classList.remove('hidden');
+        } else {
+          expBar.classList.add('hidden');
         }
-        if (lblEl) lblEl.textContent = slot.label || '';
-        if (valEl) {
-          valEl.textContent = '';
-          const rawTxt = String(slot.text || '—');
-          const costMatch = idx === 1 && cType === '实操增效'
-            ? rawTxt.match(/^(\[(?:零成本|改习惯|需补剂|需器械)\])\s*(.*)$/)
-            : null;
-          if (costMatch) {
-            const chip = document.createElement('span');
-            chip.className = 'cost-chip';
-            chip.textContent = costMatch[1];
-            valEl.appendChild(chip);
-            valEl.appendChild(document.createTextNode(costMatch[2] || ''));
-          } else {
-            valEl.textContent = rawTxt;
-          }
-        }
-      });
+      }
+
+      // Zero-opinion 2-box extractive data ledger
+      $('slot-label-1').textContent = '试验与对照（原摘要 Methods 直译）';
+      $('slot-label-2').textContent = '实测数据（原摘要 Results 直译）';
+      $('slot-val-1').textContent = card.methodText || card.protocol || '—';
+      $('slot-val-2').textContent = card.resultText || card.boundary || '—';
+
+      const cavBar = $('card-caveat-bar');
+      if (cavBar) {
+        const rawCav = String(card.caveatNote || '学术文献客观参数摘录，非医疗或行动建议');
+        cavBar.textContent = isExplore && rawCav.includes('｜')
+          ? rawCav.split('｜').slice(1).join('｜')
+          : rawCav;
+      }
 
       const tagsEl = $('card-tags');
       tagsEl.innerHTML = '';
@@ -752,7 +829,8 @@
   function getFilteredPoolCards() {
     const pool = getPoolCards();
     return pool.filter((c) => {
-      if (state.poolTier !== '全部' && c.tier !== state.poolTier) return false;
+      const cLane = normalizeLane(c.lane || c.tier);
+      if (state.poolTier !== '全部' && cLane !== state.poolTier) return false;
       if (state.selectedPoolTags.size > 0) {
         const cardTags = c.tags || [];
         const hit = cardTags.some((t) => state.selectedPoolTags.has(t));
@@ -1290,18 +1368,17 @@
     );
 
     const lines = [];
-    // 1. 系统角色与循证排期指令头（适配 ChatGPT / Claude / DeepSeek 等严谨模型，讲清学术依据来源）
-    lines.push('# 循证文献参数整合与日程统筹数据包（外部 AI 编译指令）');
+    // 1. 中立合规文献参数包说明头（纯客观研究参数摘录与外部工具交叉核查说明）
+    lines.push('# 同行评审文献客观参数汇总包（供个人笔记或外部工具交叉核查）');
     lines.push('');
-    lines.push('## 1. 任务定位与文献调用规范');
-    lines.push('本数据包内全部词条均提取自**公开同行评审学术期刊论文**，每条均附有确切作者、发表期刊与年份、研究设计（RCT / Meta分析等）、样本量以及可核验的 `PMID` / `DOI` 永久学术标识符（属于健康成人公开科研文献的参数整理与日程冲突统筹，非临床疾病医疗处方）。');
-    lines.push('请你扮演**循证运动与健康科学日程统筹专家**，严格依据下方各论文的原始受试条件与实验参数，编排一份无冲突的 **24 小时作息或周周期执行排表**：');
-    lines.push('- **严格引用文献来源**：排表中的每项建议须标注对应文献编号与来源简写（格式如 `[#APO_xxx｜PLOS One·2016]`）；凡超出原摘要实验条件的外推或保守折中，必须显式注明“机制推断”而非原实验结论。');
-    lines.push('- **交叉核对与生理拮抗排雷（必须执行）**：逐条核对原始实验剂量（mg/kg、温度、时长、组数）与时间窗，**主动揪出词条间的生理拮抗、营养吸收干扰或半衰期叠加冲突**（如：练后即刻冷水浸泡钝化肌肥大信号、咖啡因半衰期压缩慢波深睡、洋车前子壳粘性凝胶纤维延缓同期补剂吸收等），并给出明确错峰方案。');
-    lines.push('- **受试人群差异审查（AI 幕后职责）**：前端卡片已为人类读者隐去繁琐的受试者统计学描述，请你逐条核查下方词条附带的「AI 排表暗数据（原实验受试人群与精确方案）」。若某项实验局限于单一性别（如仅男性/仅女性）、特定年龄段或训练水平基线，请结合用户状态主动提示适配差异或剂量折算！');
-    lines.push('- **证据分级排布**：将 `[稳健]`（大样本 RCT / Meta 分析）作为日常核心主干；将 `[激进]`（小样本试探 / 极限剂量 / 相关性队列）列为「可选试探项」，注明安全上限、排除人群与监测指标。');
-    lines.push('- **证据空白探测**：交叉比对各卡片英文原摘要时，若两项干预之间存在现有实验尚未覆盖的“参数断层或中间值空白”，请在排表末尾单独列出 **`【证据空白提示】`**，明确指出哪两张卡之间缺乏直接实证数据支撑。');
-    lines.push('- **排表回执代码块（用于一键同步回本地卡片批注）**：请在整篇回答的最末尾单独附上一个 ```json 代码块，将每张卡片安排好的具体执行窗口/剂量浓缩为 `<=36字` 批注（并可选附上新发现的跨卡空白）：`{"notes":[{"id":"APO_xxx","note":"07:30晨起执行，练腿日跳过"}],"gaps":[{"anchorCardIds":["APO_xxx","APO_yyy"],"question":"跨卡参数疑问"}]}`。');
+    lines.push('## 1. 文献参数说明与交叉核查要求');
+    lines.push('本数据包内全部条目均忠实摘录自**公开同行评审学术期刊论文**，附有确切作者、期刊年份、研究设计（Meta分析 / RCT 等）、样本规模及可核验的 `PMID` / `DOI` 永久学术标识符（仅作公开科研文献客观参数整理，非医疗处方或平台推荐）。');
+    lines.push('若将本参数包交由外部分析工具进行日程错峰或文献对比，请遵循以下客观核查准则：');
+    lines.push('- **严格区分证据等级**：将 `[主干实证]`（多项荟萃分析或大样本常规成人 RCT）与 `[前沿探索]`（单篇小样本初探 / 特种环境 / 相关性观察队列 / 动物机制）严格区分，不得将小样本或特种环境记录夸大为普适结论，每处引用须标注 `[#APO_xxx｜期刊·年份]`。');
+    lines.push('- **交叉核对生理拮抗与半衰期冲突**：逐条核对原始实验剂量与时间窗，主动识别条目间的生理拮抗、吸收干扰或半衰期叠加冲突（如练后冷水浸泡钝化肌肥大信号、咖啡因半衰期影响夜间睡眠、粘性膳食纤维延缓同期营养素吸收等）。');
+    lines.push('- **受试样本边界核查**：逐条检查各文献的「受试样本与分类」，若原研究局限于特定性别、年龄段、运动水平或特种环境，请明确提示样本外推局限。');
+    lines.push('- **证据空白探测**：若两项研究之间存在现有实验尚未覆盖的中间参数或时间窗断层，请在末尾单独列出 **`【证据空白提示】`**。');
+    lines.push('- **排表回执代码块（可选，用于一键同步回本地卡片批注）**：若生成时间窗笔记，可在末尾附 ```json 代码块：`{"notes":[{"id":"APO_xxx","note":"<=36字个人备忘"}],"gaps":[{"anchorCardIds":["APO_xxx","APO_yyy"],"question":"跨文献参数疑问"}]}`。');
     if (activeProfileTags.length > 0) {
       lines.push(`- **个体化动态适配要求**：请结合用户当前启用的个人状态标签（${activeProfileTags.map((t) => '`' + t.text + '`').join('、')}），针对性折算剂量、调整作息窗口或规避敏感风险。`);
     }
@@ -1336,23 +1413,23 @@
       lines.push('');
     }
 
-    // 2. 已选实证词条与权威文献依据汇总
-    lines.push(`## 2. 已选实证词条与文献依据汇总（共 ${selected.length} 条主卡）`);
+    // 2. 已选文献客观参数汇总
+    lines.push(`## 2. 已选文献客观参数清单（共 ${selected.length} 篇主文献）`);
     if (selected.length === 0) {
-      lines.push('_（当前未勾选任何词条，请在便签池勾选后重新导出）_');
+      lines.push('_（当前未勾选任何文献，请在便签池勾选后重新导出）_');
     } else {
       selected.forEach((c, idx) => {
         const st = getItemState(c.id);
         const tagStr = (c.tags || []).join(' ');
-        const cType = c.cardType || '实操增效';
-        const slots = getCardSlots(c);
-        const slotSummary = slots.map((s) => `${s.label}：${s.text}`).join(' ｜ ');
+        const cLane = normalizeLane(c.lane || c.tier);
         const pmidPart = c.pmid ? ` | PMID: ${c.pmid}` : '';
         const doiPart = c.doiUrl ? ` | DOI: ${c.doiUrl}` : '';
-        lines.push(`${idx + 1}. **[#${c.id}] [${c.tier}·${cType}] ${c.headline}**`);
-        lines.push(`   - **文献依据**：${c.enAuthors || 'Authors'} (*${c.journal || 'Journal'}*，被引 ${Number(c.citedCount || 0)} 次) | 设计：${c.sampleBadge}${pmidPart}${doiPart}`);
-        lines.push(`   - **前台决策要点**：${tagStr} ｜ ${slotSummary}`);
-        lines.push(`   - **AI排表暗数据（原实验受试人群与精确方案）**：受试对象：${c.subject} ｜ 实验方案：${c.protocol}`);
+        lines.push(`${idx + 1}. **[#${c.id}] [${cLane}｜${c.designBadge || c.sampleBadge}] ${c.headline}**`);
+        lines.push(`   - **文献依据**：${c.enAuthors || 'Authors'} (*${c.journal || 'Journal'}*，被引 ${Number(c.citedCount || 0)} 次)${pmidPart}${doiPart}`);
+        lines.push(`   - **受试样本与分类**：${tagStr} ｜ 人群分类：${c.popCategory || '常规成人'}（${c.popBadge || c.subject}）`);
+        lines.push(`   - **试验与对照（Methods）**：${c.methodText || c.protocol}`);
+        lines.push(`   - **实测数据（Results）**：${c.resultText || c.boundary}`);
+        lines.push(`   - **原文披露边界**：${c.caveatNote || '学术文献客观参数摘录，非医疗或行动建议'}`);
         if (Array.isArray(c.supportingRefs) && c.supportingRefs.length > 0) {
           const suppBrief = c.supportingRefs
             .slice(0, 4)
@@ -1526,12 +1603,11 @@
       const pmidStr = String(c.pmid || '').toLowerCase();
       const hlStr = (c.headline || '').toLowerCase();
       const tagStr = (c.tags || []).join(' ').toLowerCase();
-      const slotBlob = getCardSlots(c).map((s) => `${s.label || ''} ${s.text || ''}`).join(' ').toLowerCase();
-      const bodyStr = `${c.cardType || ''} ${slotBlob} ${c.subject || ''} ${c.protocol || ''} ${c.boundary || ''} ${c.enTitle || ''} ${c.journal || ''}`.toLowerCase();
+      const bodyStr = `${c.designBadge || ''} ${c.popCategory || ''} ${c.popBadge || ''} ${c.methodText || ''} ${c.resultText || ''} ${c.subject || ''} ${c.protocol || ''} ${c.enTitle || ''} ${c.journal || ''}`.toLowerCase();
       const suppBlob = Array.isArray(c.supportingRefs)
         ? c.supportingRefs.map((r) => `${r.id || ''} ${r.pmid || ''} ${r.doi || ''} ${r.headline || ''} ${r.protocol || ''} ${r.enTitle || ''}`).join(' ').toLowerCase()
         : '';
-      const fullBlob = `${idStr} ${pmidStr} ${doiStr} ${c.tier || ''} ${hlStr} ${tagStr} ${bodyStr} ${suppBlob}`;
+      const fullBlob = `${idStr} ${pmidStr} ${doiStr} ${normalizeLane(c.lane || c.tier)} ${hlStr} ${tagStr} ${bodyStr} ${suppBlob}`;
 
       if (!terms.every((t) => fullBlob.includes(t))) continue;
 
@@ -1572,26 +1648,25 @@
 
     hits.forEach((card) => {
       const st = getItemState(card.id);
-      const cType = ARCHETYPE_META[card.cardType] ? card.cardType : '实操增效';
-      const slots = getCardSlots(card);
+      const cLane = normalizeLane(card.lane || card.tier);
       const item = document.createElement('div');
       item.className = 'search-hit-item';
 
       const top = document.createElement('div');
       top.className = 'pool-item-top';
       const tier = document.createElement('span');
-      tier.className = `badge ${card.tier === '稳健' ? 'badge-robust' : 'badge-radical'}`;
-      tier.textContent = card.tier;
-      const typeSpan = document.createElement('span');
-      typeSpan.className = `badge badge-type ${ARCHETYPE_META[cType].badgeClass}`;
-      typeSpan.textContent = cType;
+      tier.className = `badge ${cLane === '前沿探索' ? 'badge-explore' : 'badge-robust'}`;
+      tier.textContent = cLane;
+      const dSpan = document.createElement('span');
+      dSpan.className = 'badge badge-design';
+      dSpan.textContent = card.designBadge || card.popBadge || '实证';
       const cidBtn = document.createElement('button');
       cidBtn.type = 'button';
       cidBtn.className = 'pool-item-id';
       cidBtn.textContent = `#${card.id}`;
       cidBtn.addEventListener('click', () => jumpToCardById(card.id));
       top.appendChild(tier);
-      top.appendChild(typeSpan);
+      top.appendChild(dSpan);
       top.appendChild(cidBtn);
       (card.tags || []).forEach((t) => {
         const tp = document.createElement('span');
@@ -1606,7 +1681,7 @@
 
       const proto = document.createElement('div');
       proto.className = 'search-hit-proto';
-      proto.textContent = `${slots[1].label}：${slots[1].text}`;
+      proto.textContent = `实测：${card.resultText || card.protocol}`;
 
       const actions = document.createElement('div');
       actions.className = 'pool-item-actions';
@@ -1717,13 +1792,13 @@
 
       const top = document.createElement('div');
       top.className = 'pool-item-top';
+      const cLane = normalizeLane(card.lane || card.tier);
       const tier = document.createElement('span');
-      tier.className = `badge ${card.tier === '稳健' ? 'badge-robust' : 'badge-radical'}`;
-      tier.textContent = card.tier;
-      const cType = ARCHETYPE_META[card.cardType] ? card.cardType : '实操增效';
-      const typeSpan = document.createElement('span');
-      typeSpan.className = `badge badge-type ${ARCHETYPE_META[cType].badgeClass}`;
-      typeSpan.textContent = cType;
+      tier.className = `badge ${cLane === '前沿探索' ? 'badge-explore' : 'badge-robust'}`;
+      tier.textContent = cLane;
+      const dSpan = document.createElement('span');
+      dSpan.className = 'badge badge-design';
+      dSpan.textContent = card.designBadge || card.popBadge || '实证';
       const cidSpan = document.createElement('button');
       cidSpan.type = 'button';
       cidSpan.className = 'pool-item-id';
@@ -1731,7 +1806,7 @@
       cidSpan.title = '点击返回主视图查看此卡片';
       cidSpan.addEventListener('click', () => jumpToCardById(card.id));
       top.appendChild(tier);
-      top.appendChild(typeSpan);
+      top.appendChild(dSpan);
       top.appendChild(cidSpan);
       (card.tags || []).forEach((t) => {
         const tp = document.createElement('span');
@@ -1953,20 +2028,54 @@
   }
 
   function bindEvents() {
-    // Tier filter pills
+    // Dual-lane pills (主干实证 / 前沿探索) + Multi-dimensional Filter Panel
     document.querySelectorAll('.tier-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tier-pill').forEach((b) => {
-          b.classList.remove('active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
         state.feedTier = btn.dataset.tier;
+        const ffPanel = $('feed-filter-panel');
+        if (ffPanel) ffPanel.classList.add('hidden');
         rebuildQueue(null);
         renderCurrentCard(true);
       });
     });
+
+    const ffBtn = $('btn-feed-filter');
+    const ffPanel = $('feed-filter-panel');
+    if (ffBtn && ffPanel) {
+      ffBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = ffPanel.classList.contains('hidden');
+        ffPanel.classList.toggle('hidden', !willOpen);
+        ffBtn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) renderFeedFilterPanel();
+      });
+      document.querySelectorAll('#ff-lane-chips .ff-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.feedTier = chip.dataset.ffLane;
+          rebuildQueue(null);
+          renderCurrentCard(true);
+          renderFeedFilterPanel();
+        });
+      });
+      $('btn-ff-reset').addEventListener('click', () => {
+        state.feedTier = '主干实证';
+        state.feedPopSet.clear();
+        state.feedTagSet.clear();
+        rebuildQueue(null);
+        renderCurrentCard(true);
+        renderFeedFilterPanel();
+      });
+      $('btn-ff-close').addEventListener('click', () => {
+        ffPanel.classList.add('hidden');
+        ffBtn.setAttribute('aria-expanded', 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (!ffPanel.classList.contains('hidden') && !e.target.closest('#feed-filter-panel') && !e.target.closest('#btn-feed-filter')) {
+          ffPanel.classList.add('hidden');
+          ffBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
 
     // Bottom 4 buttons
     $('btn-prev').addEventListener('click', () => stepCard(-1));

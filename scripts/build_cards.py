@@ -51,17 +51,18 @@ ALLOWED_TAGS = [
     "#补剂摄入",
     "#冷热暴露",
     "#认知专注",
+    "#用眼体态",
 ]
 ALLOWED_TAG_SET = set(ALLOWED_TAGS)
-ALLOWED_TIERS = {"稳健", "激进"}
+ALLOWED_TIERS = {"主干实证", "前沿探索"}
+STUDY_DESIGNS = ("荟萃分析", "系统评价", "随机对照", "交叉试验", "观察队列", "动物/机制")
+POP_CATEGORIES = ("常规成人", "运动训练者", "超重/亚健康", "中老年", "特种/极限环境", "动物/细胞")
 
-CARD_ARCHETYPES: dict[str, tuple[str, str, str]] = {
-    "实操增效": ("能解决啥", "上手成本", "避坑红线"),
-    "反向排雷": ("谁易中招", "实测代价", "替代解法"),
-    "平替省流": ("省流结论", "怎么选型", "生效铁律"),
-    "剂量边界": ("黄金阈值", "日常换算", "个体偏差"),
-}
-COST_PREFIXES = ("[零成本]", "[改习惯]", "[需补剂]", "[需器械]")
+# Zero-endorsement / zero-preaching deterministic filter
+FORBIDDEN_OPINION_RX = re.compile(
+    r"白练|更实用|改做|别做|别用|不如改|强烈推荐|值得尝试|建议你|你应该|赶紧|轻松瘦|毁睡眠|"
+    r"谁易中招|替代解法|能解决啥|避坑红线|避免用.*替代|首选方案|必练|神效|赶紧练|等于白费"
+)
 
 EXCLUDED_TITLE_TERMS = (
     "statistics",
@@ -234,6 +235,74 @@ DOMAINS: list[dict[str, Any]] = [
         "oa_searches": [
             '(breathwork OR "slow breathing" OR "cyclic sighing" OR "box breathing" OR "HRV biofeedback") AND (stress OR mood OR anxiety OR "heart rate variability" OR "blood pressure") AND (randomized OR trial OR meta-analysis)',
             '("intermittent fasting" OR "nicotinamide riboside" OR NMN OR spermidine OR "photobiomodulation" OR "calorie restriction") AND (autophagy OR "NAD+" OR aging OR healthspan OR mitochondrial) AND (randomized OR trial OR mice)',
+        ],
+    },
+    {
+        "id": "d9_vision_ergonomics",
+        "name": "视觉疲劳、户外光照防近视与干眼微休息",
+        "default_tags": ["#用眼体态"],
+        "epmc_query": (
+            '("myopia" OR "dry eye" OR "digital eye strain" OR "visual fatigue" OR "asthenopia" OR "outdoor time") '
+            'AND ("light" OR "screen" OR "lutein" OR "zeaxanthin" OR "blinking" OR "break" OR "omega-3")'
+        ),
+        "oa_searches": [
+            '("outdoor time" OR "outdoor light" OR "red light" OR "atropine" OR "defocus") AND (myopia OR "axial length") AND (randomized OR meta-analysis)',
+            '("digital eye strain" OR "dry eye" OR "visual fatigue" OR lutein OR zeaxanthin) AND (randomized OR crossover OR meta-analysis)',
+        ],
+        "pm_queries": [
+            '(myopia[Title/Abstract] OR "axial length"[Title/Abstract]) AND ("outdoor"[Title/Abstract] OR "light"[Title/Abstract] OR "defocus"[Title/Abstract]) AND (randomized controlled trial[pt] OR meta-analysis[pt])',
+            '("dry eye"[Title/Abstract] OR "visual fatigue"[Title/Abstract] OR "digital eye strain"[Title/Abstract] OR "macular pigment"[Title/Abstract]) AND (lutein[Title/Abstract] OR omega-3[Title/Abstract] OR break[Title/Abstract] OR warm compress[Title/Abstract]) AND (randomized controlled trial[pt] OR meta-analysis[pt])',
+        ],
+    },
+    {
+        "id": "d10_posture_sedentary",
+        "name": "打断久坐、颈肩腰背痛运动干预与办公人体工学",
+        "default_tags": ["#用眼体态", "#心肺耐力"],
+        "epmc_query": (
+            '("prolonged sitting" OR "sedentary behavior" OR "low back pain" OR "neck pain" OR "sit-stand") '
+            'AND ("exercise" OR "walking breaks" OR "stair climbing" OR "core stability" OR "pilates" OR "stretching")'
+        ),
+        "oa_searches": [
+            '("interrupting prolonged sitting" OR "activity breaks" OR "sit-stand desk" OR "exercise snacks") AND (glucose OR insulin OR vascular OR fatigue OR blood pressure) AND (randomized OR crossover OR meta-analysis)',
+            '("neck pain" OR "low back pain" OR "forward head posture") AND ("resistance training" OR pilates OR "core exercise" OR stretching) AND (randomized OR meta-analysis)',
+        ],
+        "pm_queries": [
+            '("prolonged sitting"[Title/Abstract] OR "exercise snacks"[Title/Abstract] OR "sit-stand"[Title/Abstract]) AND (glucose[Title/Abstract] OR insulin[Title/Abstract] OR blood pressure[Title/Abstract] OR cognitive[Title/Abstract]) AND (randomized controlled trial[pt] OR meta-analysis[pt])',
+            '("neck pain"[Title/Abstract] OR "chronic low back pain"[Title/Abstract]) AND ("strength training"[Title/Abstract] OR "motor control"[Title/Abstract] OR pilates[Title/Abstract] OR stretching[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt])',
+        ],
+    },
+    {
+        "id": "d11_myofascial_recovery",
+        "name": "泡沫轴、筋膜枪、拉伸时长与神经肌肉恢复",
+        "default_tags": ["#力量抗阻", "#用眼体态"],
+        "epmc_query": (
+            '("foam rolling" OR "percussive therapy" OR "massage gun" OR "static stretching" OR "dynamic stretching") '
+            'AND ("range of motion" OR "DOMS" OR "muscle soreness" OR "jump" OR "strength")'
+        ),
+        "oa_searches": [
+            '("foam rolling" OR "self-myofascial release" OR "percussive massage" OR "vibration therapy") AND ("range of motion" OR soreness OR DOMS OR recovery OR strength) AND (randomized OR crossover OR meta-analysis)',
+            '("static stretching" OR "chronic stretching" OR "eccentric stretching") AND ("range of motion" OR hypertrophy OR strength OR stiffness) AND (randomized OR meta-analysis)',
+        ],
+        "pm_queries": [
+            '("foam rolling"[Title/Abstract] OR "percussive"[Title/Abstract] OR "self-myofascial"[Title/Abstract]) AND ("range of motion"[Title/Abstract] OR soreness[Title/Abstract] OR performance[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt])',
+            '("static stretching"[Title/Abstract] OR "stretching training"[Title/Abstract]) AND ("range of motion"[Title/Abstract] OR strength[Title/Abstract] OR hypertrophy[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt])',
+        ],
+    },
+    {
+        "id": "d12_gut_meal_order",
+        "name": "进食顺序、发酵膳食、多酚茶饮与肠道糖脂代谢",
+        "default_tags": ["#饮食策略"],
+        "epmc_query": (
+            '("food order" OR "meal sequence" OR "fermented food" OR "vinegar" OR "green tea" OR "berberine" OR "inulin") '
+            'AND ("postprandial glucose" OR "microbiota" OR "insulin" OR "triglycerides" OR "body fat")'
+        ),
+        "oa_searches": [
+            '("food order" OR "carbohydrate last" OR "meal timing" OR "late dinner" OR vinegar) AND ("postprandial glucose" OR glycemic OR insulin) AND (randomized OR crossover OR meta-analysis)',
+            '("fermented food" OR inulin OR prebiotic OR catechin OR "green tea extract" OR "olive oil") AND (microbiota OR lipid OR weight OR inflammation OR glucose) AND (randomized OR meta-analysis)',
+        ],
+        "pm_queries": [
+            '("food order"[Title/Abstract] OR "meal sequence"[Title/Abstract] OR "carbohydrate-last"[Title/Abstract] OR "late eating"[Title/Abstract] OR vinegar[Title/Abstract]) AND (postprandial[Title/Abstract] OR glucose[Title/Abstract] OR insulin[Title/Abstract]) AND (randomized controlled trial[pt] OR meta-analysis[pt])',
+            '(prebiotic[Title/Abstract] OR inulin[Title/Abstract] OR "fermented"[Title/Abstract] OR "green tea"[Title/Abstract] OR "dark chocolate"[Title/Abstract]) AND (glucose[Title/Abstract] OR blood pressure[Title/Abstract] OR body fat[Title/Abstract] OR microbiota[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt])',
         ],
     },
 ]
@@ -689,10 +758,161 @@ def count_hanzi(text: str) -> int:
     return len(re.findall(r"[\u4e00-\u9fff]", text or ""))
 
 
+def visual_cjk_len(text: str) -> float:
+    s = text or ""
+    hz = count_hanzi(s)
+    return round(hz + max(0, len(s) - hz) * 0.52, 1)
+
+
+def has_quantitative_results(abstract: str) -> bool:
+    """Deterministic pre-entry filter: reject qualitative-only abstracts that lack concrete statistical/numerical results."""
+    if not abstract or len(abstract) < 140:
+        return False
+    # 1. Explicit statistical dispersion, confidence/prediction intervals, effect sizes, or p-values
+    if re.search(
+        r"±|\b95%\s*(?:CI|PI)\b|\[\s*-?\d+(?:\.\d+)?\s*(?:,|to|;)\s*-?\d+(?:\.\d+)?\s*\]|"
+        r"\b(?:SMD|WMD|MD|ES|OR|RR|HR|Hedges|Cohen)\b|\b[dg]\s*=\s*-?\s*\d+\.\d+|\b[pP]\s*[<=>]\s*0\.\d+",
+        abstract,
+    ):
+        return True
+    # 2. At least two concrete physical outcome measurements in the Results/Conclusion portion of the abstract
+    tail = abstract[int(len(abstract) * 0.22) :]
+    outcome_hits = re.findall(
+        r"-?\d+(?:\.\d+)?\s*(?:%|mm\s*Hg|mmHg|bpm|mg/dL|mmol/L|kg|cm|ml/kg|°C|kcal|min\b|minutes\b|ms\b)",
+        tail,
+        flags=re.I,
+    )
+    return len(outcome_hits) >= 2
+
+
+def assign_objective_lane(
+    paper: dict[str, Any],
+    study_design: str,
+    sample_n: int,
+    study_k: int,
+    pop_cat: str,
+    adverse_reported: bool,
+) -> tuple[str, str, str, str]:
+    """100% deterministic mechanical lane assignment — zero LLM opinion or platform endorsement."""
+    en_blob = f"{paper.get('enTitle', '')} {paper.get('enAbstract', '')[:700]}".lower()
+    title_low = (paper.get("enTitle") or "").lower()
+
+    # Normalize study design from raw English title/abstract if unambiguous
+    if re.search(r"\b(?:meta-analysis|umbrella review|network meta)\b", en_blob):
+        study_design = "荟萃分析"
+    elif re.search(r"\bsystematic review\b", title_low) and study_design not in ("荟萃分析", "系统评价"):
+        study_design = "系统评价"
+    elif re.search(r"\b(?:mice|mouse|murine|rats|rodent|drosophila|in vitro)\b", title_low):
+        study_design = "动物/机制"
+        pop_cat = "动物/细胞"
+    elif (
+        re.search(r"\b(?:cohort|cross-sectional|observational|longitudinal survey)\b", en_blob)
+        and not re.search(r"\b(?:randomized|randomised|crossover|meta-analysis)\b", en_blob)
+    ):
+        study_design = "观察队列"
+
+    if study_design not in STUDY_DESIGNS:
+        study_design = "随机对照"
+    if pop_cat not in POP_CATEGORIES:
+        pop_cat = "常规成人"
+
+    # Build objective designBadge (<= 16 chars)
+    if study_design in ("荟萃分析", "系统评价"):
+        if study_k > 0:
+            design_badge = f"{study_design}·{study_k}篇"
+        elif sample_n > 0:
+            design_badge = f"{study_design}·N={sample_n}"
+        else:
+            design_badge = study_design
+    elif sample_n > 0:
+        design_badge = f"{study_design}·N={sample_n}"
+    else:
+        design_badge = study_design
+
+    # Deterministic mechanical lane split
+    is_extreme_or_special = (
+        pop_cat == "特种/极限环境"
+        or bool(
+            re.search(
+                r"\b(?:firefighter|firefighters|military|soldier|soldiers|combat|heat chamber|"
+                r"hypoxia|high altitude|sleep deprivation|sleep-deprived|total sleep restriction|"
+                r"overnight wakefulness|ramadan)\b",
+                en_blob,
+            )
+        )
+    )
+
+    explore_reason = ""
+    if study_design == "动物/机制" or pop_cat == "动物/细胞":
+        lane = "前沿探索"
+        explore_reason = "动物或细胞机制试验记录 · 不可直接等同人体结论"
+    elif study_design == "观察队列":
+        lane = "前沿探索"
+        explore_reason = "观察性队列统计记录 · 仅反映相关性，未证因果"
+    elif is_extreme_or_special:
+        lane = "前沿探索"
+        pop_cat = "特种/极限环境"
+        explore_reason = "特种人群或极限条件测试记录 · 非日常普适环境"
+    elif study_design in ("荟萃分析", "系统评价"):
+        lane = "主干实证"
+    elif sample_n >= 50:
+        lane = "主干实证"
+    else:
+        lane = "前沿探索"
+        n_tag = f"N={sample_n}" if sample_n > 0 else "单篇小样本"
+        explore_reason = f"单篇小样本试验记录({n_tag}) · 待更大样本独立复现"
+
+    adv_note = "原摘要含不良反应观测记录" if adverse_reported else "原摘要未单列不良事件数据"
+    if lane == "前沿探索":
+        caveat_note = f"{explore_reason}｜{adv_note} · 文献客观摘录，非行动建议"
+    else:
+        caveat_note = f"样本分类：{pop_cat}｜{adv_note} · 文献客观参数摘录，非医疗或行动建议"
+
+    return lane, design_badge[:18], pop_cat, caveat_note
+
+
+def check_ungrounded_numbers(card: dict[str, Any]) -> str | None:
+    """Verify decimal numbers in Chinese resultText/headline trace back to numbers in the English abstract."""
+    src_blob = str(card.get("enAbstract") or "") + " " + str(card.get("enTitle") or "")
+    for r in card.get("supportingRefs") or []:
+        if isinstance(r, dict):
+            src_blob += f" {r.get('headline', '')} {r.get('protocol', '')}"
+
+    src_floats: list[float] = []
+    for m in re.finditer(r"\d+(?:\.\d+)?", src_blob):
+        try:
+            src_floats.append(float(m.group(0)))
+        except ValueError:
+            pass
+    if not src_floats:
+        return None
+
+    cn_check = f"{card.get('headline', '')} {card.get('resultText', '')}"
+    for m in re.finditer(r"\d+\.\d+", cn_check):
+        val = float(m.group(0))
+        # Match exact, rounded, percentage-scaled (*100 / /100), or simple pairwise difference in abstract
+        matched = any(
+            abs(val - s) <= 0.15 or abs(val - s * 100.0) <= 0.2 or abs(val * 100.0 - s) <= 0.2
+            for s in src_floats
+        )
+        if not matched and len(src_floats) <= 40:
+            for i in range(len(src_floats)):
+                for j in range(i + 1, len(src_floats)):
+                    if abs(val - abs(src_floats[i] - src_floats[j])) <= 0.15:
+                        matched = True
+                        break
+                if matched:
+                    break
+        if not matched:
+            return f"ungrounded_decimal({m.group(0)})"
+    return None
+
+
 def validate_card(card: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     required_keys = [
-        "id", "pmid", "doi", "tier", "cardType", "slots", "sampleBadge", "headline", "subject",
+        "id", "pmid", "doi", "tier", "lane", "designBadge", "popCategory", "popBadge",
+        "methodText", "resultText", "caveatNote", "sampleBadge", "headline", "subject",
         "protocol", "boundary", "tags", "journal", "citedCount", "isOpenAccess",
         "doiUrl", "enTitle", "enAuthors", "enAbstract", "comments",
     ]
@@ -705,65 +925,49 @@ def validate_card(card: dict[str, Any]) -> list[str]:
     if not str(card.get("id") or "").startswith("APO_"):
         errors.append(f"id must start with APO_: {card.get('id')}")
 
-    if card["tier"] not in ALLOWED_TIERS:
-        errors.append(f"invalid tier: {card['tier']}")
+    if card["tier"] not in ALLOWED_TIERS or card["lane"] != card["tier"]:
+        errors.append(f"invalid tier/lane: {card.get('tier')} / {card.get('lane')}")
 
-    ctype = str(card.get("cardType") or "").strip()
-    if ctype not in CARD_ARCHETYPES:
-        errors.append(f"invalid cardType: {ctype} (must be one of {list(CARD_ARCHETYPES.keys())})")
-    else:
-        exp_labels = CARD_ARCHETYPES[ctype]
-        slots = card.get("slots")
-        if not isinstance(slots, list) or len(slots) != 3:
-            errors.append("slots must be a list of 3 {label, text} items")
-        else:
-            for idx, (s_item, exp_lbl) in enumerate(zip(slots, exp_labels)):
-                if not isinstance(s_item, dict):
-                    errors.append(f"slot[{idx}] not dict")
-                    continue
-                if s_item.get("label") != exp_lbl:
-                    errors.append(f"slot[{idx}].label={s_item.get('label')} != {exp_lbl}")
-                stxt = str(s_item.get("text") or "").strip()
-                if not stxt:
-                    errors.append(f"slot[{idx}] ({exp_lbl}) empty")
-                elif len(stxt) > 42 or count_hanzi(stxt) > 36:
-                    errors.append(f"slot[{idx}] ({exp_lbl}) too long ({len(stxt)} chars / {count_hanzi(stxt)} hanzi): {stxt}")
-                if re.search(r"总量匹配|随机分组|双盲交叉设计", stxt):
-                    errors.append(f"slot[{idx}] contains raw lab jargon: {stxt}")
-                if ctype == "实操增效" and idx == 1 and not stxt.startswith(COST_PREFIXES):
-                    errors.append(f"实操增效 slot[1] (上手成本) must start with one of {COST_PREFIXES}: {stxt}")
+    if card["popCategory"] not in POP_CATEGORIES:
+        errors.append(f"invalid popCategory: {card.get('popCategory')}")
+
+    design_badge = str(card.get("designBadge") or "").strip()
+    if not design_badge or len(design_badge) > 18:
+        errors.append(f"designBadge invalid/too long: {design_badge}")
+
+    pop_badge = str(card.get("popBadge") or "").strip()
+    if not pop_badge or len(pop_badge) > 14:
+        errors.append(f"popBadge invalid/too long: {pop_badge}")
 
     headline = str(card["headline"]).strip()
     if not headline:
         errors.append("headline empty")
     if headline.endswith(("。", ".")):
         errors.append("headline must not end with period")
-    if len(headline) > 32 or count_hanzi(headline) > 32:
-        errors.append(f"headline too long ({len(headline)} chars / {count_hanzi(headline)} hanzi > 32): {headline}")
+    if visual_cjk_len(headline) > 38.5:
+        errors.append(f"headline too long (visual_cjk={visual_cjk_len(headline)} > 38.5): {headline}")
 
-    badge = str(card["sampleBadge"]).strip()
-    if not badge:
-        errors.append("sampleBadge empty")
-    if len(badge) > 20:
-        errors.append(f"sampleBadge too long ({len(badge)} > 20): {badge}")
+    method_txt = str(card.get("methodText") or "").strip()
+    if not method_txt:
+        errors.append("methodText empty")
+    elif visual_cjk_len(method_txt) > 76.0:
+        errors.append(f"methodText too long (visual_cjk={visual_cjk_len(method_txt)} > 76): {method_txt}")
 
-    subject = str(card["subject"]).strip()
-    if not subject:
-        errors.append("subject empty")
-    if len(subject) > 28 or count_hanzi(subject) > 28:
-        errors.append(f"subject too long ({len(subject)} > 28): {subject}")
+    result_txt = str(card.get("resultText") or "").strip()
+    if not result_txt:
+        errors.append("resultText empty")
+    elif visual_cjk_len(result_txt) > 102.0:
+        errors.append(f"resultText too long (visual_cjk={visual_cjk_len(result_txt)} > 102): {result_txt}")
 
-    protocol = str(card["protocol"]).strip()
-    if not protocol:
-        errors.append("protocol empty")
-    if len(protocol) > 38 or count_hanzi(protocol) > 38:
-        errors.append(f"protocol too long ({len(protocol)} > 38): {protocol}")
+    # Enforce strict zero-opinion / zero-false-advertising rule
+    cn_all = f"{headline} {method_txt} {result_txt}"
+    op_hit = FORBIDDEN_OPINION_RX.search(cn_all)
+    if op_hit:
+        errors.append(f"contains subjective/promotional wording ({op_hit.group(0)})")
 
-    boundary = str(card["boundary"]).strip()
-    if not boundary:
-        errors.append("boundary empty")
-    if len(boundary) > 38 or count_hanzi(boundary) > 38:
-        errors.append(f"boundary too long ({len(boundary)} > 38): {boundary}")
+    ungrounded = check_ungrounded_numbers(card)
+    if ungrounded:
+        errors.append(f"number not grounded in abstract: {ungrounded}")
 
     tags = card.get("tags")
     if not isinstance(tags, list) or not (1 <= len(tags) <= 2):
@@ -865,74 +1069,51 @@ def load_cards_pack() -> list[dict[str, Any]]:
 
 
 def build_deepseek_prompt(paper: dict[str, Any], recent_headlines: list[str]) -> str:
-    recent_block = "\n".join(f"- {h}" for h in recent_headlines[-25:]) or "(暂无)"
-    return f"""你是实证健康与运动科学论文审核与微卡片提炼专家。请基于下方论文信息，判断是否值得提炼为面向健康成年人的日常行动微卡片，并严格输出 JSON 对象。
+    recent_block = "\n".join(f"- {h}" for h in recent_headlines[-20:]) or "(暂无)"
+    return f"""你是客观中立的学术文献结构化直译拆包器（零观点搬运工）。本系统仅做同行评审论文的客观参数摘录，绝不做健康指导、功效宣传或替用户二选一。
 
-【一票否决（pass: false）】
-1. 住院重症/ICU/外科手术/处方药临床试验、癌症或特定器质性病变治疗、妄想幻觉等精神科量表、高龄失能老人专属康复、纯分子/基因通路且无日常行为抓手；
-2. **严守「最小实际体感显著阈值（MCID）」，拒绝仅统计学显著（p<0.05）但日常毫无参考价值的微弱差异**：
-   - 无统计学显著差异（Null result），或标准化效应量微弱（`Cohen's d / Hedges' g / SMD < 0.25`）；
-   - 组间绝对差值鸡肋：如睡眠效率/准确率等百分比组间仅差 `1%–3.5%`（典型反例：`84.98% vs 82.11%`）、静息收缩压降幅 `< 3 mmHg`、持续数月减重 `< 1.0 kg`、HbA1c 仅降 `<= 0.15%`、业余人群计时成绩仅快 `< 2%`、或总睡眠仅多几分钟且无主观改善；
-3. 结论级语义防撞车：若核心干预动作与收益方向与下方「同标签近25条已生成 headline」高度重合，且未提供相反结论、拮抗边界或新剂量阈值，直接判 pass: false。
+【前置排除（pass: false）】
+1. 住院重症/ICU/外科手术/处方药临床试验、癌症或特定器质性重病治疗、精神科妄想量表、纯分子细胞通路且无人体/行为对照指标；
+2. 组间无显著差异（纯阴性结果且无对照有效组），或组间差值极微弱属于统计噪音（如 `Cohen's d / Hedges' g / SMD < 0.25`、睡眠效率/准确率组间仅差 `1%–3.5%` 如 `84.98% vs 82.11%`、收缩压降 `< 3 mmHg`、数月减重 `< 1.0 kg`）；
+3. 与下方「同领域已有标题」研究干预及核心数值结论高度重复，无新剂量或新对比组。
 
-【证据分档（tier）】
-- "稳健"：大样本人体随机对照试验（RCT）、系统评价、荟萃分析（Meta-analysis）。
-- "激进"：小样本人体初探（N < 25）、单次极限剂量干预、动物模型外推或尚存争议前沿策略（在 sampleBadge 如实标明）。
-- 若为纯流行病学观察队列，强制 tier="激进"，sampleBadge 标明 "观察队列·仅相关性"，headline 严禁写成强因果指令。
-- 若原摘要使用相对百分比变化，必须在 protocol 或 boundary 中补充绝对变化量或基线背景。
+【纯客观抽取与直译铁律（严禁主观建议与夸大宣传）】
+- **严禁出现任何建议、评判、劝退或推销词**：禁止使用“应该、建议你、改做、别做、别用、白练、更实用、首选、值得尝试、毁睡眠”等任何主观引导词！
+- **严禁编造原摘要未出现的数字或方法**：所有中文小数与测量值必须严格来自下方英文 Abstract 原文！
+- `studyDesign`：只能从 {json.dumps(list(STUDY_DESIGNS), ensure_ascii=False)} 中选1项；
+- `sampleSize`：提取受试总人数整数 N（若仅披露纳入研究篇数而未写总人数则填 0）；
+- `studyCount`：若为荟萃分析/系统评价，提取纳入独立研究篇数整数（单篇试验填 0）；
+- `popCategory`：只能从 {json.dumps(list(POP_CATEGORIES), ensure_ascii=False)} 中选1项（消防员/军人/热舱/高原/通宵剥夺一律归入 `"特种/极限环境"`）；
+- `popBadge`（<= 12字符）：客观描述受试人群，如 `"常规健康成人"`、`"有训练经验男性"`、`"肥胖高血压前期"`、`"消防员·热舱"`；
+- `adverseReported`：仅当原摘要明确报告了不良事件/副作用统计数据时为 `true`，否则必须为 `false`；
+- `headline`（<= 34汉字 / <= 38总字符，不带句号）：**纯纪实对比陈述句**！主语锁死在该研究或样本，只陈述对比结果与核心数值（例如：`"34名训练男性试验：纯离心卧推6周后停训6周仍维持胸围与1RM"` 或 `"27名肥胖高血压前期对比：30分钟有氧降收缩压4.8mmHg，握力组无差异"`）；
+- `methodText`（`试验与对照`，<= 64汉字 / <= 84总字符）：只忠实直译原摘要 `Methods` 中的受试分组、干预剂量/时长/频率与对照组条件，**彻底剔除开头的行业背景套话（Background）**；
+- `resultText`（`实测数据`，<= 80汉字 / <= 106总字符）：只忠实直译原摘要 `Results` 中的各组实测数值、差值、效应量及无显著差异指标，**彻底剔除末尾作者的主观推销语（Conclusion）**；
+- `tags`：1-2个，只能从 {json.dumps(ALLOWED_TAGS, ensure_ascii=False)} 选取。
 
-【人机分层与四选一封闭原型（严防废话复读与模板错位）】
-1. **前台展示层（给普通人刷卡3秒选品，严禁复读 sampleBadge/headline，严禁写“总量匹配/随机分组”等实验室黑话）**：
-   先从以下 4 种封闭原型中选出最贴合论文核心意图的一项填入 `cardType`，并按对应要求填写 `slot1`、`slot2`、`slot3`（每项 <= 36汉字 / <= 42总字符）：
-   - **"实操增效"**（做某动作/补剂带来明确收益）：
-     - `slot1`（能解决啥）：指出解决什么生活/训练痛点 + 相比常规做法或基线的实际收益（挖掘摘要里的对照亮点，如“普通组停练6周打回原形，纯离心仍保胸围+2.4cm”）；
-     - `slot2`（上手成本）：**必须以 `[零成本]`、`[改习惯]`、`[需补剂]`、`[需器械]` 四个前缀之一开头**，后接最小见效周期与一句话人话做法；
-     - `slot3`（避坑红线）：实操翻车风险、副作用或谁严禁尝试（勿复读样本小）。
-   - **"反向排雷"**（揭露某种常见习惯反而伤身/抵消收益，劝退警告类）：
-     - `slot1`（谁易中招）：日常哪种习惯组合最容易踩这个雷；
-     - `slot2`（实测代价）：原实验测出的具体受损幅度（如肌肥大信号钝化、深睡少多少）；
-     - `slot3`（替代解法）：想保住收益该怎么错峰或换什么安全做法。
-   - **"平替省流"**（证明省事/低门槛方案与苦练等效，或 A/B 路线选型）：
-     - `slot1`（省流结论）：能省掉什么时间/器械/负荷，保住多少效果；
-     - `slot2`（怎么选型）：什么目标选省事版就够，什么目标仍必须上传统高配版；
-     - `slot3`（生效铁律）：省事版绝对不能妥协的硬前提（如“轻重量必须严格推到真力竭”）。
-   - **"剂量边界"**（揭示最佳甜点窗口、起效线或收益封顶天花板）：
-     - `slot1`（黄金阈值）：起效线与封顶线在哪，超量为何白花钱或反噬；
-     - `slot2`（日常换算）：折算成每天几勺/几杯/几点钟的日常尺度；
-     - `slot3`（个体偏差）：高龄、减脂期、基础习惯或观察性相关性等需微调的例外。
-2. **后台暗数据层（隐藏不占屏幕，专供外部 AI 核对个体差异与排表）**：
-   - `subject`（<= 28字）：精确受试人群性别、年龄、BMI或运动基线（供外部 AI 检查男女/体质差异）；
-   - `protocol`（<= 38字）：精确实验室剂量（mg/kg、温度、组数、干预时长与对照条件）；
-   - `boundary`：直接复用 `slot3` 即可。
-
-【严格字数与枚举约束（超限将被拒）】
-- tags: 1-2个，只能从以下7项选取：{json.dumps(ALLOWED_TAGS, ensure_ascii=False)}
-- headline: <= 32个字符（必含具体动作+量化变化，不带句号，无翻译腔）
-- sampleBadge: <= 20个字符（单行展示对象、样本量N与设计，如 "健康成人(N=64)·RCT"）
-
-【同标签近25条已生成 headline】
+【同领域近20条已收录标题】
 {recent_block}
 
-【待审核论文】
+【待拆包英文论文】
 Title: {paper['enTitle']}
 Journal: {paper['journal']} | Cited: {paper['citedCount']}
 Abstract: {paper['enAbstract']}
 
-输出 JSON 格式（请先填写 effect_summary 与 meets_mcid 核验量化幅度，再决定 pass）：
+严格输出 JSON 对象：
 {{
-  "effect_summary": "必填：用原始实验数值列出『干预组 vs 对照组』差值或效应量 d/g",
+  "effect_summary": "必填：摘录原文组间实测数值或效应量",
   "meets_mcid": true/false,
   "pass": true/false,
-  "reject_reason": "若pass=false或meets_mcid=false则简述原因，否则留空",
-  "tier": "稳健" 或 "激进",
-  "cardType": "实操增效" 或 "反向排雷" 或 "平替省流" 或 "剂量边界",
-  "sampleBadge": "...",
+  "reject_reason": "若pass=false简述原因，否则留空",
+  "studyDesign": "荟萃分析/系统评价/随机对照/交叉试验/观察队列/动物/机制",
+  "sampleSize": 0,
+  "studyCount": 0,
+  "popCategory": "常规成人/运动训练者/超重/亚健康/中老年/特种/极限环境/动物/细胞",
+  "popBadge": "...",
+  "adverseReported": false,
   "headline": "...",
-  "slot1": "...",
-  "slot2": "...",
-  "slot3": "...",
-  "subject": "...",
-  "protocol": "...",
+  "methodText": "...",
+  "resultText": "...",
   "tags": ["#..."]
 }}"""
 
@@ -1177,58 +1358,82 @@ def enrich_pack_graph() -> int:
     return 0
 
 
+def assemble_porter_card(paper: dict[str, Any], obj: dict[str, Any], dom_tags: list[str]) -> dict[str, Any]:
+    s_design = str(obj.get("studyDesign") or "随机对照").strip()
+    try:
+        sample_n = max(0, int(obj.get("sampleSize") or 0))
+    except (ValueError, TypeError):
+        sample_n = 0
+    try:
+        study_k = max(0, int(obj.get("studyCount") or 0))
+    except (ValueError, TypeError):
+        study_k = 0
+
+    pop_cat = str(obj.get("popCategory") or "常规成人").strip()
+    pop_badge = str(obj.get("popBadge") or pop_cat).strip()[:14] or pop_cat[:12]
+    adv_rep = bool(obj.get("adverseReported"))
+
+    lane, design_badge, norm_pop_cat, caveat_note = assign_objective_lane(
+        paper, s_design, sample_n, study_k, pop_cat, adv_rep
+    )
+    hl = str(obj.get("headline") or "").strip().rstrip("。.")
+    m_txt = str(obj.get("methodText") or "").strip().rstrip("。")
+    r_txt = str(obj.get("resultText") or "").strip().rstrip("。")
+
+    sample_badge = f"{pop_badge[:8]}·{design_badge}"[:20]
+    subj_str = f"{pop_badge}" + (f"(N={sample_n})" if sample_n > 0 else "")
+    tags = [t for t in (obj.get("tags") or []) if t in ALLOWED_TAG_SET][:2] or dom_tags[:1]
+
+    base = {
+        "id": paper.get("id") or make_card_id(paper),
+        "pmid": paper.get("pmid", ""),
+        "doi": paper.get("doi", ""),
+        "tier": lane,
+        "lane": lane,
+        "designBadge": design_badge,
+        "popCategory": norm_pop_cat,
+        "popBadge": pop_badge,
+        "adverseReported": adv_rep,
+        "methodText": m_txt,
+        "resultText": r_txt,
+        "caveatNote": caveat_note,
+        "sampleBadge": sample_badge,
+        "headline": hl,
+        "subject": subj_str[:28],
+        "protocol": m_txt[:38],
+        "boundary": caveat_note[:38],
+        "tags": tags,
+        "journal": paper.get("journal", "Journal"),
+        "citedCount": int(paper.get("citedCount") or 0),
+        "isOpenAccess": bool(paper.get("isOpenAccess")),
+        "doiUrl": paper.get("doiUrl", ""),
+        "enTitle": paper.get("enTitle", ""),
+        "enAuthors": paper.get("enAuthors", "Unknown"),
+        "enAbstract": paper.get("enAbstract", ""),
+        "comments": [],
+    }
+    if paper.get("supportingRefs"):
+        base["supportingRefs"] = paper["supportingRefs"]
+    if paper.get("mergedFromIds"):
+        base["mergedFromIds"] = paper["mergedFromIds"]
+    return base
+
+
 def distill_with_deepseek(
     api_key: str,
     paper: dict[str, Any],
     similar_headlines: list[str],
     dom_tags: list[str],
 ) -> tuple[bool, dict[str, Any] | str]:
+    if not has_quantitative_results(paper.get("enAbstract") or ""):
+        return False, "qualitative_abstract_no_numbers"
+
     messages = [{"role": "user", "content": build_deepseek_prompt(paper, similar_headlines)}]
     result = call_deepseek(api_key, messages)
     if not result.get("pass") or result.get("meets_mcid") is False:
         return False, str(result.get("reject_reason") or f"below_mcid ({result.get('effect_summary', '')})")
 
-    def assemble_card(obj: dict[str, Any]) -> dict[str, Any]:
-        ctype = str(obj.get("cardType") or "实操增效").strip()
-        if ctype not in CARD_ARCHETYPES:
-            ctype = "实操增效"
-        lbls = CARD_ARCHETYPES[ctype]
-        s1 = str(obj.get("slot1") or "").strip().rstrip("。.")
-        s2 = str(obj.get("slot2") or "").strip().rstrip("。.")
-        s3 = str(obj.get("slot3") or obj.get("boundary") or "").strip().rstrip("。.")
-        if ctype == "实操增效" and s2.startswith("[改习惯]") and re.search(
-            r"卧推|杠铃|哑铃|深蹲架|桑拿|划船机|功率车|跑步机|腿举|器械|弹力带|握力器",
-            f"{obj.get('headline', '')} {s2}",
-        ):
-            s2 = s2.replace("[改习惯]", "[需器械]", 1)
-        return {
-            "id": make_card_id(paper),
-            "pmid": paper["pmid"],
-            "doi": paper["doi"],
-            "tier": str(obj.get("tier") or "激进").strip(),
-            "cardType": ctype,
-            "slots": [
-                {"label": lbls[0], "text": s1},
-                {"label": lbls[1], "text": s2},
-                {"label": lbls[2], "text": s3},
-            ],
-            "sampleBadge": str(obj.get("sampleBadge") or "").strip(),
-            "headline": str(obj.get("headline") or "").strip().rstrip("。."),
-            "subject": str(obj.get("subject") or "").strip(),
-            "protocol": str(obj.get("protocol") or "").strip(),
-            "boundary": s3[:38],
-            "tags": [t for t in (obj.get("tags") or []) if t in ALLOWED_TAG_SET][:2] or dom_tags[:1],
-            "journal": paper["journal"],
-            "citedCount": paper["citedCount"],
-            "isOpenAccess": paper["isOpenAccess"],
-            "doiUrl": paper["doiUrl"],
-            "enTitle": paper["enTitle"],
-            "enAuthors": paper["enAuthors"],
-            "enAbstract": paper["enAbstract"],
-            "comments": [],
-        }
-
-    card = assemble_card(result)
+    card = assemble_porter_card(paper, result, dom_tags)
     trivial_hit = check_trivial_card_heuristics(card)
     if trivial_hit:
         return False, f"deterministic_mcid_gate: {trivial_hit}"
@@ -1241,7 +1446,7 @@ def distill_with_deepseek(
             {
                 "role": "user",
                 "content": (
-                    "以下字段校验失败，请严格压缩字数与修正格式后重新输出完整 JSON：\n"
+                    "以下客观校验未通过，请严格删除主观建议词、核对原文数字并压缩字数后重新输出完整 JSON：\n"
                     + "\n".join(f"- {e}" for e in errs)
                 ),
             }
@@ -1249,7 +1454,7 @@ def distill_with_deepseek(
         result = call_deepseek(api_key, messages)
         if not result.get("pass", True) or result.get("meets_mcid") is False:
             return False, str(result.get("reject_reason") or "rejected_after_retry")
-        card = assemble_card(result)
+        card = assemble_porter_card(paper, result, dom_tags)
         trivial_hit = check_trivial_card_heuristics(card)
         if trivial_hit:
             return False, f"deterministic_mcid_gate: {trivial_hit}"
@@ -1487,7 +1692,8 @@ def validate_pack() -> int:
         return 1
     bad = 0
     tag_counts: dict[str, int] = {t: 0 for t in ALLOWED_TAGS}
-    tier_counts: dict[str, int] = {"稳健": 0, "激进": 0}
+    tier_counts: dict[str, int] = {"主干实证": 0, "前沿探索": 0}
+    pop_counts: dict[str, int] = {p: 0 for p in POP_CATEGORIES}
     seen_ids: set[str] = set()
     for i, card in enumerate(cards):
         errs = validate_card(card)
@@ -1500,14 +1706,16 @@ def validate_pack() -> int:
             print(f"[INVALID] {cid}: {errs}")
         else:
             tier_counts[card["tier"]] = tier_counts.get(card["tier"], 0) + 1
+            pop_counts[card["popCategory"]] = pop_counts.get(card["popCategory"], 0) + 1
             for t in card["tags"]:
                 tag_counts[t] = tag_counts.get(t, 0) + 1
 
     total_supporting = sum(len(c.get("supportingRefs") or []) for c in cards)
     print(
         f"Validated {len(cards)} master cards (aggregating {len(cards) + total_supporting} papers) "
-        f"| Invalid: {bad} | Tiers: {tier_counts}"
+        f"| Invalid: {bad} | Lanes: {tier_counts}"
     )
+    print(f"PopCategories: {pop_counts}")
     print(f"Tags distribution: {tag_counts}")
     if bad != 0:
         return 1
@@ -2874,182 +3082,292 @@ def prune_trivial_cards() -> int:
     return enrich_pack_graph()
 
 
-def build_archetype_upgrade_prompt(card: dict[str, Any]) -> str:
-    supp_refs = card.get("supportingRefs") or []
-    supp_note = ""
-    if supp_refs:
-        supp_note = "\nMerged Sibling Studies: " + " ; ".join(
-            f"{r.get('headline','')} ({r.get('protocol','')})" for r in supp_refs[:4]
-        )
-    return f"""你是实证微卡片「人机信息分层」重构主编。用户指出旧卡片的「研究对象」和「执行细节」只是在机械复读顶栏样本标签和实验室黑话（如“有训练经历男性卧推训练者”、“离心组仅离心收缩，总量匹配”），普通读者看完毫无实际决策收获。
+EXTRA_PUBMED_QUERIES: list[tuple[str, list[str], str]] = [
+    ("d1_resistance", ["#力量抗阻"], '("resistance training"[Title/Abstract] OR "strength training"[Title/Abstract]) AND (hypertrophy[Title/Abstract] OR "1RM"[Title/Abstract]) AND (volume[Title/Abstract] OR frequency[Title/Abstract] OR failure[Title/Abstract] OR eccentric[Title/Abstract] OR "rest interval"[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2016"[PDAT] : "2026"[PDAT])'),
+    ("d1_resistance", ["#力量抗阻"], '("velocity-based"[Title/Abstract] OR "drop set"[Title/Abstract] OR "cluster set"[Title/Abstract] OR "blood flow restriction"[Title/Abstract] OR plyometric[Title/Abstract]) AND (strength[Title/Abstract] OR hypertrophy[Title/Abstract] OR jump[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2017"[PDAT] : "2026"[PDAT])'),
+    ("d2_cardio_bp", ["#心肺耐力"], '("high-intensity interval"[Title/Abstract] OR "sprint interval"[Title/Abstract] OR "isometric"[Title/Abstract] OR "stair climbing"[Title/Abstract]) AND ("VO2max"[Title/Abstract] OR "blood pressure"[Title/Abstract] OR cardiorespiratory[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2016"[PDAT] : "2026"[PDAT])'),
+    ("d2_cardio_bp", ["#心肺耐力"], '("daily steps"[Title/Abstract] OR "step count"[Title/Abstract] OR "nordic walking"[Title/Abstract] OR "polarized training"[Title/Abstract] OR "zone 2"[Title/Abstract]) AND (mortality[Title/Abstract] OR endurance[Title/Abstract] OR cardiovascular[Title/Abstract] OR VO2max[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt] OR cohort[Title/Abstract]) AND ("2017"[PDAT] : "2026"[PDAT])'),
+    ("d3_sleep_circadian", ["#睡眠恢复"], '("sleep quality"[Title/Abstract] OR "sleep latency"[Title/Abstract] OR insomnia[Title/Abstract]) AND ("morning light"[Title/Abstract] OR "warm bath"[Title/Abstract] OR "sleep extension"[Title/Abstract] OR "weighted blanket"[Title/Abstract] OR "kiwi"[Title/Abstract] OR "tart cherry"[Title/Abstract] OR temperature[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt])'),
+    ("d3_sleep_circadian", ["#睡眠恢复"], '(napping[Title/Abstract] OR "daytime nap"[Title/Abstract] OR "evening exercise"[Title/Abstract] OR "bedroom temperature"[Title/Abstract] OR "pink noise"[Title/Abstract]) AND (sleep[Title/Abstract] OR alertness[Title/Abstract] OR memory[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt])'),
+    ("d4_supplements", ["#补剂摄入"], '(creatine[Title/Abstract] OR caffeine[Title/Abstract] OR "beta-alanine"[Title/Abstract] OR citrulline[Title/Abstract] OR nitrate[Title/Abstract] OR taurine[Title/Abstract]) AND (supplementation[Title]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2018"[PDAT] : "2026"[PDAT])'),
+    ("d4_supplements", ["#补剂摄入"], '(magnesium[Title/Abstract] OR "omega-3"[Title/Abstract] OR ashwagandha[Title/Abstract] OR theanine[Title/Abstract] OR rhodiola[Title/Abstract] OR glycine[Title/Abstract] OR Vitamin D[Title]) AND (sleep[Title/Abstract] OR stress[Title/Abstract] OR recovery[Title/Abstract] OR muscle[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2018"[PDAT] : "2026"[PDAT])'),
+    ("d5_diet_glycemic", ["#饮食策略"], '("time-restricted eating"[Title/Abstract] OR "early time-restricted"[Title/Abstract] OR "postprandial walking"[Title/Abstract] OR "protein distribution"[Title/Abstract] OR "high-protein breakfast"[Title/Abstract]) AND (glucose[Title/Abstract] OR fat mass[Title/Abstract] OR lean mass[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2018"[PDAT] : "2026"[PDAT])'),
+    ("d6_thermal_exposure", ["#冷热暴露"], '("cold water immersion"[Title/Abstract] OR sauna[Title/Abstract] OR "heat acclimation"[Title/Abstract] OR "hot water immersion"[Title/Abstract] OR cryotherapy[Title/Abstract]) AND (recovery[Title/Abstract] OR blood pressure[Title/Abstract] OR endurance[Title/Abstract] OR hypertrophy[Title/Abstract] OR soreness[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2016"[PDAT] : "2026"[PDAT])'),
+    ("d7_cognitive_fatigue", ["#认知专注"], '("working memory"[Title/Abstract] OR "executive function"[Title/Abstract] OR "mental fatigue"[Title/Abstract] OR "spaced repetition"[Title/Abstract] OR "retrieval practice"[Title/Abstract]) AND ("acute exercise"[Title/Abstract] OR caffeine[Title/Abstract] OR nap[Title/Abstract] OR nature[Title/Abstract] OR hydration[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2016"[PDAT] : "2026"[PDAT])'),
+    ("d8_longevity_biohack", ["#睡眠恢复", "#认知专注"], '("slow breathing"[Title/Abstract] OR "HRV biofeedback"[Title/Abstract] OR breathwork[Title/Abstract] OR "nicotinamide"[Title/Abstract] OR "caloric restriction"[Title/Abstract] OR mindfulness[Title]) AND (cortisol[Title/Abstract] OR anxiety[Title/Abstract] OR blood pressure[Title/Abstract] OR aging[Title/Abstract] OR biological age[Title/Abstract]) AND (meta-analysis[pt] OR randomized controlled trial[pt]) AND ("2018"[PDAT] : "2026"[PDAT])'),
+]
 
-请基于下方英文原摘要与卡片标题，重构该卡片的**前台人类选品三槽位（`cardType` + `slot1/2/3`）**与**后台 AI 排表参数（`subject` + `protocol`）**：
 
-【第一步：四选一锁定卡片原型 `cardType`（严禁自造分类）】
-1. `"实操增效"`（做某动作/饮食/补剂带来明确正向收益）：
-   - `slot1`（能解决啥）：直击日常/训练痛点或适用时机 + 挖掘原摘要对比常规组/对照组的真实增量亮点（例如离心卧推卡：普通卧推停练6周打回原形，纯离心仍保住胸围+2.4cm与力量，适合出差/伤病停练前储备）；
-   - `slot2`（上手成本）：**必须严格以 `[零成本]`、`[改习惯]`、`[需补剂]`、`[需器械]` 四个前缀之一开头**，后接最小见效周期与人话操作核心（严禁出现“总量匹配、随机分组、双盲对照”等实验术语）；
-   - `slot3`（避坑红线）：实操翻车风险、副作用、拮抗冲突或禁用前提（严禁重复“样本小/仅男性”等顶栏已写的信息）。
-2. `"反向排雷"`（警告某种常见做法反而伤身或抵消收益，如练后冰水泡削弱增肌、睡前咖啡因/发光屏幕毁睡眠）：
-   - `slot1`（谁易中招）：日常哪种习惯组合最容易踩这个坑；
-   - `slot2`（实测代价）：原摘要测出的具体受损数值幅度；
-   - `slot3`（替代解法）：想保住收益该怎么错峰或换什么安全做法。
-3. `"平替省流"`（证明省时/低负荷方案与传统苦练等效，或 A/B 路线优劣选型）：
-   - `slot1`（省流结论）：能省掉什么负荷/时间/器械，保住多少效果；
-   - `slot2`（怎么选型）：什么诉求用省事版就够，什么诉求仍得上传统版；
-   - `slot3`（生效铁律）：省事版不能妥协的硬前提（如“轻负荷必须严格练到真力竭”）。
-4. `"剂量边界"`（给出最佳甜点时间窗、起效线或收益封顶线，如蛋白1.6g/kg封顶）：
-   - `slot1`（黄金阈值）：起效线与封顶线在哪，超量为何白花钱或反噬；
-   - `slot2`（日常换算）：折算成每天几克/几杯/几点钟的直观尺度；
-   - `slot3`（个体偏差）：高龄、减脂期、基础习惯或观察性仅相关性等需注意的例外。
+def build_porter_convert_prompt(card: dict[str, Any]) -> str:
+    return f"""你是客观中立的学术文献结构化直译拆包器（零观点搬运工）。请严格基于下方英文 Title 与 Abstract 原文，将该卡片重构为纯客观文献参数摘录（消除任何功效宣传、主观建议或替用户二选一措辞）。
 
-【第二步：后台暗数据（隐藏不给用户看，专门喂给外部 AI 核对个体差异与排表）】
-- `subject`（<= 28汉字）：精确提取原实验受试者性别比例、年龄段、健康/训练基线（如 `"20-35岁有抗阻经验健康男性(N=34)"`）；
-- `protocol`（<= 38汉字）：保留精确实验剂量、温度、心率区间、组数、频次与对照条件。
+【纯客观抽取与直译铁律】
+1. **绝对禁止主观指导或宣传词**：严禁使用“应该、建议你、改做、别做、别用、白练、更实用、首选、值得尝试、毁睡眠、谁易中招、替代解法、能解决啥、避坑红线”等词汇！
+2. **所有中文小数与测量值必须严格来自下方英文 Abstract 原文**，严禁凭预训练记忆补充原文未写的数字或未测试的方案（如原文未测滤蓝光则绝不写滤蓝光）！
+3. 字段规格：
+   - `studyDesign`：从 {json.dumps(list(STUDY_DESIGNS), ensure_ascii=False)} 中选1项；
+   - `sampleSize`：受试总人数整数 N（未写总人数填 0）；
+   - `studyCount`：若为荟萃/系统评价填纳入研究篇数整数，单篇填 0；
+   - `popCategory`：从 {json.dumps(list(POP_CATEGORIES), ensure_ascii=False)} 中选1项（消防员/军人/热舱/高原/通宵剥夺归入 `"特种/极限环境"`）；
+   - `popBadge`（<= 12字符）：客观受试者标签，如 `"常规健康成人"`、`"有训练经验男性"`、`"肥胖高血压前期"`、`"消防员·热舱"`；
+   - `adverseReported`：仅当原摘要明确写了不良事件/副作用统计结果时为 `true`，否则 `false`；
+   - `headline`（<= 34汉字 / <= 38总字符，不带句号）：**纪实对比陈述句**（主语归属该样本/研究，如 `"34名训练男性6周试验：纯离心卧推组停训6周仍保住胸围与1RM，常规组退回基线"` 或 `"27名肥胖高血压前期对比：30分钟有氧降清醒收缩压4.8mmHg，握力组无差异"`）；
+   - `methodText`（`试验与对照`，<= 64汉字 / <= 84总字符）：只直译原摘要 `Methods` 的分组、具体剂量/时长/频率与对照条件，删掉开头的行业背景套话；
+   - `resultText`（`实测数据`，<= 80汉字 / <= 106总字符）：只直译原摘要 `Results` 各组实测数值、组间差值与无差异项，删掉末尾作者推销语；
+   - `tags`：保留或修正为 {json.dumps(ALLOWED_TAGS, ensure_ascii=False)} 中的 1-2 项。
 
-【硬性字数红线（超长必被打回）】
-- `slot1`、`slot2`、`slot3`：每条**严格 <= 34 个汉字（总字符 <= 40）**，紧凑利落，不带句号！
-- `subject` <= 26 个汉字（总字符 <= 28）；`protocol` <= 34 个汉字（总字符 <= 38）。
-
-【待重构卡片】
-ID: {card['id']} | Tier: {card['tier']} | TopBadge: {card['sampleBadge']}
-Headline: {card['headline']}
-Title: {card['enTitle']}{supp_note}
+Title: {card['enTitle']}
+Journal: {card['journal']} | Cited: {card['citedCount']} | ExistingTags: {card.get('tags', [])}
 Abstract: {card['enAbstract']}
 
-严格输出 JSON 格式：
+严格输出 JSON 对象：
 {{
-  "cardType": "实操增效" 或 "反向排雷" 或 "平替省流" 或 "剂量边界",
-  "slot1": "...",
-  "slot2": "...",
-  "slot3": "...",
-  "subject": "...",
-  "protocol": "..."
+  "studyDesign": "...",
+  "sampleSize": 0,
+  "studyCount": 0,
+  "popCategory": "...",
+  "popBadge": "...",
+  "adverseReported": false,
+  "headline": "...",
+  "methodText": "...",
+  "resultText": "...",
+  "tags": ["#..."]
 }}"""
 
 
-def upgrade_pack_archetypes(force_refresh: bool = False) -> int:
-    """Batch-upgrade existing master cards to the 4-archetype human slots + backstage AI parameters."""
+def rebuild_porter_pack(force_refresh: bool = False) -> int:
+    """Purge qualitative-only cards (except protected gap anchors) and re-port existing cards into zero-opinion v13 schema."""
     api_key = get_deepseek_key()
     if not api_key:
         print("ERROR: DEEPSEEK_API_KEY missing")
         return 1
 
-    cards = load_cards_pack()
-    if not cards:
+    raw_cards = load_cards_pack()
+    if not raw_cards:
         print("ERROR: cards_pack.json empty")
         return 1
 
-    todo_indices = [
-        i for i, c in enumerate(cards)
-        if force_refresh or bool(validate_card(c))
-    ]
-    print(f"[upgrade-archetypes] Upgrading {len(todo_indices)}/{len(cards)} cards via 10 parallel workers...", flush=True)
+    protected_ids: set[str] = set()
+    if GAP_RESOLUTIONS_PATH.is_file():
+        for g in load_existing_gap_resolutions():
+            protected_ids.update(g.get("anchorCardIds") or [])
+            protected_ids.update(g.get("resolvedCardIds") or [])
+
+    cards: list[dict[str, Any]] = []
+    dropped_qual = 0
+    for c in raw_cards:
+        if c["id"] in protected_ids or has_quantitative_results(c.get("enAbstract") or ""):
+            cards.append(c)
+        else:
+            dropped_qual += 1
+            print(f"  [drop-qualitative] {c['id']} | {c.get('headline', '')[:28]}", flush=True)
+
+    print(f"[rebuild-porter] Kept {len(cards)}/{len(raw_cards)} quantitative cards (dropped {dropped_qual} qualitative-only).", flush=True)
+    todo_indices = [i for i, c in enumerate(cards) if force_refresh or bool(validate_card(c))]
+    print(f"[rebuild-porter] Converting {len(todo_indices)}/{len(cards)} cards via 14 parallel workers...", flush=True)
     if not todo_indices:
+        atomic_write_json(CARDS_PACK_PATH, cards)
         return 0
 
     lock = threading.Lock()
     done_cnt = 0
     failed_ids: list[str] = []
 
-    def upgrade_one(idx: int) -> None:
+    def convert_one(idx: int) -> None:
         nonlocal done_cnt
         orig = cards[idx]
-        messages = [{"role": "user", "content": build_archetype_upgrade_prompt(orig)}]
+        messages = [{"role": "user", "content": build_porter_convert_prompt(orig)}]
         last_errs: list[str] = []
-
-        for attempt in range(3):
+        for _ in range(3):
             res = call_deepseek(api_key, messages)
-            ctype = str(res.get("cardType") or "实操增效").strip()
-            if ctype not in CARD_ARCHETYPES:
-                ctype = "实操增效"
-            lbls = CARD_ARCHETYPES[ctype]
-            s1 = str(res.get("slot1") or "").strip().rstrip("。.")
-            s2 = str(res.get("slot2") or "").strip().rstrip("。.")
-            s3 = str(res.get("slot3") or "").strip().rstrip("。.")
-            if ctype == "实操增效" and not s2.startswith(COST_PREFIXES):
-                # Map common variants like [需器械/搭档] -> [需器械]
-                s2 = re.sub(r"^\[[^\]]*器械[^\]]*\]", "[需器械]", s2)
-                s2 = re.sub(r"^\[[^\]]*补剂[^\]]*\]", "[需补剂]", s2)
-                s2 = re.sub(r"^\[[^\]]*习惯[^\]]*\]", "[改习惯]", s2)
-                s2 = re.sub(r"^\[[^\]]*零成本[^\]]*\]", "[零成本]", s2)
-            if ctype == "实操增效" and s2.startswith("[改习惯]") and re.search(
-                r"卧推|杠铃|哑铃|深蹲架|桑拿|划船机|功率车|跑步机|腿举|器械|弹力带|握力器",
-                f"{orig.get('headline', '')} {s2}",
-            ):
-                s2 = s2.replace("[改习惯]", "[需器械]", 1)
-
-            subj = str(res.get("subject") or orig.get("subject") or "").strip()[:28]
-            proto = str(res.get("protocol") or orig.get("protocol") or "").strip()[:38]
-            bound = s3[:38] if len(s3) <= 38 and count_hanzi(s3) <= 38 else str(orig.get("boundary") or s3[:36]).strip()[:38]
-
-            cand = {
-                **orig,
-                "cardType": ctype,
-                "slots": [
-                    {"label": lbls[0], "text": s1},
-                    {"label": lbls[1], "text": s2},
-                    {"label": lbls[2], "text": s3},
-                ],
-                "subject": subj,
-                "protocol": proto,
-                "boundary": bound,
-            }
+            cand = assemble_porter_card(orig, res, orig.get("tags") or ["#认知专注"])
+            # Preserve original ID and graph edges if already present
+            cand["id"] = orig["id"]
+            if orig.get("similarIds"):
+                cand["similarIds"] = orig["similarIds"]
+            if orig.get("conflicts") is not None:
+                cand["conflicts"] = orig["conflicts"]
             errs = validate_card(cand)
             if not errs:
                 with lock:
                     cards[idx] = cand
                     done_cnt += 1
-                    if done_cnt % 20 == 0 or done_cnt == len(todo_indices):
+                    if done_cnt % 25 == 0 or done_cnt == len(todo_indices):
                         atomic_write_json(CARDS_PACK_PATH, cards)
-                        print(f"  [progress {done_cnt}/{len(todo_indices)}] {cand['id']} [{ctype}] {cand['headline'][:18]}", flush=True)
+                        print(f"  [converted {done_cnt}/{len(todo_indices)}] {cand['id']} [{cand['tier']}|{cand['designBadge']}] {cand['headline'][:22]}", flush=True)
                 return
-
             last_errs = errs
             messages.append({"role": "assistant", "content": json.dumps(res, ensure_ascii=False)})
             messages.append(
                 {
                     "role": "user",
-                    "content": "以下校验未通过，请严格压缩字数并修正前缀后重新输出完整 JSON：\n" + "\n".join(f"- {e}" for e in errs),
+                    "content": "以下校验未通过，请删除主观词、严格对齐英文摘要内数字并缩短字数后重新输出 JSON：\n" + "\n".join(f"- {e}" for e in errs),
                 }
             )
-
         with lock:
             failed_ids.append(f"{orig['id']}: {last_errs}")
-            print(f"  [WARN] Failed to upgrade {orig['id']}: {last_errs}", file=sys.stderr, flush=True)
+            print(f"  [WARN] Failed {orig['id']}: {last_errs}", file=sys.stderr, flush=True)
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-        futures = [executor.submit(upgrade_one, idx) for idx in todo_indices]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=14) as executor:
+        futures = [executor.submit(convert_one, idx) for idx in todo_indices]
         for fut in concurrent.futures.as_completed(futures):
             fut.result()
 
-    atomic_write_json(CARDS_PACK_PATH, cards)
-    if failed_ids:
-        print(f"[upgrade-archetypes] {len(failed_ids)} card(s) failed validation: {failed_ids[:5]}")
+    # Drop any non-protected card that still failed number grounding after 3 retries
+    clean_cards = [c for c in cards if not validate_card(c)]
+    atomic_write_json(CARDS_PACK_PATH, clean_cards)
+    print(f"[rebuild-porter] Saved {len(clean_cards)} valid zero-opinion cards (failed={len(failed_ids)}).", flush=True)
+    return enrich_pack_graph()
+
+
+def expand_porter_pack(target_total: int = 420) -> int:
+    """Expand card pool to target_total using cached quantitative records + 12-domain PubMed E-utilities & OpenAlex."""
+    api_key = get_deepseek_key()
+    if not api_key:
+        print("ERROR: DEEPSEEK_API_KEY missing")
         return 1
-    type_dist: dict[str, int] = {}
+
+    cards = load_cards_pack()
+    ledger = load_ledger()
+    existing_ids = {c["id"] for c in cards}
     for c in cards:
-        t = c.get("cardType", "unknown")
-        type_dist[t] = type_dist.get(t, 0) + 1
-    print(f"[upgrade-archetypes] Successfully upgraded all {len(cards)} cards! Archetypes: {type_dist}", flush=True)
-    return 0
+        for mid in c.get("mergedFromIds") or []:
+            existing_ids.add(mid)
+    seen_fps = {paper_fingerprint(c) for c in cards}
+
+    pool: list[tuple[dict[str, Any], list[str]]] = []
+    dom_tag_map = {d["id"]: d["default_tags"] for d in DOMAINS}
+
+    # 1. Load unused quantitative candidates from local cache first
+    if CANDIDATES_CACHE_PATH.is_file():
+        cached_cands = json.loads(CANDIDATES_CACHE_PATH.read_text(encoding="utf-8"))
+        for item in cached_cands:
+            fp = paper_fingerprint(item)
+            cid = make_card_id(item)
+            if fp in seen_fps or cid in existing_ids or fp in ledger["entries"]:
+                continue
+            if is_clinical_or_excluded_title((item.get("enTitle") or "").lower(), (item.get("enAbstract") or "").lower()):
+                continue
+            if not has_quantitative_results(item.get("enAbstract") or ""):
+                continue
+            seen_fps.add(fp)
+            pool.append((item, dom_tag_map.get(item.get("domain_id", ""), ["#认知专注"])))
+
+    print(f"[expand-porter] Current cards: {len(cards)} | Unused cached quant candidates: {len(pool)}", flush=True)
+
+    # 2. Fetch fresh quantitative PubMed RCTs & Meta-analyses across all 12 domains (polite 0.36s spacing for NCBI)
+    all_pm_specs: list[tuple[str, list[str], str]] = list(EXTRA_PUBMED_QUERIES)
+    for dom in DOMAINS:
+        for pmq in dom.get("pm_queries", []):
+            all_pm_specs.append((dom["id"], dom["default_tags"], pmq))
+
+    for dom_id, d_tags, pmq in all_pm_specs:
+        if len(cards) + int(len(pool) * 0.72) >= target_total + 90:
+            break
+        try:
+            recs = fetch_pubmed_candidates(pmq, retmax=42, domain_id=dom_id)
+            added = 0
+            for rec in recs:
+                fp = paper_fingerprint(rec)
+                cid = make_card_id(rec)
+                if fp in seen_fps or cid in existing_ids or fp in ledger["entries"]:
+                    continue
+                if not has_quantitative_results(rec.get("enAbstract") or ""):
+                    continue
+                seen_fps.add(fp)
+                pool.append((rec, d_tags))
+                added += 1
+            print(f"  [pubmed {dom_id}] +{added} quantitative candidates (pool={len(pool)})", flush=True)
+            time.sleep(0.36)
+        except Exception as exc:
+            print(f"  [warn] pubmed {dom_id} err: {exc}", file=sys.stderr, flush=True)
+
+    # 3. Interleave candidates by domain so topics stay balanced
+    by_dom: dict[str, list[tuple[dict[str, Any], list[str]]]] = {}
+    for rec, d_tags in pool:
+        by_dom.setdefault(rec.get("domain_id", "misc"), []).append((rec, d_tags))
+    interleaved: list[tuple[dict[str, Any], list[str]]] = []
+    while any(by_dom.values()):
+        for k in list(by_dom.keys()):
+            if by_dom[k]:
+                interleaved.append(by_dom[k].pop(0))
+
+    needed = max(0, target_total - len(cards))
+    print(f"[expand-porter] Distilling from {len(interleaved)} interleaved candidates to add ~{needed} cards (target={target_total})...", flush=True)
+    if needed == 0 or not interleaved:
+        return enrich_pack_graph()
+
+    lock = threading.Lock()
+    state = {"idx": 0, "flushed_at": len(cards), "stop": False}
+
+    def worker() -> None:
+        while True:
+            with lock:
+                if state["stop"] or len(cards) >= target_total or state["idx"] >= len(interleaved):
+                    return
+                cand, d_tags = interleaved[state["idx"]]
+                state["idx"] += 1
+                recent_hls = [
+                    c["headline"] for c in cards[-80:]
+                    if set(c.get("tags") or []) & set(d_tags)
+                ][-20:]
+
+            fp = paper_fingerprint(cand)
+            try:
+                ok, payload = distill_with_deepseek(api_key, cand, recent_hls, d_tags)
+            except Exception as exc:
+                msg = str(exc)
+                print(f"  [err] {fp}: {msg[:80]}", file=sys.stderr, flush=True)
+                if "401" in msg or "402" in msg or "Insufficient Balance" in msg:
+                    with lock:
+                        state["stop"] = True
+                    return
+                continue
+
+            with lock:
+                if state["stop"] or len(cards) >= target_total:
+                    return
+                if ok and isinstance(payload, dict) and payload["id"] not in existing_ids:
+                    cards.append(payload)
+                    existing_ids.add(payload["id"])
+                    ledger["entries"][fp] = {"status": "pass", "cardId": payload["id"], "at": now_iso()}
+                    if len(cards) % 15 == 0 or len(cards) >= target_total:
+                        atomic_write_json(CARDS_PACK_PATH, cards)
+                        save_ledger(ledger)
+                        print(
+                            f"  [expand {len(cards)}/{target_total}] {payload['id']} [{payload['tier']}|{payload['designBadge']}] {payload['headline'][:24]}",
+                            flush=True,
+                        )
+                else:
+                    ledger["entries"][fp] = {"status": "reject", "reason": str(payload)[:120], "at": now_iso()}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=14) as executor:
+        futs = [executor.submit(worker) for _ in range(14)]
+        for f in concurrent.futures.as_completed(futs):
+            f.result()
+
+    atomic_write_json(CARDS_PACK_PATH, cards)
+    save_ledger(ledger)
+    print(f"[expand-porter] Reached {len(cards)} cards -> enriching KNN & conflict graph...", flush=True)
+    return enrich_pack_graph()
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build evidence micro-cards from Europe PMC / OpenAlex + DeepSeek")
+    parser = argparse.ArgumentParser(description="Build zero-opinion evidence cards from PubMed / OpenAlex / EPMC")
     parser.add_argument("--check-env", action="store_true", help="Test API connectivity and key sanitization")
     parser.add_argument("--fetch-cache", action="store_true", help="Fetch and pre-screen candidates into data/raw_cache/candidates.json")
-    parser.add_argument("--seed-pilot", action="store_true", help="Generate validated 32-card pilot pack from real OpenAlex/EuropePMC records")
+    parser.add_argument("--seed-pilot", action="store_true", help="Generate validated pilot pack")
     parser.add_argument("--enrich-graph", action="store_true", help="Compute Item-KNN similarIds and offline conflict graph edges")
     parser.add_argument("--consolidate", action="store_true", help="Merge near-duplicate redundant cards into Master Card + supportingRefs")
     parser.add_argument("--prune-trivial", action="store_true", help="Audit and prune statistically significant but practically trivial (low-MCID) cards")
-    parser.add_argument("--upgrade-archetypes", action="store_true", help="Upgrade cards to 4 closed archetypes (human 3-slot decision view + backstage AI fields)")
-    parser.add_argument("--resolve-gaps", nargs="?", const="SEED", metavar="INPUT_JSON", help="Target-search PubMed/OpenAlex/EPMC for cross-card gapQuestions, backfill APO_ cards or confirm PICO gaps")
-    parser.add_argument("--force-refresh", action="store_true", help="Re-adjudicate gapQuestions or force re-upgrade archetypes")
-    parser.add_argument("--pilot", action="store_true", help="Distill ~32 pilot cards via DeepSeek")
-    parser.add_argument("--full", action="store_true", help="Distill full target cards via DeepSeek")
-    parser.add_argument("--target", type=int, default=320, help="Target number of cards (default 320)")
-    parser.add_argument("--validate", action="store_true", help="Validate public/cards_pack.json against strict schema")
+    parser.add_argument("--rebuild-porter", action="store_true", help="Purge qualitative fluff & convert pack to v13 zero-opinion dual-lane schema")
+    parser.add_argument("--expand-porter", action="store_true", help="Expand v13 zero-opinion dual-lane card pool via 12-domain PubMed + OpenAlex")
+    parser.add_argument("--resolve-gaps", nargs="?", const="SEED", metavar="INPUT_JSON", help="Target-search PubMed/OpenAlex/EPMC for cross-card gapQuestions")
+    parser.add_argument("--force-refresh", action="store_true", help="Force refresh")
+    parser.add_argument("--pilot", action="store_true", help="Distill ~32 pilot cards")
+    parser.add_argument("--full", action="store_true", help="Distill full target cards")
+    parser.add_argument("--target", type=int, default=420, help="Target number of cards (default 420)")
+    parser.add_argument("--validate", action="store_true", help="Validate public/cards_pack.json against strict v13 schema")
     args = parser.parse_args()
 
     if args.check_env:
@@ -3065,8 +3383,10 @@ def main() -> int:
         return consolidate_pack()
     if args.prune_trivial:
         return prune_trivial_cards()
-    if args.upgrade_archetypes:
-        return upgrade_pack_archetypes(force_refresh=args.force_refresh)
+    if args.rebuild_porter:
+        return rebuild_porter_pack(force_refresh=args.force_refresh)
+    if args.expand_porter:
+        return expand_porter_pack(target_total=args.target)
     if args.resolve_gaps is not None:
         return resolve_gaps(args.resolve_gaps, force_refresh=args.force_refresh)
     if args.validate:
