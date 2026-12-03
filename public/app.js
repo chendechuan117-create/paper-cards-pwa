@@ -15,6 +15,24 @@
     '#认知专注'
   ];
 
+  const ARCHETYPE_META = {
+    '实操增效': { badgeClass: 'type-gain', rowClasses: ['', '', 'is-caution'] },
+    '反向排雷': { badgeClass: 'type-hazard', rowClasses: ['', 'is-hazard', 'is-solution'] },
+    '平替省流': { badgeClass: 'type-swap', rowClasses: ['', '', 'is-caution'] },
+    '剂量边界': { badgeClass: 'type-bound', rowClasses: ['', '', 'is-caution'] }
+  };
+
+  function getCardSlots(card) {
+    if (card && Array.isArray(card.slots) && card.slots.length === 3) {
+      return card.slots;
+    }
+    return [
+      { label: '能解决啥', text: (card && card.subject) || '—' },
+      { label: '上手成本', text: (card && card.protocol) || '—' },
+      { label: '避坑红线', text: (card && card.boundary) || '—' }
+    ];
+  }
+
   const CONFLICT_AXIS_LABELS = {
     cold_vs_hypertrophy: {
       title: '冷暴露 × 力量增肌拮抗',
@@ -97,8 +115,10 @@
   }
 
   function loadUserState() {
+    const nowTs = Date.now();
     const fallback = {
       schemaVersion: 1,
+      firstUsedAt: nowTs,
       lastBackupAt: 0,
       notesSinceBackup: 0,
       theme: 'dark',
@@ -134,6 +154,7 @@
 
       return {
         schemaVersion: 1,
+        firstUsedAt: Number(parsed.firstUsedAt || nowTs),
         lastBackupAt: Number(parsed.lastBackupAt || 0),
         notesSinceBackup: Number(parsed.notesSinceBackup || 0),
         theme: parsed.theme === 'light' ? 'light' : 'dark',
@@ -186,8 +207,11 @@
   function updateBackupIndicator() {
     const dot = $('backup-dot');
     const count = state.userState.notesSinceBackup || 0;
-    const last = state.userState.lastBackupAt || 0;
-    const overdue = !last || (Date.now() - last > 7 * 24 * 3600 * 1000);
+    const anchorTime = Math.max(
+      Number(state.userState.lastBackupAt || 0),
+      Number(state.userState.firstUsedAt || Date.now())
+    );
+    const overdue = (Date.now() - anchorTime) > 7 * 24 * 3600 * 1000;
     dot.classList.toggle('hidden', !(count >= 10 && overdue));
   }
 
@@ -430,11 +454,19 @@
       updatePoolCountBadge();
       if (!card) {
         $('card-tier-badge').textContent = '空';
+        const typeBadge = $('card-type-badge');
+        if (typeBadge) {
+          typeBadge.textContent = '无';
+          typeBadge.className = 'badge badge-type type-gain';
+        }
         $('card-sample-badge').textContent = '当前档位暂无卡片';
         $('card-headline').textContent = '请切换顶部档位或先生成 cards_pack.json';
-        $('card-subject').textContent = '—';
-        $('card-protocol').textContent = '—';
-        $('card-boundary').textContent = '—';
+        $('slot-label-1').textContent = '能解决啥';
+        $('slot-label-2').textContent = '上手成本';
+        $('slot-label-3').textContent = '避坑红线';
+        $('slot-val-1').textContent = '—';
+        $('slot-val-2').textContent = '—';
+        $('slot-val-3').textContent = '—';
         $('card-tags').innerHTML = '';
         $('card-citation').textContent = '';
         $('card-index-flag').textContent = '0/0';
@@ -445,6 +477,14 @@
       const tierBadge = $('card-tier-badge');
       tierBadge.textContent = card.tier;
       tierBadge.className = `badge ${card.tier === '稳健' ? 'badge-robust' : 'badge-radical'}`;
+
+      const cType = ARCHETYPE_META[card.cardType] ? card.cardType : '实操增效';
+      const typeMeta = ARCHETYPE_META[cType];
+      const typeBadge = $('card-type-badge');
+      if (typeBadge) {
+        typeBadge.textContent = cType;
+        typeBadge.className = `badge badge-type ${typeMeta.badgeClass}`;
+      }
 
       $('card-sample-badge').textContent = card.sampleBadge || '';
       $('card-index-flag').textContent = `${state.currentIndex + 1}/${state.queue.length}`;
@@ -462,9 +502,35 @@
 
       // Golden anchor headline (strictly locked at top: 88px)
       $('card-headline').textContent = card.headline || '';
-      $('card-subject').textContent = card.subject || '—';
-      $('card-protocol').textContent = card.protocol || '—';
-      $('card-boundary').textContent = card.boundary || '—';
+
+      // Dynamic 3-slot human decision template
+      const slots = getCardSlots(card);
+      slots.forEach((slot, idx) => {
+        const rowEl = $(`slot-row-${idx + 1}`);
+        const lblEl = $(`slot-label-${idx + 1}`);
+        const valEl = $(`slot-val-${idx + 1}`);
+        if (rowEl) {
+          const extraCls = typeMeta.rowClasses[idx];
+          rowEl.className = extraCls ? `fact-row ${extraCls}` : 'fact-row';
+        }
+        if (lblEl) lblEl.textContent = slot.label || '';
+        if (valEl) {
+          valEl.textContent = '';
+          const rawTxt = String(slot.text || '—');
+          const costMatch = idx === 1 && cType === '实操增效'
+            ? rawTxt.match(/^(\[(?:零成本|改习惯|需补剂|需器械)\])\s*(.*)$/)
+            : null;
+          if (costMatch) {
+            const chip = document.createElement('span');
+            chip.className = 'cost-chip';
+            chip.textContent = costMatch[1];
+            valEl.appendChild(chip);
+            valEl.appendChild(document.createTextNode(costMatch[2] || ''));
+          } else {
+            valEl.textContent = rawTxt;
+          }
+        }
+      });
 
       const tagsEl = $('card-tags');
       tagsEl.innerHTML = '';
@@ -1232,6 +1298,7 @@
     lines.push('请你扮演**循证运动与健康科学日程统筹专家**，严格依据下方各论文的原始受试条件与实验参数，编排一份无冲突的 **24 小时作息或周周期执行排表**：');
     lines.push('- **严格引用文献来源**：排表中的每项建议须标注对应文献编号与来源简写（格式如 `[#APO_xxx｜PLOS One·2016]`）；凡超出原摘要实验条件的外推或保守折中，必须显式注明“机制推断”而非原实验结论。');
     lines.push('- **交叉核对与生理拮抗排雷（必须执行）**：逐条核对原始实验剂量（mg/kg、温度、时长、组数）与时间窗，**主动揪出词条间的生理拮抗、营养吸收干扰或半衰期叠加冲突**（如：练后即刻冷水浸泡钝化肌肥大信号、咖啡因半衰期压缩慢波深睡、洋车前子壳粘性凝胶纤维延缓同期补剂吸收等），并给出明确错峰方案。');
+    lines.push('- **受试人群差异审查（AI 幕后职责）**：前端卡片已为人类读者隐去繁琐的受试者统计学描述，请你逐条核查下方词条附带的「AI 排表暗数据（原实验受试人群与精确方案）」。若某项实验局限于单一性别（如仅男性/仅女性）、特定年龄段或训练水平基线，请结合用户状态主动提示适配差异或剂量折算！');
     lines.push('- **证据分级排布**：将 `[稳健]`（大样本 RCT / Meta 分析）作为日常核心主干；将 `[激进]`（小样本试探 / 极限剂量 / 相关性队列）列为「可选试探项」，注明安全上限、排除人群与监测指标。');
     lines.push('- **证据空白探测**：交叉比对各卡片英文原摘要时，若两项干预之间存在现有实验尚未覆盖的“参数断层或中间值空白”，请在排表末尾单独列出 **`【证据空白提示】`**，明确指出哪两张卡之间缺乏直接实证数据支撑。');
     lines.push('- **排表回执代码块（用于一键同步回本地卡片批注）**：请在整篇回答的最末尾单独附上一个 ```json 代码块，将每张卡片安排好的具体执行窗口/剂量浓缩为 `<=36字` 批注（并可选附上新发现的跨卡空白）：`{"notes":[{"id":"APO_xxx","note":"07:30晨起执行，练腿日跳过"}],"gaps":[{"anchorCardIds":["APO_xxx","APO_yyy"],"question":"跨卡参数疑问"}]}`。');
@@ -1277,13 +1344,15 @@
       selected.forEach((c, idx) => {
         const st = getItemState(c.id);
         const tagStr = (c.tags || []).join(' ');
+        const cType = c.cardType || '实操增效';
+        const slots = getCardSlots(c);
+        const slotSummary = slots.map((s) => `${s.label}：${s.text}`).join(' ｜ ');
         const pmidPart = c.pmid ? ` | PMID: ${c.pmid}` : '';
         const doiPart = c.doiUrl ? ` | DOI: ${c.doiUrl}` : '';
-        lines.push(`${idx + 1}. **[#${c.id}] [${c.tier}] ${c.headline}**`);
+        lines.push(`${idx + 1}. **[#${c.id}] [${c.tier}·${cType}] ${c.headline}**`);
         lines.push(`   - **文献依据**：${c.enAuthors || 'Authors'} (*${c.journal || 'Journal'}*，被引 ${Number(c.citedCount || 0)} 次) | 设计：${c.sampleBadge}${pmidPart}${doiPart}`);
-        lines.push(`   - **标签与对象**：${tagStr} | 受试对象：${c.subject}`);
-        lines.push(`   - **实验方案**：${c.protocol}`);
-        lines.push(`   - **适用边界**：${c.boundary}`);
+        lines.push(`   - **前台决策要点**：${tagStr} ｜ ${slotSummary}`);
+        lines.push(`   - **AI排表暗数据（原实验受试人群与精确方案）**：受试对象：${c.subject} ｜ 实验方案：${c.protocol}`);
         if (Array.isArray(c.supportingRefs) && c.supportingRefs.length > 0) {
           const suppBrief = c.supportingRefs
             .slice(0, 4)
@@ -1457,7 +1526,8 @@
       const pmidStr = String(c.pmid || '').toLowerCase();
       const hlStr = (c.headline || '').toLowerCase();
       const tagStr = (c.tags || []).join(' ').toLowerCase();
-      const bodyStr = `${c.subject || ''} ${c.protocol || ''} ${c.boundary || ''} ${c.enTitle || ''} ${c.journal || ''}`.toLowerCase();
+      const slotBlob = getCardSlots(c).map((s) => `${s.label || ''} ${s.text || ''}`).join(' ').toLowerCase();
+      const bodyStr = `${c.cardType || ''} ${slotBlob} ${c.subject || ''} ${c.protocol || ''} ${c.boundary || ''} ${c.enTitle || ''} ${c.journal || ''}`.toLowerCase();
       const suppBlob = Array.isArray(c.supportingRefs)
         ? c.supportingRefs.map((r) => `${r.id || ''} ${r.pmid || ''} ${r.doi || ''} ${r.headline || ''} ${r.protocol || ''} ${r.enTitle || ''}`).join(' ').toLowerCase()
         : '';
@@ -1502,6 +1572,8 @@
 
     hits.forEach((card) => {
       const st = getItemState(card.id);
+      const cType = ARCHETYPE_META[card.cardType] ? card.cardType : '实操增效';
+      const slots = getCardSlots(card);
       const item = document.createElement('div');
       item.className = 'search-hit-item';
 
@@ -1510,12 +1582,16 @@
       const tier = document.createElement('span');
       tier.className = `badge ${card.tier === '稳健' ? 'badge-robust' : 'badge-radical'}`;
       tier.textContent = card.tier;
+      const typeSpan = document.createElement('span');
+      typeSpan.className = `badge badge-type ${ARCHETYPE_META[cType].badgeClass}`;
+      typeSpan.textContent = cType;
       const cidBtn = document.createElement('button');
       cidBtn.type = 'button';
       cidBtn.className = 'pool-item-id';
       cidBtn.textContent = `#${card.id}`;
       cidBtn.addEventListener('click', () => jumpToCardById(card.id));
       top.appendChild(tier);
+      top.appendChild(typeSpan);
       top.appendChild(cidBtn);
       (card.tags || []).forEach((t) => {
         const tp = document.createElement('span');
@@ -1530,7 +1606,7 @@
 
       const proto = document.createElement('div');
       proto.className = 'search-hit-proto';
-      proto.textContent = `方案：${card.protocol}`;
+      proto.textContent = `${slots[1].label}：${slots[1].text}`;
 
       const actions = document.createElement('div');
       actions.className = 'pool-item-actions';
@@ -1644,6 +1720,10 @@
       const tier = document.createElement('span');
       tier.className = `badge ${card.tier === '稳健' ? 'badge-robust' : 'badge-radical'}`;
       tier.textContent = card.tier;
+      const cType = ARCHETYPE_META[card.cardType] ? card.cardType : '实操增效';
+      const typeSpan = document.createElement('span');
+      typeSpan.className = `badge badge-type ${ARCHETYPE_META[cType].badgeClass}`;
+      typeSpan.textContent = cType;
       const cidSpan = document.createElement('button');
       cidSpan.type = 'button';
       cidSpan.className = 'pool-item-id';
@@ -1651,6 +1731,7 @@
       cidSpan.title = '点击返回主视图查看此卡片';
       cidSpan.addEventListener('click', () => jumpToCardById(card.id));
       top.appendChild(tier);
+      top.appendChild(typeSpan);
       top.appendChild(cidSpan);
       (card.tags || []).forEach((t) => {
         const tp = document.createElement('span');
@@ -1763,6 +1844,7 @@
       exportedAt: Date.now(),
       userState: {
         schemaVersion: 1,
+        firstUsedAt: state.userState.firstUsedAt || Date.now(),
         lastBackupAt: Date.now(),
         theme: state.userState.theme || 'dark',
         profileTags: state.userState.profileTags || [],

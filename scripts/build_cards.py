@@ -55,6 +55,14 @@ ALLOWED_TAGS = [
 ALLOWED_TAG_SET = set(ALLOWED_TAGS)
 ALLOWED_TIERS = {"稳健", "激进"}
 
+CARD_ARCHETYPES: dict[str, tuple[str, str, str]] = {
+    "实操增效": ("能解决啥", "上手成本", "避坑红线"),
+    "反向排雷": ("谁易中招", "实测代价", "替代解法"),
+    "平替省流": ("省流结论", "怎么选型", "生效铁律"),
+    "剂量边界": ("黄金阈值", "日常换算", "个体偏差"),
+}
+COST_PREFIXES = ("[零成本]", "[改习惯]", "[需补剂]", "[需器械]")
+
 EXCLUDED_TITLE_TERMS = (
     "statistics",
     "guideline",
@@ -684,7 +692,7 @@ def count_hanzi(text: str) -> int:
 def validate_card(card: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     required_keys = [
-        "id", "pmid", "doi", "tier", "sampleBadge", "headline", "subject",
+        "id", "pmid", "doi", "tier", "cardType", "slots", "sampleBadge", "headline", "subject",
         "protocol", "boundary", "tags", "journal", "citedCount", "isOpenAccess",
         "doiUrl", "enTitle", "enAuthors", "enAbstract", "comments",
     ]
@@ -699,6 +707,31 @@ def validate_card(card: dict[str, Any]) -> list[str]:
 
     if card["tier"] not in ALLOWED_TIERS:
         errors.append(f"invalid tier: {card['tier']}")
+
+    ctype = str(card.get("cardType") or "").strip()
+    if ctype not in CARD_ARCHETYPES:
+        errors.append(f"invalid cardType: {ctype} (must be one of {list(CARD_ARCHETYPES.keys())})")
+    else:
+        exp_labels = CARD_ARCHETYPES[ctype]
+        slots = card.get("slots")
+        if not isinstance(slots, list) or len(slots) != 3:
+            errors.append("slots must be a list of 3 {label, text} items")
+        else:
+            for idx, (s_item, exp_lbl) in enumerate(zip(slots, exp_labels)):
+                if not isinstance(s_item, dict):
+                    errors.append(f"slot[{idx}] not dict")
+                    continue
+                if s_item.get("label") != exp_lbl:
+                    errors.append(f"slot[{idx}].label={s_item.get('label')} != {exp_lbl}")
+                stxt = str(s_item.get("text") or "").strip()
+                if not stxt:
+                    errors.append(f"slot[{idx}] ({exp_lbl}) empty")
+                elif len(stxt) > 42 or count_hanzi(stxt) > 36:
+                    errors.append(f"slot[{idx}] ({exp_lbl}) too long ({len(stxt)} chars / {count_hanzi(stxt)} hanzi): {stxt}")
+                if re.search(r"总量匹配|随机分组|双盲交叉设计", stxt):
+                    errors.append(f"slot[{idx}] contains raw lab jargon: {stxt}")
+                if ctype == "实操增效" and idx == 1 and not stxt.startswith(COST_PREFIXES):
+                    errors.append(f"实操增效 slot[1] (上手成本) must start with one of {COST_PREFIXES}: {stxt}")
 
     headline = str(card["headline"]).strip()
     if not headline:
@@ -848,13 +881,34 @@ def build_deepseek_prompt(paper: dict[str, Any], recent_headlines: list[str]) ->
 - 若为纯流行病学观察队列，强制 tier="激进"，sampleBadge 标明 "观察队列·仅相关性"，headline 严禁写成强因果指令。
 - 若原摘要使用相对百分比变化，必须在 protocol 或 boundary 中补充绝对变化量或基线背景。
 
+【人机分层与四选一封闭原型（严防废话复读与模板错位）】
+1. **前台展示层（给普通人刷卡3秒选品，严禁复读 sampleBadge/headline，严禁写“总量匹配/随机分组”等实验室黑话）**：
+   先从以下 4 种封闭原型中选出最贴合论文核心意图的一项填入 `cardType`，并按对应要求填写 `slot1`、`slot2`、`slot3`（每项 <= 36汉字 / <= 42总字符）：
+   - **"实操增效"**（做某动作/补剂带来明确收益）：
+     - `slot1`（能解决啥）：指出解决什么生活/训练痛点 + 相比常规做法或基线的实际收益（挖掘摘要里的对照亮点，如“普通组停练6周打回原形，纯离心仍保胸围+2.4cm”）；
+     - `slot2`（上手成本）：**必须以 `[零成本]`、`[改习惯]`、`[需补剂]`、`[需器械]` 四个前缀之一开头**，后接最小见效周期与一句话人话做法；
+     - `slot3`（避坑红线）：实操翻车风险、副作用或谁严禁尝试（勿复读样本小）。
+   - **"反向排雷"**（揭露某种常见习惯反而伤身/抵消收益，劝退警告类）：
+     - `slot1`（谁易中招）：日常哪种习惯组合最容易踩这个雷；
+     - `slot2`（实测代价）：原实验测出的具体受损幅度（如肌肥大信号钝化、深睡少多少）；
+     - `slot3`（替代解法）：想保住收益该怎么错峰或换什么安全做法。
+   - **"平替省流"**（证明省事/低门槛方案与苦练等效，或 A/B 路线选型）：
+     - `slot1`（省流结论）：能省掉什么时间/器械/负荷，保住多少效果；
+     - `slot2`（怎么选型）：什么目标选省事版就够，什么目标仍必须上传统高配版；
+     - `slot3`（生效铁律）：省事版绝对不能妥协的硬前提（如“轻重量必须严格推到真力竭”）。
+   - **"剂量边界"**（揭示最佳甜点窗口、起效线或收益封顶天花板）：
+     - `slot1`（黄金阈值）：起效线与封顶线在哪，超量为何白花钱或反噬；
+     - `slot2`（日常换算）：折算成每天几勺/几杯/几点钟的日常尺度；
+     - `slot3`（个体偏差）：高龄、减脂期、基础习惯或观察性相关性等需微调的例外。
+2. **后台暗数据层（隐藏不占屏幕，专供外部 AI 核对个体差异与排表）**：
+   - `subject`（<= 28字）：精确受试人群性别、年龄、BMI或运动基线（供外部 AI 检查男女/体质差异）；
+   - `protocol`（<= 38字）：精确实验室剂量（mg/kg、温度、组数、干预时长与对照条件）；
+   - `boundary`：直接复用 `slot3` 即可。
+
 【严格字数与枚举约束（超限将被拒）】
 - tags: 1-2个，只能从以下7项选取：{json.dumps(ALLOWED_TAGS, ensure_ascii=False)}
 - headline: <= 32个字符（必含具体动作+量化变化，不带句号，无翻译腔）
 - sampleBadge: <= 20个字符（单行展示对象、样本量N与设计，如 "健康成人(N=64)·RCT"）
-- subject: <= 28个字符
-- protocol: <= 38个字符（含精确剂量/温度/时长/组数/时间窗）
-- boundary: <= 38个字符（注明生理拮抗冲突、副作用、排除人群或相关性局限）
 
 【同标签近25条已生成 headline】
 {recent_block}
@@ -871,11 +925,14 @@ Abstract: {paper['enAbstract']}
   "pass": true/false,
   "reject_reason": "若pass=false或meets_mcid=false则简述原因，否则留空",
   "tier": "稳健" 或 "激进",
+  "cardType": "实操增效" 或 "反向排雷" 或 "平替省流" 或 "剂量边界",
   "sampleBadge": "...",
   "headline": "...",
+  "slot1": "...",
+  "slot2": "...",
+  "slot3": "...",
   "subject": "...",
   "protocol": "...",
-  "boundary": "...",
   "tags": ["#..."]
 }}"""
 
@@ -1132,16 +1189,34 @@ def distill_with_deepseek(
         return False, str(result.get("reject_reason") or f"below_mcid ({result.get('effect_summary', '')})")
 
     def assemble_card(obj: dict[str, Any]) -> dict[str, Any]:
+        ctype = str(obj.get("cardType") or "实操增效").strip()
+        if ctype not in CARD_ARCHETYPES:
+            ctype = "实操增效"
+        lbls = CARD_ARCHETYPES[ctype]
+        s1 = str(obj.get("slot1") or "").strip().rstrip("。.")
+        s2 = str(obj.get("slot2") or "").strip().rstrip("。.")
+        s3 = str(obj.get("slot3") or obj.get("boundary") or "").strip().rstrip("。.")
+        if ctype == "实操增效" and s2.startswith("[改习惯]") and re.search(
+            r"卧推|杠铃|哑铃|深蹲架|桑拿|划船机|功率车|跑步机|腿举|器械|弹力带|握力器",
+            f"{obj.get('headline', '')} {s2}",
+        ):
+            s2 = s2.replace("[改习惯]", "[需器械]", 1)
         return {
             "id": make_card_id(paper),
             "pmid": paper["pmid"],
             "doi": paper["doi"],
             "tier": str(obj.get("tier") or "激进").strip(),
+            "cardType": ctype,
+            "slots": [
+                {"label": lbls[0], "text": s1},
+                {"label": lbls[1], "text": s2},
+                {"label": lbls[2], "text": s3},
+            ],
             "sampleBadge": str(obj.get("sampleBadge") or "").strip(),
             "headline": str(obj.get("headline") or "").strip().rstrip("。."),
             "subject": str(obj.get("subject") or "").strip(),
             "protocol": str(obj.get("protocol") or "").strip(),
-            "boundary": str(obj.get("boundary") or "").strip(),
+            "boundary": s3[:38],
             "tags": [t for t in (obj.get("tags") or []) if t in ALLOWED_TAG_SET][:2] or dom_tags[:1],
             "journal": paper["journal"],
             "citedCount": paper["citedCount"],
@@ -2799,6 +2874,167 @@ def prune_trivial_cards() -> int:
     return enrich_pack_graph()
 
 
+def build_archetype_upgrade_prompt(card: dict[str, Any]) -> str:
+    supp_refs = card.get("supportingRefs") or []
+    supp_note = ""
+    if supp_refs:
+        supp_note = "\nMerged Sibling Studies: " + " ; ".join(
+            f"{r.get('headline','')} ({r.get('protocol','')})" for r in supp_refs[:4]
+        )
+    return f"""你是实证微卡片「人机信息分层」重构主编。用户指出旧卡片的「研究对象」和「执行细节」只是在机械复读顶栏样本标签和实验室黑话（如“有训练经历男性卧推训练者”、“离心组仅离心收缩，总量匹配”），普通读者看完毫无实际决策收获。
+
+请基于下方英文原摘要与卡片标题，重构该卡片的**前台人类选品三槽位（`cardType` + `slot1/2/3`）**与**后台 AI 排表参数（`subject` + `protocol`）**：
+
+【第一步：四选一锁定卡片原型 `cardType`（严禁自造分类）】
+1. `"实操增效"`（做某动作/饮食/补剂带来明确正向收益）：
+   - `slot1`（能解决啥）：直击日常/训练痛点或适用时机 + 挖掘原摘要对比常规组/对照组的真实增量亮点（例如离心卧推卡：普通卧推停练6周打回原形，纯离心仍保住胸围+2.4cm与力量，适合出差/伤病停练前储备）；
+   - `slot2`（上手成本）：**必须严格以 `[零成本]`、`[改习惯]`、`[需补剂]`、`[需器械]` 四个前缀之一开头**，后接最小见效周期与人话操作核心（严禁出现“总量匹配、随机分组、双盲对照”等实验术语）；
+   - `slot3`（避坑红线）：实操翻车风险、副作用、拮抗冲突或禁用前提（严禁重复“样本小/仅男性”等顶栏已写的信息）。
+2. `"反向排雷"`（警告某种常见做法反而伤身或抵消收益，如练后冰水泡削弱增肌、睡前咖啡因/发光屏幕毁睡眠）：
+   - `slot1`（谁易中招）：日常哪种习惯组合最容易踩这个坑；
+   - `slot2`（实测代价）：原摘要测出的具体受损数值幅度；
+   - `slot3`（替代解法）：想保住收益该怎么错峰或换什么安全做法。
+3. `"平替省流"`（证明省时/低负荷方案与传统苦练等效，或 A/B 路线优劣选型）：
+   - `slot1`（省流结论）：能省掉什么负荷/时间/器械，保住多少效果；
+   - `slot2`（怎么选型）：什么诉求用省事版就够，什么诉求仍得上传统版；
+   - `slot3`（生效铁律）：省事版不能妥协的硬前提（如“轻负荷必须严格练到真力竭”）。
+4. `"剂量边界"`（给出最佳甜点时间窗、起效线或收益封顶线，如蛋白1.6g/kg封顶）：
+   - `slot1`（黄金阈值）：起效线与封顶线在哪，超量为何白花钱或反噬；
+   - `slot2`（日常换算）：折算成每天几克/几杯/几点钟的直观尺度；
+   - `slot3`（个体偏差）：高龄、减脂期、基础习惯或观察性仅相关性等需注意的例外。
+
+【第二步：后台暗数据（隐藏不给用户看，专门喂给外部 AI 核对个体差异与排表）】
+- `subject`（<= 28汉字）：精确提取原实验受试者性别比例、年龄段、健康/训练基线（如 `"20-35岁有抗阻经验健康男性(N=34)"`）；
+- `protocol`（<= 38汉字）：保留精确实验剂量、温度、心率区间、组数、频次与对照条件。
+
+【硬性字数红线（超长必被打回）】
+- `slot1`、`slot2`、`slot3`：每条**严格 <= 34 个汉字（总字符 <= 40）**，紧凑利落，不带句号！
+- `subject` <= 26 个汉字（总字符 <= 28）；`protocol` <= 34 个汉字（总字符 <= 38）。
+
+【待重构卡片】
+ID: {card['id']} | Tier: {card['tier']} | TopBadge: {card['sampleBadge']}
+Headline: {card['headline']}
+Title: {card['enTitle']}{supp_note}
+Abstract: {card['enAbstract']}
+
+严格输出 JSON 格式：
+{{
+  "cardType": "实操增效" 或 "反向排雷" 或 "平替省流" 或 "剂量边界",
+  "slot1": "...",
+  "slot2": "...",
+  "slot3": "...",
+  "subject": "...",
+  "protocol": "..."
+}}"""
+
+
+def upgrade_pack_archetypes(force_refresh: bool = False) -> int:
+    """Batch-upgrade existing master cards to the 4-archetype human slots + backstage AI parameters."""
+    api_key = get_deepseek_key()
+    if not api_key:
+        print("ERROR: DEEPSEEK_API_KEY missing")
+        return 1
+
+    cards = load_cards_pack()
+    if not cards:
+        print("ERROR: cards_pack.json empty")
+        return 1
+
+    todo_indices = [
+        i for i, c in enumerate(cards)
+        if force_refresh or bool(validate_card(c))
+    ]
+    print(f"[upgrade-archetypes] Upgrading {len(todo_indices)}/{len(cards)} cards via 10 parallel workers...", flush=True)
+    if not todo_indices:
+        return 0
+
+    lock = threading.Lock()
+    done_cnt = 0
+    failed_ids: list[str] = []
+
+    def upgrade_one(idx: int) -> None:
+        nonlocal done_cnt
+        orig = cards[idx]
+        messages = [{"role": "user", "content": build_archetype_upgrade_prompt(orig)}]
+        last_errs: list[str] = []
+
+        for attempt in range(3):
+            res = call_deepseek(api_key, messages)
+            ctype = str(res.get("cardType") or "实操增效").strip()
+            if ctype not in CARD_ARCHETYPES:
+                ctype = "实操增效"
+            lbls = CARD_ARCHETYPES[ctype]
+            s1 = str(res.get("slot1") or "").strip().rstrip("。.")
+            s2 = str(res.get("slot2") or "").strip().rstrip("。.")
+            s3 = str(res.get("slot3") or "").strip().rstrip("。.")
+            if ctype == "实操增效" and not s2.startswith(COST_PREFIXES):
+                # Map common variants like [需器械/搭档] -> [需器械]
+                s2 = re.sub(r"^\[[^\]]*器械[^\]]*\]", "[需器械]", s2)
+                s2 = re.sub(r"^\[[^\]]*补剂[^\]]*\]", "[需补剂]", s2)
+                s2 = re.sub(r"^\[[^\]]*习惯[^\]]*\]", "[改习惯]", s2)
+                s2 = re.sub(r"^\[[^\]]*零成本[^\]]*\]", "[零成本]", s2)
+            if ctype == "实操增效" and s2.startswith("[改习惯]") and re.search(
+                r"卧推|杠铃|哑铃|深蹲架|桑拿|划船机|功率车|跑步机|腿举|器械|弹力带|握力器",
+                f"{orig.get('headline', '')} {s2}",
+            ):
+                s2 = s2.replace("[改习惯]", "[需器械]", 1)
+
+            subj = str(res.get("subject") or orig.get("subject") or "").strip()[:28]
+            proto = str(res.get("protocol") or orig.get("protocol") or "").strip()[:38]
+            bound = s3[:38] if len(s3) <= 38 and count_hanzi(s3) <= 38 else str(orig.get("boundary") or s3[:36]).strip()[:38]
+
+            cand = {
+                **orig,
+                "cardType": ctype,
+                "slots": [
+                    {"label": lbls[0], "text": s1},
+                    {"label": lbls[1], "text": s2},
+                    {"label": lbls[2], "text": s3},
+                ],
+                "subject": subj,
+                "protocol": proto,
+                "boundary": bound,
+            }
+            errs = validate_card(cand)
+            if not errs:
+                with lock:
+                    cards[idx] = cand
+                    done_cnt += 1
+                    if done_cnt % 20 == 0 or done_cnt == len(todo_indices):
+                        atomic_write_json(CARDS_PACK_PATH, cards)
+                        print(f"  [progress {done_cnt}/{len(todo_indices)}] {cand['id']} [{ctype}] {cand['headline'][:18]}", flush=True)
+                return
+
+            last_errs = errs
+            messages.append({"role": "assistant", "content": json.dumps(res, ensure_ascii=False)})
+            messages.append(
+                {
+                    "role": "user",
+                    "content": "以下校验未通过，请严格压缩字数并修正前缀后重新输出完整 JSON：\n" + "\n".join(f"- {e}" for e in errs),
+                }
+            )
+
+        with lock:
+            failed_ids.append(f"{orig['id']}: {last_errs}")
+            print(f"  [WARN] Failed to upgrade {orig['id']}: {last_errs}", file=sys.stderr, flush=True)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        futures = [executor.submit(upgrade_one, idx) for idx in todo_indices]
+        for fut in concurrent.futures.as_completed(futures):
+            fut.result()
+
+    atomic_write_json(CARDS_PACK_PATH, cards)
+    if failed_ids:
+        print(f"[upgrade-archetypes] {len(failed_ids)} card(s) failed validation: {failed_ids[:5]}")
+        return 1
+    type_dist: dict[str, int] = {}
+    for c in cards:
+        t = c.get("cardType", "unknown")
+        type_dist[t] = type_dist.get(t, 0) + 1
+    print(f"[upgrade-archetypes] Successfully upgraded all {len(cards)} cards! Archetypes: {type_dist}", flush=True)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build evidence micro-cards from Europe PMC / OpenAlex + DeepSeek")
     parser.add_argument("--check-env", action="store_true", help="Test API connectivity and key sanitization")
@@ -2807,8 +3043,9 @@ def main() -> int:
     parser.add_argument("--enrich-graph", action="store_true", help="Compute Item-KNN similarIds and offline conflict graph edges")
     parser.add_argument("--consolidate", action="store_true", help="Merge near-duplicate redundant cards into Master Card + supportingRefs")
     parser.add_argument("--prune-trivial", action="store_true", help="Audit and prune statistically significant but practically trivial (low-MCID) cards")
+    parser.add_argument("--upgrade-archetypes", action="store_true", help="Upgrade cards to 4 closed archetypes (human 3-slot decision view + backstage AI fields)")
     parser.add_argument("--resolve-gaps", nargs="?", const="SEED", metavar="INPUT_JSON", help="Target-search PubMed/OpenAlex/EPMC for cross-card gapQuestions, backfill APO_ cards or confirm PICO gaps")
-    parser.add_argument("--force-refresh", action="store_true", help="Re-adjudicate gapQuestions ignoring cached gap_resolutions.json")
+    parser.add_argument("--force-refresh", action="store_true", help="Re-adjudicate gapQuestions or force re-upgrade archetypes")
     parser.add_argument("--pilot", action="store_true", help="Distill ~32 pilot cards via DeepSeek")
     parser.add_argument("--full", action="store_true", help="Distill full target cards via DeepSeek")
     parser.add_argument("--target", type=int, default=320, help="Target number of cards (default 320)")
@@ -2828,6 +3065,8 @@ def main() -> int:
         return consolidate_pack()
     if args.prune_trivial:
         return prune_trivial_cards()
+    if args.upgrade_archetypes:
+        return upgrade_pack_archetypes(force_refresh=args.force_refresh)
     if args.resolve_gaps is not None:
         return resolve_gaps(args.resolve_gaps, force_refresh=args.force_refresh)
     if args.validate:
