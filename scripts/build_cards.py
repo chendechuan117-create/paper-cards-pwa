@@ -797,8 +797,10 @@ def build_deepseek_prompt(paper: dict[str, Any], recent_headlines: list[str]) ->
     return f"""你是实证健康与运动科学论文审核与微卡片提炼专家。请基于下方论文信息，判断是否值得提炼为面向健康成年人的日常行动微卡片，并严格输出 JSON 对象。
 
 【一票否决（pass: false）】
-1. 住院重症/ICU/外科手术/处方药临床试验、癌症或特定器质性病变治疗、纯分子/基因通路且无日常行为抓手；
-2. 实验组与对照组无统计学显著差异（Null result）或效应微弱到日常毫无体感的平庸结果；
+1. 住院重症/ICU/外科手术/处方药临床试验、癌症或特定器质性病变治疗、妄想幻觉等精神科量表、高龄失能老人专属康复、纯分子/基因通路且无日常行为抓手；
+2. **严守「最小实际体感显著阈值（MCID）」，拒绝仅统计学显著（p<0.05）但日常毫无参考价值的微弱差异**：
+   - 无统计学显著差异（Null result），或标准化效应量微弱（`Cohen's d / Hedges' g / SMD < 0.25`）；
+   - 组间绝对差值鸡肋：如睡眠效率/准确率等百分比组间仅差 `1%–3.5%`（典型反例：`84.98% vs 82.11%`）、静息收缩压降幅 `< 3 mmHg`、持续数月减重 `< 1.0 kg`、HbA1c 仅降 `<= 0.15%`、业余人群计时成绩仅快 `< 2%`、或总睡眠仅多几分钟且无主观改善；
 3. 结论级语义防撞车：若核心干预动作与收益方向与下方「同标签近25条已生成 headline」高度重合，且未提供相反结论、拮抗边界或新剂量阈值，直接判 pass: false。
 
 【证据分档（tier）】
@@ -2643,6 +2645,110 @@ def consolidate_pack() -> int:
     return enrich_pack_graph()
 
 
+def build_mcid_audit_prompt(batch: list[dict[str, Any]]) -> str:
+    items_txt = "\n".join(
+        f"- {c['id']} | [{c['tier']}] {c.get('sampleBadge','')} | 标题:{c['headline']} "
+        f"| 方案:{c['protocol']} | 边界:{c['boundary']}\n  Abstract摘录:{c.get('enAbstract','')[-420:]}"
+        for c in batch
+    )
+    return f"""你是严苛的循证实用主义主编。用户反馈题库中混入了“虽然统计学 p<0.05，但实际效果差值微弱、毫无日常参考价值”的水卡（例如：实验组与对照组睡眠效率 84.98% 对比 82.11%，仅差 2.8%）。
+
+请逐条审查下方卡片，**剔除（`drop_ids`）任何符合以下任一缺陷的鸡肋卡片**：
+1. **效应幅度微弱（未达日常最小有意义差异 MCID）**：
+   - 标准化效应量过小：`d / g / SMD < 0.25`（如 `g=0.13`, `d=0.19`），或卡片自己都写了“小幅提升/体感弱/改善有限且幅度极微”；
+   - 组间数值差距鸡肋：百分比指标组间仅差 `1%–3.5%`（如 `84.98% vs 82.11%`、业余骑行/跑步仅快 `1.2%–1.8%`）、连吃数月降压仅 `2.0 mmHg`、HbA1c 仅降 `0.10%`、或主观睡眠无改善且客观仅差几分钟；
+2. **人群或结局严重偏离健康成人日常实操**：
+   - 结局为妄想/幻觉精神症状评分、高龄行动受限老人防残障、或仅证明某常见干预“无效/消失”却无正向替代指导的纯消极琐碎条目。
+
+注意：对于效应幅度扎实、具有明确日常实操或安全警示价值的卡片（如缺勤率降29%、深蹲多举、总睡眠少45分钟、收缩压降5-15mmHg、减重>1.5kg、冷水浴抑制增肌警示等），请予以保留！
+
+【待审卡片批次】
+{items_txt}
+
+严格输出 JSON 格式：
+{{
+  "drops": [
+    {{
+      "id": "APO_...",
+      "reason": "简明剔除原因（写清具体微弱数值或缺陷）"
+    }}
+  ]
+}}"""
+
+
+def prune_trivial_cards() -> int:
+    """Audit all cards against strict MCID / practical effect-size thresholds and prune trivial statistical-noise cards."""
+    api_key = get_deepseek_key()
+    if not api_key:
+        print("ERROR: DEEPSEEK_API_KEY missing")
+        return 1
+
+    cards = load_cards_pack()
+    if not cards:
+        print("ERROR: cards_pack.json empty")
+        return 1
+
+    protected_ids: set[str] = set()
+    if GAP_RESOLUTIONS_PATH.is_file():
+        for g in load_existing_gap_resolutions():
+            protected_ids.update(g.get("anchorCardIds") or [])
+            protected_ids.update(g.get("resolvedCardIds") or [])
+    classic_dois = {
+        "10.1371/journal.pone.0161749",
+        "10.1113/jp270570",
+        "10.1093/sleep/zsae230",
+        "10.1136/bjsports-2018-100278",
+        "10.1097/jxx.0000000000000882",
+    }
+    for c in cards:
+        if (c.get("doi") or "").strip().lower() in classic_dois:
+            protected_ids.add(c["id"])
+
+    auditable = [c for c in cards if c["id"] not in protected_ids]
+    batches = [auditable[i : i + 18] for i in range(0, len(auditable), 18)]
+    print(f"[prune-trivial] Auditing {len(auditable)} cards across {len(batches)} batches for practical effect size (MCID)...", flush=True)
+
+    drop_reasons: dict[str, str] = {}
+
+    def run_batch(b: list[dict[str, Any]]) -> list[dict[str, str]]:
+        res = call_deepseek(api_key, [{"role": "user", "content": build_mcid_audit_prompt(b)}])
+        return res.get("drops") if isinstance(res.get("drops"), list) else []
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+        for drops in executor.map(run_batch, batches):
+            for item in drops:
+                if not isinstance(item, dict):
+                    continue
+                did = str(item.get("id") or "").strip().lstrip("#")
+                reason = str(item.get("reason") or "trivial_effect").strip()
+                if did and did not in protected_ids:
+                    drop_reasons[did] = reason
+
+    if not drop_reasons:
+        print("[prune-trivial] No trivial cards found.")
+        return 0
+
+    ledger = load_ledger()
+    kept_cards: list[dict[str, Any]] = []
+    for c in cards:
+        cid = c["id"]
+        if cid in drop_reasons:
+            fp = paper_fingerprint(c)
+            ledger["entries"][fp] = {
+                "status": "reject",
+                "reason": f"mcid_pruned: {drop_reasons[cid]}",
+                "at": now_iso(),
+            }
+            print(f"  [DROP] {cid} | {c['headline']} -> {drop_reasons[cid]}", flush=True)
+        else:
+            kept_cards.append(c)
+
+    atomic_write_json(CARDS_PACK_PATH, kept_cards)
+    save_ledger(ledger)
+    print(f"[prune-trivial] Pruned {len(drop_reasons)} trivial/low-MCID cards ({len(cards)} -> {len(kept_cards)} high-impact master cards).", flush=True)
+    return enrich_pack_graph()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build evidence micro-cards from Europe PMC / OpenAlex + DeepSeek")
     parser.add_argument("--check-env", action="store_true", help="Test API connectivity and key sanitization")
@@ -2650,6 +2756,7 @@ def main() -> int:
     parser.add_argument("--seed-pilot", action="store_true", help="Generate validated 32-card pilot pack from real OpenAlex/EuropePMC records")
     parser.add_argument("--enrich-graph", action="store_true", help="Compute Item-KNN similarIds and offline conflict graph edges")
     parser.add_argument("--consolidate", action="store_true", help="Merge near-duplicate redundant cards into Master Card + supportingRefs")
+    parser.add_argument("--prune-trivial", action="store_true", help="Audit and prune statistically significant but practically trivial (low-MCID) cards")
     parser.add_argument("--resolve-gaps", nargs="?", const="SEED", metavar="INPUT_JSON", help="Target-search PubMed/OpenAlex/EPMC for cross-card gapQuestions, backfill APO_ cards or confirm PICO gaps")
     parser.add_argument("--force-refresh", action="store_true", help="Re-adjudicate gapQuestions ignoring cached gap_resolutions.json")
     parser.add_argument("--pilot", action="store_true", help="Distill ~32 pilot cards via DeepSeek")
@@ -2669,6 +2776,8 @@ def main() -> int:
         return enrich_pack_graph()
     if args.consolidate:
         return consolidate_pack()
+    if args.prune_trivial:
+        return prune_trivial_cards()
     if args.resolve_gaps is not None:
         return resolve_gaps(args.resolve_gaps, force_refresh=args.force_refresh)
     if args.validate:
