@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'apo-shell-v8';
-const DATA_CACHE = 'apo-data-v8';
+const SHELL_CACHE = 'apo-shell-v9';
+const DATA_CACHE = 'apo-data-v9';
 const DATA_ASSETS = [
   './cards_pack.json',
   './gap_resolutions.json'
@@ -10,7 +10,9 @@ const SHELL_ASSETS = [
   './styles.css',
   './app.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
