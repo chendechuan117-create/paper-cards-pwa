@@ -1376,7 +1376,11 @@ def validate_pack() -> int:
             for t in card["tags"]:
                 tag_counts[t] = tag_counts.get(t, 0) + 1
 
-    print(f"Validated {len(cards)} cards | Invalid: {bad} | Tiers: {tier_counts}")
+    total_supporting = sum(len(c.get("supportingRefs") or []) for c in cards)
+    print(
+        f"Validated {len(cards)} master cards (aggregating {len(cards) + total_supporting} papers) "
+        f"| Invalid: {bad} | Tiers: {tier_counts}"
+    )
     print(f"Tags distribution: {tag_counts}")
     if bad != 0:
         return 1
@@ -2406,12 +2410,246 @@ def seed_pilot_pack() -> int:
     return 0
 
 
+def _char_bigrams(text: str) -> set[str]:
+    clean = "".join(ch for ch in (text or "") if ("\u4e00" <= ch <= "\u9fff") or ch.isalnum())
+    if len(clean) <= 1:
+        return {clean} if clean else set()
+    return {clean[i : i + 2] for i in range(len(clean) - 1)}
+
+
+def build_consolidation_prompt(cluster_cards: list[dict[str, Any]], protected_ids: set[str]) -> str:
+    rows = []
+    for c in cluster_cards:
+        prot_flag = " [PROTECTED_KEEP_PRIMARY]" if c["id"] in protected_ids else ""
+        rows.append(
+            f"- {c['id']}{prot_flag} | [{c['tier']}] 被引:{c.get('citedCount',0)} | {c.get('sampleBadge','')} "
+            f"| 标题:{c['headline']} | 方案:{c['protocol']} | 边界:{c['boundary']}"
+        )
+    cards_block = "\n".join(rows)
+    return f"""你是循证医学题库去重与同结论聚合主编。下方是一组语义高度相近的实证微卡片，用户在手机刷卡时反馈“部分卡片段子重复率太高（例如同样讲早段7-13点断食与8-14点断食控糖减重、多篇同讲等长握力降收缩压、多篇同讲练后10-15°C冷水泡缓解酸痛等）”。
+
+请将这组卡片划分为若干子组（`groups`）：
+1. **何时合并（同一个 group 含 primary_id + merged_ids）**：
+   - 核心干预动作相同或仅时间窗/剂量微调（如 7-13点 vs 8-14点 vs 7-15点早段限时进食；5天32°C热适应跑5km；等长握力8-12周降压；连服5-9天甜菜根汁提耐力），且收益方向一致，普通读者无需重复刷到多张独立卡片。
+   - 选举证据等级最高（优先 `稳健` Meta分析/大样本RCT、被引高者）作为 `primary_id`，其余同质卡放入 `merged_ids`（系统不会丢弃它们，而是挂载进主卡的「佐证文献列表」供展开查阅）。
+   - 可选输出 `merged_protocol`（**严格 <= 36 个字符**，自然囊括合并卡的核心参数区间，如 `"早7-15点内设6-8h进食窗(如7-13/8-14点)，持续4天至14周"`；若原主卡方案已够全面可留空字符串 `""`）。
+2. **何时严禁合并（单独成组，`merged_ids: []`）**：
+   - 结论相反或重点揭示拮抗风险（例如“练后冷水浸泡削弱12周增肌”绝不可与“冷水浸泡缓解酸痛”合并！）；
+   - 具体动作模态不同（如“靠墙静蹲” vs “握力” vs “吸气肌训练”；“早段eTRE进食窗” vs “自由10小时窗” vs “限时进食配合抗阻保肌”应各自保留1张代表主卡，而不是22张混成1张！）；
+   - 结局维度完全不同（如“肌酸增肌” vs “肌酸护骨密度”）。
+3. **硬约束（必须遵守）**：
+   - 标有 `[PROTECTED_KEEP_PRIMARY]` 的卡片**严禁放入任何 `merged_ids`**（它只能作为某组的 `primary_id` 或独立保留）！
+   - 输入中的每一个卡片 ID 都必须且只能出现一次（要么是某组的 `primary_id`，要么在某组的 `merged_ids` 中）。
+
+【待审阅相近卡片簇】
+{cards_block}
+
+严格输出 JSON 格式：
+{{
+  "groups": [
+    {{
+      "primary_id": "APO_...",
+      "merged_ids": ["APO_..."],
+      "merged_protocol": "可选，严格<=36字符或留空"
+    }}
+  ]
+}}"""
+
+
+def consolidate_pack() -> int:
+    """Detect redundant near-duplicate card clusters via embeddings + DeepSeek and merge into Master Card + supportingRefs."""
+    import numpy as np
+
+    api_key = get_deepseek_key()
+    if not api_key:
+        print("ERROR: DEEPSEEK_API_KEY missing")
+        return 1
+
+    cards = load_cards_pack()
+    if not cards:
+        print("ERROR: cards_pack.json empty")
+        return 1
+
+    protected_ids: set[str] = set()
+    if GAP_RESOLUTIONS_PATH.is_file():
+        for g in load_existing_gap_resolutions():
+            protected_ids.update(g.get("anchorCardIds") or [])
+            protected_ids.update(g.get("resolvedCardIds") or [])
+    classic_dois = {
+        "10.1371/journal.pone.0161749",
+        "10.1113/jp270570",
+        "10.1093/sleep/zsae230",
+        "10.1136/bjsports-2018-100278",
+        "10.1097/jxx.0000000000000882",
+    }
+    for c in cards:
+        if (c.get("doi") or "").strip().lower() in classic_dois:
+            protected_ids.add(c["id"])
+
+    emb_cache = get_card_embeddings(cards)
+    if any(c["id"] not in emb_cache for c in cards):
+        print("ERROR: missing embeddings for some cards")
+        return 1
+
+    mat = np.asarray([emb_cache[c["id"]] for c in cards], dtype=np.float32)
+    sim_mat = mat @ mat.T
+    bgs = [_char_bigrams(f"{c.get('headline', '')} {c.get('protocol', '')}") for c in cards]
+
+    parent = list(range(len(cards)))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    for i in range(len(cards)):
+        ti = set(cards[i].get("tags") or [])
+        for j in range(i + 1, len(cards)):
+            tj = set(cards[j].get("tags") or [])
+            if not (ti & tj):
+                continue
+            cs = float(sim_mat[i, j])
+            jacc = len(bgs[i] & bgs[j]) / max(1, len(bgs[i] | bgs[j]))
+            if cs >= 0.855 or (cs >= 0.81 and jacc >= 0.16) or (cs >= 0.76 and jacc >= 0.26):
+                union(i, j)
+
+    clusters_map: dict[int, list[int]] = {}
+    for idx in range(len(cards)):
+        clusters_map.setdefault(find(idx), []).append(idx)
+
+    multi_clusters = [idxs for idxs in clusters_map.values() if len(idxs) > 1]
+    multi_clusters.sort(key=len, reverse=True)
+    print(f"[consolidate] Auditing {len(multi_clusters)} candidate clusters ({sum(len(x) for x in multi_clusters)} cards)...", flush=True)
+
+    card_by_id = {c["id"]: c for c in cards}
+
+    def audit_cluster(c_idx_tuple: tuple[int, list[int]]) -> tuple[int, list[dict[str, Any]]]:
+        k, idxs = c_idx_tuple
+        cluster_cards = [cards[i] for i in idxs]
+        prompt = build_consolidation_prompt(cluster_cards, protected_ids)
+        res = call_deepseek(api_key, [{"role": "user", "content": prompt}])
+        groups = res.get("groups") if isinstance(res.get("groups"), list) else []
+        return k, groups
+
+    absorbed_into: dict[str, str] = {}
+    protocol_updates: dict[str, str] = {}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+        futures = [executor.submit(audit_cluster, (k, idxs)) for k, idxs in enumerate(multi_clusters, 1)]
+        for fut in concurrent.futures.as_completed(futures):
+            k, groups = fut.result()
+            cluster_ids = {cards[i]["id"] for i in multi_clusters[k - 1]}
+            used_in_cluster: set[str] = set()
+            for grp in groups:
+                if not isinstance(grp, dict):
+                    continue
+                pid = str(grp.get("primary_id") or "").strip().lstrip("#")
+                if pid not in cluster_ids or pid in used_in_cluster:
+                    continue
+                mids_raw = grp.get("merged_ids") if isinstance(grp.get("merged_ids"), list) else []
+                valid_mids = []
+                for mid in mids_raw:
+                    m_str = str(mid or "").strip().lstrip("#")
+                    if (
+                        m_str in cluster_ids
+                        and m_str != pid
+                        and m_str not in used_in_cluster
+                        and m_str not in protected_ids
+                    ):
+                        valid_mids.append(m_str)
+                        used_in_cluster.add(m_str)
+                        absorbed_into[m_str] = pid
+                used_in_cluster.add(pid)
+                new_proto = str(grp.get("merged_protocol") or "").strip()
+                if valid_mids and new_proto and len(new_proto) <= 38 and count_hanzi(new_proto) <= 38:
+                    protocol_updates[pid] = new_proto
+                if valid_mids:
+                    print(
+                        f"  [cluster #{k}] {pid} ({card_by_id[pid]['headline'][:20]}) <- absorbed {len(valid_mids)}: {valid_mids}",
+                        flush=True,
+                    )
+
+    if not absorbed_into:
+        print("[consolidate] No redundant cards needed merging.")
+        return 0
+
+    # Attach supportingRefs & mergedFromIds onto surviving primary cards
+    children_by_primary: dict[str, list[str]] = {}
+    for mid, pid in absorbed_into.items():
+        children_by_primary.setdefault(pid, []).append(mid)
+
+    new_cards: list[dict[str, Any]] = []
+    for c in cards:
+        cid = c["id"]
+        if cid in absorbed_into:
+            continue
+        updated = dict(c)
+        if cid in protocol_updates:
+            candidate_card = {**updated, "protocol": protocol_updates[cid]}
+            if not validate_card(candidate_card):
+                updated["protocol"] = protocol_updates[cid]
+
+        child_ids = children_by_primary.get(cid, [])
+        if child_ids:
+            existing_refs = list(updated.get("supportingRefs") or [])
+            existing_from = list(updated.get("mergedFromIds") or [])
+            seen_ref_ids = {r.get("id") for r in existing_refs if isinstance(r, dict)}
+            for mid in child_ids:
+                mc = card_by_id[mid]
+                if mid not in existing_from:
+                    existing_from.append(mid)
+                for sub_id in mc.get("mergedFromIds") or []:
+                    if sub_id not in existing_from:
+                        existing_from.append(sub_id)
+                if mid not in seen_ref_ids:
+                    existing_refs.append(
+                        {
+                            "id": mc["id"],
+                            "pmid": mc.get("pmid", ""),
+                            "doi": mc.get("doi", ""),
+                            "doiUrl": mc.get("doiUrl", ""),
+                            "tier": mc.get("tier", ""),
+                            "sampleBadge": mc.get("sampleBadge", ""),
+                            "headline": mc.get("headline", ""),
+                            "protocol": mc.get("protocol", ""),
+                            "journal": mc.get("journal", ""),
+                            "citedCount": int(mc.get("citedCount") or 0),
+                            "enAuthors": mc.get("enAuthors", ""),
+                            "enTitle": mc.get("enTitle", ""),
+                        }
+                    )
+                    seen_ref_ids.add(mid)
+                for sub_ref in mc.get("supportingRefs") or []:
+                    if isinstance(sub_ref, dict) and sub_ref.get("id") not in seen_ref_ids:
+                        existing_refs.append(sub_ref)
+                        seen_ref_ids.add(sub_ref["id"])
+            existing_refs.sort(key=lambda r: int(r.get("citedCount") or 0), reverse=True)
+            updated["supportingRefs"] = existing_refs
+            updated["mergedFromIds"] = existing_from
+        new_cards.append(updated)
+
+    atomic_write_json(CARDS_PACK_PATH, new_cards)
+    print(
+        f"[consolidate] Consolidated {len(cards)} -> {len(new_cards)} distinct master cards "
+        f"(merged {len(absorbed_into)} redundant sibling cards into supportingRefs).",
+        flush=True,
+    )
+    return enrich_pack_graph()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build evidence micro-cards from Europe PMC / OpenAlex + DeepSeek")
     parser.add_argument("--check-env", action="store_true", help="Test API connectivity and key sanitization")
     parser.add_argument("--fetch-cache", action="store_true", help="Fetch and pre-screen candidates into data/raw_cache/candidates.json")
     parser.add_argument("--seed-pilot", action="store_true", help="Generate validated 32-card pilot pack from real OpenAlex/EuropePMC records")
     parser.add_argument("--enrich-graph", action="store_true", help="Compute Item-KNN similarIds and offline conflict graph edges")
+    parser.add_argument("--consolidate", action="store_true", help="Merge near-duplicate redundant cards into Master Card + supportingRefs")
     parser.add_argument("--resolve-gaps", nargs="?", const="SEED", metavar="INPUT_JSON", help="Target-search PubMed/OpenAlex/EPMC for cross-card gapQuestions, backfill APO_ cards or confirm PICO gaps")
     parser.add_argument("--force-refresh", action="store_true", help="Re-adjudicate gapQuestions ignoring cached gap_resolutions.json")
     parser.add_argument("--pilot", action="store_true", help="Distill ~32 pilot cards via DeepSeek")
@@ -2429,6 +2667,8 @@ def main() -> int:
         return seed_pilot_pack()
     if args.enrich_graph:
         return enrich_pack_graph()
+    if args.consolidate:
+        return consolidate_pack()
     if args.resolve_gaps is not None:
         return resolve_gaps(args.resolve_gaps, force_refresh=args.force_refresh)
     if args.validate:

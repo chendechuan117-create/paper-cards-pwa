@@ -65,6 +65,7 @@
     checkedPoolIds: new Set(),
     includeAbstracts: true,
     userState: loadUserState(),
+    mergedAliasMap: new Map(),
     gapResolutions: [],
     pendingGapAnchorOverride: null,
     exposureTimer: null,
@@ -208,18 +209,65 @@
     }, 2200);
   }
 
-  function mergeCards(packCards) {
-    const map = new Map();
-    for (const c of packCards) {
-      if (c && c.id) map.set(c.id, c);
-    }
-    for (const c of state.userState.customCards || []) {
-      if (c && c.id && !map.has(c.id)) map.set(c.id, c);
-    }
-    state.cards = Array.from(map.values());
+  function showPoolBurst(isAdded) {
+    const el = $('pool-burst');
+    if (!el) return;
+    el.textContent = isAdded ? '★ 已收入便签池' : '☆ 已移出便签池';
+    el.classList.remove('hidden');
+    clearTimeout(showPoolBurst._timer);
+    showPoolBurst._timer = setTimeout(() => {
+      el.classList.add('hidden');
+    }, 650);
   }
 
-  // Standard UCB1 Multi-Armed Bandit + Offline Item-KNN (similarIds) Recommender
+  function resolveCanonicalCardId(rawId) {
+    const clean = toApoId(String(rawId || '').trim().replace(/^#/, ''));
+    return state.mergedAliasMap.get(clean) || clean;
+  }
+
+  function mergeCards(packCards) {
+    const map = new Map();
+    const aliasMap = new Map();
+    for (const c of packCards) {
+      if (c && c.id) {
+        map.set(c.id, c);
+        if (Array.isArray(c.mergedFromIds)) {
+          c.mergedFromIds.forEach((oldId) => {
+            if (oldId) aliasMap.set(toApoId(oldId), c.id);
+          });
+        }
+      }
+    }
+    for (const c of state.userState.customCards || []) {
+      if (c && c.id && !map.has(c.id) && !aliasMap.has(c.id)) {
+        map.set(c.id, c);
+      }
+    }
+    state.mergedAliasMap = aliasMap;
+    state.cards = Array.from(map.values());
+
+    // Migrate any user pool/note state from absorbed sibling IDs onto the surviving Master Card
+    let migrated = false;
+    aliasMap.forEach((primaryId, oldId) => {
+      const oldSt = state.userState.items[oldId];
+      if (!oldSt) return;
+      const curSt = getItemState(primaryId);
+      const mergedNote = [curSt.note, oldSt.note].map((s) => (s || '').trim()).filter(Boolean);
+      const dedupNote = Array.from(new Set(mergedNote)).join('；');
+      state.userState.items[primaryId] = {
+        ...curSt,
+        read: Boolean(curSt.read || oldSt.read),
+        inPool: Boolean(curSt.inPool || oldSt.inPool),
+        note: dedupNote,
+        updatedAt: Math.max(Number(curSt.updatedAt || 0), Number(oldSt.updatedAt || 0), Date.now())
+      };
+      delete state.userState.items[oldId];
+      migrated = true;
+    });
+    if (migrated) saveUserState();
+  }
+
+  // Standard UCB1 Multi-Armed Bandit + MMR-bounded Item-KNN Recommender
   function recordBehavior(card, rewardDelta, countImpression = false) {
     if (!card || !Array.isArray(card.tags)) return;
     if (!state.userState.ucbStats) state.userState.ucbStats = {};
@@ -237,8 +285,8 @@
     if (rewardDelta > 0 && Array.isArray(card.similarIds)) {
       card.similarIds.forEach((neighborId, rank) => {
         const prevBoost = Number(state.userState.boostedCardIds[neighborId] || 0);
-        const add = Number((rewardDelta * (0.45 - rank * 0.06)).toFixed(3));
-        state.userState.boostedCardIds[neighborId] = Math.min(3.0, Number((prevBoost + add).toFixed(3)));
+        const add = Number((rewardDelta * (0.28 - rank * 0.04)).toFixed(3));
+        state.userState.boostedCardIds[neighborId] = Math.min(0.95, Number((prevBoost + add).toFixed(3)));
       });
     } else if (rewardDelta < 0) {
       state.userState.boostedCardIds[card.id] = 0;
@@ -277,6 +325,34 @@
     return ucbSum + knnBoost;
   }
 
+  function diversifyOrderedCards(cardsList) {
+    if (cardsList.length <= 2) return cardsList;
+    const pool = cardsList.slice();
+    const result = [];
+    let streakTag = '';
+    let streakLen = 0;
+
+    while (pool.length > 0) {
+      let pickIdx = 0;
+      if (streakLen >= 2) {
+        const altIdx = pool.findIndex((c) => ((c.tags && c.tags[0]) || '') !== streakTag);
+        if (altIdx !== -1 && altIdx <= 12) {
+          pickIdx = altIdx;
+        }
+      }
+      const chosen = pool.splice(pickIdx, 1)[0];
+      const pTag = (chosen.tags && chosen.tags[0]) || '';
+      if (pTag && pTag === streakTag) {
+        streakLen += 1;
+      } else {
+        streakTag = pTag;
+        streakLen = 1;
+      }
+      result.push(chosen);
+    }
+    return result;
+  }
+
   function rebuildQueue(preserveCurrentId = null) {
     const filtered = state.cards.filter((c) => {
       if (state.feedTier === '全部') return true;
@@ -300,11 +376,13 @@
         .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
         .map((x) => x.card);
     }
+    orderedUnread = diversifyOrderedCards(orderedUnread);
 
     state.queue = orderedUnread.concat(read);
 
     if (preserveCurrentId) {
-      const idx = state.queue.findIndex((c) => c.id === preserveCurrentId);
+      const canonId = resolveCanonicalCardId(preserveCurrentId);
+      const idx = state.queue.findIndex((c) => c.id === canonId);
       state.currentIndex = idx >= 0 ? idx : 0;
     } else {
       state.currentIndex = 0;
@@ -316,7 +394,8 @@
   }
 
   function jumpToCardById(cardId) {
-    const target = state.cards.find((c) => c.id === cardId);
+    const canonId = resolveCanonicalCardId(cardId);
+    const target = state.cards.find((c) => c.id === canonId);
     if (!target) {
       showToast(`未在当前题库找到卡片 #${cardId}`);
       return false;
@@ -372,10 +451,7 @@
 
       const statusFlag = $('card-status-flag');
       statusFlag.className = 'status-flag';
-      if (st.taboo) {
-        statusFlag.textContent = '已禁忌';
-        statusFlag.classList.add('is-taboo');
-      } else if (st.inPool) {
+      if (st.inPool) {
         statusFlag.textContent = '已入池';
         statusFlag.classList.add('in-pool');
       } else if (st.read) {
@@ -399,55 +475,19 @@
         tagsEl.appendChild(span);
       });
 
-      $('card-citation').textContent = `${card.journal || ''} · 被引 ${Number(card.citedCount || 0)} 次`;
+      const suppCount = Array.isArray(card.supportingRefs) ? card.supportingRefs.length : 0;
+      const suppLabel = suppCount > 0 ? ` · 聚合 ${suppCount + 1} 篇实证` : '';
+      $('card-citation').textContent = `${card.journal || ''} · 被引 ${Number(card.citedCount || 0)} 次${suppLabel}`;
 
-      // Comments reserve (max 2)
-      const commentsBox = $('card-comments-box');
-      const comments = Array.isArray(card.comments) ? card.comments.slice(0, 2) : [];
-      commentsBox.innerHTML = '';
-      if (comments.length > 0) {
-        commentsBox.classList.remove('hidden');
-        comments.forEach((cm) => {
-          const text = typeof cm === 'string' ? cm : (cm.text || cm.content || '');
-          if (!text) return;
-          const row = document.createElement('div');
-          row.className = 'comment-item';
-          const span = document.createElement('span');
-          span.className = 'comment-text';
-          span.textContent = text;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'comment-attach-btn';
-          btn.textContent = '+附入便签';
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const cur = getItemState(card.id);
-            const mergedNote = cur.note ? `${cur.note}；${text}` : text;
-            patchItemState(card.id, { inPool: true, note: mergedNote }, true);
-            renderCurrentCard(false);
-            showToast('已附入批注并收入便签池');
-          });
-          row.appendChild(span);
-          row.appendChild(btn);
-          commentsBox.appendChild(row);
-        });
-      } else {
-        commentsBox.classList.add('hidden');
-      }
-
-      // Personal note & taboo controls
+      // Personal note preview
       const notePreview = $('card-note-preview');
       if (st.note && st.note.trim()) {
         notePreview.textContent = `批注：${st.note.trim()}`;
         notePreview.classList.remove('empty');
       } else {
-        notePreview.textContent = '暂无个人批注或体感记录';
+        notePreview.textContent = '暂无个人批注（双击卡片可入池，AI 排表后可一键写回时间窗）';
         notePreview.classList.add('empty');
       }
-
-      const tabooBtn = $('btn-toggle-taboo');
-      tabooBtn.classList.toggle('active', Boolean(st.taboo));
-      tabooBtn.textContent = st.taboo ? '🚫 已标禁忌' : '🚫 标为禁忌';
 
       const poolToggleBtn = $('btn-pool-toggle');
       poolToggleBtn.classList.toggle('active', Boolean(st.inPool));
@@ -466,7 +506,7 @@
             patchItemState(activeId, { read: true }, false);
             const sf = $('card-status-flag');
             const latest = getItemState(activeId);
-            if (!latest.taboo && !latest.inPool) {
+            if (!latest.inPool) {
               sf.textContent = '已读';
             }
           }
@@ -496,7 +536,7 @@
     renderCurrentCard(true);
   }
 
-  function toggleCurrentPool() {
+  function toggleCurrentPool(fromGesture = false) {
     const card = currentCard();
     if (!card) return;
     const prev = getItemState(card.id);
@@ -505,23 +545,14 @@
     if (nextInPool) {
       state.checkedPoolIds.add(card.id);
       recordBehavior(card, 2.0);
-      showToast('已收入便签池');
+      if (fromGesture) showPoolBurst(true);
+      else showToast('已收入便签池');
     } else {
       state.checkedPoolIds.delete(card.id);
       recordBehavior(card, -0.8);
-      showToast('已移出便签池');
+      if (fromGesture) showPoolBurst(false);
+      else showToast('已移出便签池');
     }
-    renderCurrentCard(false);
-  }
-
-  function toggleCurrentTaboo() {
-    const card = currentCard();
-    if (!card) return;
-    const prev = getItemState(card.id);
-    const nextTaboo = !prev.taboo;
-    patchItemState(card.id, { taboo: nextTaboo }, false);
-    recordBehavior(card, nextTaboo ? -2.5 : 0.5);
-    showToast(nextTaboo ? '已标为个人禁忌（导出时自动声明规避）' : '已取消禁忌标记');
     renderCurrentCard(false);
   }
 
@@ -540,6 +571,53 @@
     $('abs-en-authors').textContent = card.enAuthors || '';
     $('abs-journal-cite').textContent = `${card.journal || ''} · Cited ${Number(card.citedCount || 0)}`;
     $('abs-en-text').textContent = card.enAbstract || '';
+
+    const suppWrap = $('abs-supporting-wrap');
+    if (suppWrap) {
+      const refs = Array.isArray(card.supportingRefs) ? card.supportingRefs : [];
+      suppWrap.innerHTML = '';
+      if (refs.length > 0) {
+        suppWrap.classList.remove('hidden');
+        const titleEl = document.createElement('div');
+        titleEl.className = 'abs-supporting-title';
+        titleEl.textContent = `同方向已合并佐证研究（共 ${refs.length} 篇相近试验，已去重聚合）`;
+        suppWrap.appendChild(titleEl);
+        refs.forEach((r) => {
+          const item = document.createElement('div');
+          item.className = 'abs-supporting-item';
+
+          const head = document.createElement('div');
+          head.className = 'abs-supporting-head';
+          const metaSpan = document.createElement('span');
+          metaSpan.textContent = `[${r.tier || '实证'}] ${r.sampleBadge || ''} · ${r.journal || ''} · Cited ${Number(r.citedCount || 0)}`;
+          head.appendChild(metaSpan);
+          if (r.doiUrl) {
+            const link = document.createElement('a');
+            link.className = 'abs-supporting-link';
+            link.href = r.doiUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'DOI ↗';
+            head.appendChild(link);
+          }
+
+          const hl = document.createElement('div');
+          hl.className = 'abs-supporting-hl';
+          hl.textContent = r.headline || r.enTitle || '';
+
+          const proto = document.createElement('div');
+          proto.className = 'abs-supporting-proto';
+          proto.textContent = `方案细节：${r.protocol || '—'}`;
+
+          item.appendChild(head);
+          item.appendChild(hl);
+          item.appendChild(proto);
+          suppWrap.appendChild(item);
+        });
+      } else {
+        suppWrap.classList.add('hidden');
+      }
+    }
 
     const doiLink = $('abs-doi-link');
     doiLink.href = card.doiUrl || (card.doi ? `https://doi.org/${card.doi}` : '#');
@@ -1138,23 +1216,24 @@
     const visible = getFilteredPoolCards();
     const selected = visible.filter((c) => state.checkedPoolIds.has(c.id));
     const selectedIdSet = new Set(selected.map((c) => c.id));
-    const tabooCards = state.cards.filter((c) => getItemState(c.id).taboo);
     const includeAbs = $('chk-include-abstracts').checked;
     const activeProfileTags = getActiveProfileTags();
     const conflictWarnings = detectPotentialConflicts(selected);
     const linkedGaps = normalizeGapQuestions(state.userState.gapQuestions).filter((g) =>
-      g.anchorCardIds.some((id) => selectedIdSet.has(id))
+      g.anchorCardIds.some((id) => selectedIdSet.has(resolveCanonicalCardId(id)))
     );
 
     const lines = [];
-    // 1. 系统角色与排期指令头
-    lines.push('# 实证行动与排期数据包（外部 AI 编译指令）');
+    // 1. 系统角色与循证排期指令头（适配 ChatGPT / Claude / DeepSeek 等严谨模型，讲清学术依据来源）
+    lines.push('# 循证文献参数整合与日程统筹数据包（外部 AI 编译指令）');
     lines.push('');
-    lines.push('## 1. 系统角色与排期指令');
-    lines.push('请你扮演**实证健康与运动科学方案总装师**，结合文末「我的个人情况与本次计划目标」，将下方已选实证行动词条编排成可落地的 **24 小时作息或周周期执行排表**（每项安排须在括号内标注 `[#ID]`）。');
-    lines.push('- **交叉核对与生理拮抗排雷（必须执行）**：请逐条核对第 4 部分英文原摘要中的精确剂量（mg/kg、温度、时长、组数）与时间窗，**主动揪出词条间的生理拮抗、营养吸收干扰或半衰期叠加冲突**（例如：冷水浴抑制力量增肌肥大信号、咖啡因半衰期对深睡的延迟影响、膳食纤维凝胶干扰同期补剂吸收等），并给出明确错峰方案。');
-    lines.push('- **证据分级排布**：将 `[稳健]` 词条作为日常核心主干；将 `[激进]` 词条列为「试探性可选项」，并明确标明安全剂量上限、禁忌人群与主观/客观监测指标。');
-    lines.push('- **证据空白探测**：在交叉比对各卡片英文原摘要时，若发现两项干预之间存在现有实验尚未覆盖的“参数断层或中间值空白”，请在排表方案末尾单独列出 **`【证据空白提示】`**，明确指出哪两张卡之间缺乏直接实证数据支撑。');
+    lines.push('## 1. 任务定位与文献调用规范');
+    lines.push('本数据包内全部词条均提取自**公开同行评审学术期刊论文**，每条均附有确切作者、发表期刊与年份、研究设计（RCT / Meta分析等）、样本量以及可核验的 `PMID` / `DOI` 永久学术标识符（属于健康成人公开科研文献的参数整理与日程冲突统筹，非临床疾病医疗处方）。');
+    lines.push('请你扮演**循证运动与健康科学日程统筹专家**，严格依据下方各论文的原始受试条件与实验参数，编排一份无冲突的 **24 小时作息或周周期执行排表**：');
+    lines.push('- **严格引用文献来源**：排表中的每项建议须标注对应文献编号与来源简写（格式如 `[#APO_xxx｜PLOS One·2016]`）；凡超出原摘要实验条件的外推或保守折中，必须显式注明“机制推断”而非原实验结论。');
+    lines.push('- **交叉核对与生理拮抗排雷（必须执行）**：逐条核对原始实验剂量（mg/kg、温度、时长、组数）与时间窗，**主动揪出词条间的生理拮抗、营养吸收干扰或半衰期叠加冲突**（如：练后即刻冷水浸泡钝化肌肥大信号、咖啡因半衰期压缩慢波深睡、洋车前子壳粘性凝胶纤维延缓同期补剂吸收等），并给出明确错峰方案。');
+    lines.push('- **证据分级排布**：将 `[稳健]`（大样本 RCT / Meta 分析）作为日常核心主干；将 `[激进]`（小样本试探 / 极限剂量 / 相关性队列）列为「可选试探项」，注明安全上限、排除人群与监测指标。');
+    lines.push('- **证据空白探测**：交叉比对各卡片英文原摘要时，若两项干预之间存在现有实验尚未覆盖的“参数断层或中间值空白”，请在排表末尾单独列出 **`【证据空白提示】`**，明确指出哪两张卡之间缺乏直接实证数据支撑。');
     lines.push('- **排表回执代码块（用于一键同步回本地卡片批注）**：请在整篇回答的最末尾单独附上一个 ```json 代码块，将每张卡片安排好的具体执行窗口/剂量浓缩为 `<=36字` 批注（并可选附上新发现的跨卡空白）：`{"notes":[{"id":"APO_xxx","note":"07:30晨起执行，练腿日跳过"}],"gaps":[{"anchorCardIds":["APO_xxx","APO_yyy"],"question":"跨卡参数疑问"}]}`。');
     if (activeProfileTags.length > 0) {
       lines.push(`- **个体化动态适配要求**：请结合用户当前启用的个人状态标签（${activeProfileTags.map((t) => '`' + t.text + '`').join('、')}），针对性折算剂量、调整作息窗口或规避敏感风险。`);
@@ -1170,15 +1249,15 @@
     if (linkedGaps.length > 0) {
       const cardMap = new Map(state.cards.map((c) => [c.id, c]));
       lines.push('## 【我重点追问的跨卡中间值 / 边界疑问】');
-      lines.push('请结合第 4 部分的底层英文原摘要实验参数与生理学机制，重点推演以下跨卡疑问的合理安全区间或试错建议：');
+      lines.push('请结合底层英文原摘要实验参数与生理学机制，重点推演以下跨卡疑问的合理安全区间或试错建议：');
       linkedGaps.forEach((g, idx) => {
-        lines.push(`${idx + 1}. **[${g.anchorCardIds.map((id) => '#' + id).join(' × ')}]**：${g.question}`);
+        lines.push(`${idx + 1}. **[${g.anchorCardIds.map((id) => '#' + resolveCanonicalCardId(id)).join(' × ')}]**：${g.question}`);
         const matched = matchGapResolution(g);
         if (matched) {
           if (matched.status === 'resolved' && Array.isArray(matched.resolvedCardIds) && matched.resolvedCardIds.length > 0) {
             const refNotes = matched.resolvedCardIds.map((rid) => {
-              const rc = cardMap.get(rid);
-              return rc ? `#${rid}(${rc.headline}｜${rc.protocol})` : `#${rid}`;
+              const rc = cardMap.get(resolveCanonicalCardId(rid));
+              return rc ? `#${rc.id}(${rc.headline}｜${rc.protocol}｜DOI:${rc.doi})` : `#${rid}`;
             }).join('、');
             lines.push(`   - [离线核验：已回填实证卡 ${refNotes} — ${matched.resolutionNote || ''}]`);
           } else {
@@ -1190,54 +1269,57 @@
       lines.push('');
     }
 
-    // 2. 已选行动词条与个人批注汇总
-    lines.push(`## 2. 已选行动词条与个人批注汇总（共 ${selected.length} 条）`);
+    // 2. 已选实证词条与权威文献依据汇总
+    lines.push(`## 2. 已选实证词条与文献依据汇总（共 ${selected.length} 条主卡）`);
     if (selected.length === 0) {
       lines.push('_（当前未勾选任何词条，请在便签池勾选后重新导出）_');
     } else {
       selected.forEach((c, idx) => {
         const st = getItemState(c.id);
         const tagStr = (c.tags || []).join(' ');
+        const pmidPart = c.pmid ? ` | PMID: ${c.pmid}` : '';
+        const doiPart = c.doiUrl ? ` | DOI: ${c.doiUrl}` : '';
         lines.push(`${idx + 1}. **[#${c.id}] [${c.tier}] ${c.headline}**`);
-        lines.push(`   - 标签：${tagStr} | 样本：${c.sampleBadge}`);
-        lines.push(`   - 研究对象：${c.subject}`);
-        lines.push(`   - 执行细节：${c.protocol}`);
-        lines.push(`   - 适用边界：${c.boundary}`);
+        lines.push(`   - **文献依据**：${c.enAuthors || 'Authors'} (*${c.journal || 'Journal'}*，被引 ${Number(c.citedCount || 0)} 次) | 设计：${c.sampleBadge}${pmidPart}${doiPart}`);
+        lines.push(`   - **标签与对象**：${tagStr} | 受试对象：${c.subject}`);
+        lines.push(`   - **实验方案**：${c.protocol}`);
+        lines.push(`   - **适用边界**：${c.boundary}`);
+        if (Array.isArray(c.supportingRefs) && c.supportingRefs.length > 0) {
+          const suppBrief = c.supportingRefs
+            .slice(0, 4)
+            .map((r) => `${r.journal || ''}《${r.headline}》(${r.protocol}${r.doi ? ' | DOI:' + r.doi : ''})`)
+            .join('；');
+          lines.push(`   - **聚合同向佐证（另含 ${c.supportingRefs.length} 篇相近独立研究）**：${suppBrief}`);
+        }
         if (st.note && st.note.trim()) {
-          lines.push(`   - **个人批注**：${st.note.trim()}`);
+          lines.push(`   - **个人批注 / 既有偏好**：${st.note.trim()}`);
         }
       });
     }
     lines.push('');
 
-    // 3. 个人已知禁忌与排除项
-    lines.push(`## 3. 个人已知禁忌与排除项（共 ${tabooCards.length} 条，排表须严格规避）`);
-    if (tabooCards.length === 0) {
-      lines.push('- 暂无手动标为禁忌的排除项。');
-    } else {
-      tabooCards.forEach((c) => {
-        const st = getItemState(c.id);
-        const reason = st.note && st.note.trim() ? ` | 个人备注：${st.note.trim()}` : '';
-        lines.push(`- 🚫 **[#${c.id}] ${c.headline}**（${c.boundary}${reason}）`);
-      });
-    }
-    lines.push('');
-
-    // 4. 底层原始实验参数库
+    // 3. 底层原始英文实验摘要库
     if (includeAbs && selected.length > 0) {
-      lines.push('## 4. 底层原始实验参数库（供核对精确剂量与时间窗）');
+      lines.push('## 3. 底层原始英文实验摘要库（供核对精确实验参数、样本特征与统计学边界）');
       selected.forEach((c) => {
+        const pmidPart = c.pmid ? ` | PMID: ${c.pmid}` : '';
+        const oaPart = c.isOpenAccess ? 'Open Access' : 'Indexed Abstract';
         lines.push(`### [#${c.id}] ${c.enTitle}`);
-        lines.push(`- **Source**: ${c.journal} | Cited: ${c.citedCount} | ${c.sampleBadge} | ${c.doiUrl}`);
+        lines.push(`- **Provenance**: ${c.enAuthors || 'Unknown'} | ${c.journal} | Study: ${c.sampleBadge} | Cited: ${c.citedCount} | ${oaPart}${pmidPart} | ${c.doiUrl}`);
         lines.push(`- **Abstract**: ${c.enAbstract}`);
+        if (Array.isArray(c.supportingRefs) && c.supportingRefs.length > 0) {
+          lines.push(`- **Consolidated Sibling Studies (${c.supportingRefs.length})**: ` + c.supportingRefs.map((r) => `[${r.journal}] ${r.enTitle} (${r.doiUrl || r.doi || ''})`).join(' ; '));
+        }
         lines.push('');
       });
     }
 
     lines.push('---');
-    lines.push('## 我的个人情况与本次计划目标：');
+    lines.push('## 4. 用户个体状态基线与排表前提：');
     if (activeProfileTags.length > 0) {
-      lines.push(`- **当前个人状态标签**：${activeProfileTags.map((t) => t.text).join(' | ')}`);
+      lines.push(`- **已启用个人状态与目标标签**：${activeProfileTags.map((t) => t.text).join(' | ')}`);
+    } else {
+      lines.push('- **默认个体基线**：当前未额外指定特殊限制标签，请按「无重大慢性病与药物冲突的常规成年人作息」编排，并在方案开头用 1-2 句话提醒用户需自行核对排除的基础生理禁忌（如血压、胃肠耐受、孕哺或用药交互）。');
     }
     lines.push('');
 
@@ -1313,13 +1395,10 @@
 
     payload.notes.forEach((entry) => {
       if (!entry || typeof entry !== 'object') return;
-      const rawId = String(entry.id || entry.cardId || '').trim().replace(/^#/, '');
-      const cid = toApoId(rawId);
+      const cid = resolveCanonicalCardId(entry.id || entry.cardId || '');
       const note = String(entry.note || '').trim().slice(0, 120);
       if (!cardMap.has(cid) || !note) return;
-      const patch = { note, inPool: true };
-      if (typeof entry.taboo === 'boolean') patch.taboo = entry.taboo;
-      patchItemState(cid, patch, true);
+      patchItemState(cid, { note, inPool: true }, true);
       state.checkedPoolIds.add(cid);
       updatedNotes += 1;
     });
@@ -1333,9 +1412,13 @@
       if (!g || typeof g !== 'object') return;
       const question = String(g.question || g.gapQuestion || '').trim().slice(0, 120);
       const anchors = Array.isArray(g.anchorCardIds)
-        ? g.anchorCardIds
-            .map((x) => toApoId(String(x || '').trim().replace(/^#/, '')))
-            .filter((id) => cardMap.has(id))
+        ? Array.from(
+            new Set(
+              g.anchorCardIds
+                .map((x) => resolveCanonicalCardId(x))
+                .filter((id) => cardMap.has(id))
+            )
+          )
         : [];
       const qKey = normalizeQuestionText(question);
       if (!question || anchors.length === 0 || existingGapKeys.has(qKey)) return;
@@ -1375,7 +1458,10 @@
       const hlStr = (c.headline || '').toLowerCase();
       const tagStr = (c.tags || []).join(' ').toLowerCase();
       const bodyStr = `${c.subject || ''} ${c.protocol || ''} ${c.boundary || ''} ${c.enTitle || ''} ${c.journal || ''}`.toLowerCase();
-      const fullBlob = `${idStr} ${pmidStr} ${doiStr} ${c.tier || ''} ${hlStr} ${tagStr} ${bodyStr}`;
+      const suppBlob = Array.isArray(c.supportingRefs)
+        ? c.supportingRefs.map((r) => `${r.id || ''} ${r.pmid || ''} ${r.doi || ''} ${r.headline || ''} ${r.protocol || ''} ${r.enTitle || ''}`).join(' ').toLowerCase()
+        : '';
+      const fullBlob = `${idStr} ${pmidStr} ${doiStr} ${c.tier || ''} ${hlStr} ${tagStr} ${bodyStr} ${suppBlob}`;
 
       if (!terms.every((t) => fullBlob.includes(t))) continue;
 
@@ -1537,7 +1623,7 @@
     visible.forEach((card) => {
       const st = getItemState(card.id);
       const row = document.createElement('div');
-      row.className = `pool-item${st.taboo ? ' is-taboo' : ''}`;
+      row.className = 'pool-item';
 
       const chk = document.createElement('input');
       chk.type = 'checkbox';
@@ -1596,16 +1682,6 @@
       editBtn.textContent = st.note ? '改批注' : '+批注';
       editBtn.addEventListener('click', () => openNoteModal(card.id));
 
-      const tabooBtn = document.createElement('button');
-      tabooBtn.type = 'button';
-      tabooBtn.className = 'pool-mini-btn';
-      tabooBtn.textContent = st.taboo ? '取消禁忌' : '标禁忌';
-      tabooBtn.addEventListener('click', () => {
-        patchItemState(card.id, { taboo: !st.taboo }, false);
-        renderPoolSheet();
-        renderCurrentCard(false);
-      });
-
       const rmBtn = document.createElement('button');
       rmBtn.type = 'button';
       rmBtn.className = 'pool-mini-btn';
@@ -1625,7 +1701,6 @@
 
       actions.appendChild(viewBtn);
       actions.appendChild(editBtn);
-      actions.appendChild(tabooBtn);
       actions.appendChild(rmBtn);
       body.appendChild(actions);
 
@@ -1817,12 +1892,11 @@
     $('btn-pool-toggle').addEventListener('click', toggleCurrentPool);
     $('btn-open-abstract').addEventListener('click', openAbstractDrawer);
 
-    // Note & taboo buttons
+    // Note button
     $('btn-edit-note').addEventListener('click', () => {
       const c = currentCard();
       if (c) openNoteModal(c.id);
     });
-    $('btn-toggle-taboo').addEventListener('click', toggleCurrentTaboo);
 
     // Note modal
     $('btn-close-note-modal').addEventListener('click', closeNoteModal);
@@ -2031,11 +2105,15 @@
       $('more-menu').classList.add('hidden');
     });
 
-    // Touch gestures on main card stage: vertical swipe, left swipe, double tap
+    // Touch gestures on main card stage: vertical swipe, left swipe, reliable double-tap without ghost dblclick
     const stage = $('card-stage');
     let touchStartX = 0;
     let touchStartY = 0;
     let lastTapAt = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    let lastTouchEndAt = 0;
+    let lastGestureToggleAt = 0;
 
     stage.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
@@ -2045,33 +2123,46 @@
 
     stage.addEventListener('touchend', (e) => {
       if (e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
+      const now = Date.now();
+      lastTouchEndAt = now;
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const dx = endX - touchStartX;
+      const dy = endY - touchStartY;
       const absX = Math.abs(dx);
       const absY = Math.abs(dy);
 
       if (absY > 40 && absY > absX * 1.15) {
+        lastTapAt = 0;
         stepCard(dy < 0 ? 1 : -1);
         return;
       }
       if (dx < -45 && absX > absY * 1.2 && touchStartX > 22 && touchStartX < window.innerWidth - 18) {
+        lastTapAt = 0;
         openAbstractDrawer();
         return;
       }
-      if (absX < 10 && absY < 10 && !e.target.closest('button')) {
-        const now = Date.now();
-        if (now - lastTapAt < 280) {
-          toggleCurrentPool();
+      if (absX < 22 && absY < 22 && !e.target.closest('button, a, input, textarea')) {
+        const dt = now - lastTapAt;
+        const dist = Math.hypot(endX - lastTapX, endY - lastTapY);
+        if (dt > 40 && dt < 380 && dist < 56 && (now - lastGestureToggleAt > 260)) {
+          lastGestureToggleAt = now;
           lastTapAt = 0;
+          toggleCurrentPool(true);
         } else {
           lastTapAt = now;
+          lastTapX = endX;
+          lastTapY = endY;
         }
       }
     }, { passive: true });
 
-    // Double click for desktop convenience
+    // Double click for desktop mouse only (strictly suppressed after touch to prevent instant unpool)
     stage.addEventListener('dblclick', (e) => {
-      if (!e.target.closest('button')) toggleCurrentPool();
+      if (Date.now() - lastTouchEndAt < 750) return;
+      if (!e.target.closest('button, a, input, textarea')) {
+        toggleCurrentPool(true);
+      }
     });
 
     // Swipe right on abstract drawer to close

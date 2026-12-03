@@ -80,17 +80,18 @@
           </div>
         </div>
 
-        <!-- 下半屏冷启动评论预留窗与个人批注槽 -->
+        <!-- 个人批注槽（已移除鸡肋评论预留与禁忌按钮，聚焦执行时间窗与个人体感） -->
         <div id="card-lower-zone" class="lower-zone">
-          <div id="card-comments-box" class="comments-box hidden"></div>
           <div id="card-note-box" class="note-box">
-            <div id="card-note-preview" class="note-preview empty">暂无个人批注或体感记录</div>
+            <div id="card-note-preview" class="note-preview empty">暂无个人批注（双击卡片可快速入池，AI 排表后可一键写回时间窗）</div>
             <div class="note-actions">
-              <button id="btn-edit-note" class="mini-btn" type="button">+ 写批注/体感</button>
-              <button id="btn-toggle-taboo" class="mini-btn taboo-btn" type="button">🚫 标为禁忌</button>
+              <button id="btn-edit-note" class="mini-btn" type="button">✎ 写批注 / 体感</button>
             </div>
           </div>
         </div>
+
+        <!-- 双击入池瞬时微反馈胶囊 -->
+        <div id="pool-burst" class="pool-burst hidden" aria-hidden="true"></div>
       </section>
 
       <!-- 底部固定四键栏 -->
@@ -118,6 +119,7 @@
         <p id="abs-journal-cite" class="abs-journal"></p>
         <div class="abs-divider"></div>
         <div id="abs-en-text" class="abs-text"></div>
+        <div id="abs-supporting-wrap" class="abs-supporting-wrap hidden"></div>
       </div>
       <div class="drawer-footer">
         <a id="abs-doi-link" class="ext-link primary" href="#" target="_blank" rel="noopener noreferrer">打开 DOI 原文 ↗</a>
