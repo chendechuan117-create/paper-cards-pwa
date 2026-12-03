@@ -36,6 +36,7 @@ DATA_DIR = ROOT_DIR / "data"
 RAW_CACHE_DIR = DATA_DIR / "raw_cache"
 CANDIDATES_CACHE_PATH = RAW_CACHE_DIR / "candidates.json"
 EMBEDDINGS_CACHE_PATH = RAW_CACHE_DIR / "embeddings_cache.json"
+FOIL_CACHE_PATH = RAW_CACHE_DIR / "foil_pairs_cache.json"
 LEDGER_PATH = DATA_DIR / "processed_ledger.json"
 PUBLIC_DIR = ROOT_DIR / "public"
 CARDS_PACK_PATH = PUBLIC_DIR / "cards_pack.json"
@@ -58,6 +59,17 @@ ALLOWED_TIERS = {"主干实证", "前沿探索"}
 STUDY_DESIGNS = ("荟萃分析", "系统评价", "随机对照", "交叉试验", "观察队列", "动物/机制")
 POP_CATEGORIES = ("常规成人", "运动训练者", "超重/亚健康", "中老年", "特种/极限环境", "动物/细胞")
 HOOK_STYLES = ("D", "P", "T", "B")
+FOIL_RELATIONS = (
+    "同终点分歧",
+    "长短期分化",
+    "剂量时窗",
+    "人群条件差异",
+    "测量分化",
+    "任务边界",
+    "对照组差异",
+    "同动作异结局",
+)
+FOIL_REL_SET = set(FOIL_RELATIONS)
 
 # 30 Fixed Controlled Outcome Family Codes (zero string drift)
 OUTCOME_CODES: dict[str, str] = {
@@ -924,6 +936,16 @@ def assign_objective_lane(
     """100% deterministic mechanical lane assignment — pure cohort Metas go to 前沿探索 as 队列荟萃·仅相关."""
     en_blob = f"{paper.get('enTitle', '')} {paper.get('enAbstract', '')[:900]}".lower()
     title_low = (paper.get("enTitle") or "").lower()
+    doi_low = (paper.get("doi") or "").lower()
+    j_low = (paper.get("journal") or "").lower()
+    is_preprint = (
+        doi_low.startswith("10.1101/")
+        or "medrxiv" in j_low
+        or "biorxiv" in j_low
+        or "zenodo" in doi_low
+        or "ssrn" in doi_low
+        or "preprint" in j_low
+    )
 
     has_rct_signal = bool(
         re.search(
@@ -945,7 +967,7 @@ def assign_objective_lane(
         study_design = "荟萃分析"
     elif re.search(r"\bsystematic review\b", title_low) and study_design not in ("荟萃分析", "系统评价"):
         study_design = "系统评价"
-    elif re.search(r"\b(?:mice|mouse|murine|rats|rodent|drosophila|in vitro)\b", title_low):
+    elif re.search(r"\b(?:mice|mouse|murine|rats|rodent|drosophila|in vitro|pigs|piglets|porcine|swine)\b", en_blob):
         study_design = "动物/机制"
         pop_cat = "动物/细胞"
     elif (
@@ -961,7 +983,9 @@ def assign_objective_lane(
         pop_cat = "常规成人"
 
     # Build objective designBadge (<= 18 chars)
-    if study_design in ("荟萃分析", "系统评价") and is_cohort_only_meta:
+    if is_preprint:
+        design_badge = f"预印本·N={sample_n}" if sample_n > 0 else "预印本记录"
+    elif study_design in ("荟萃分析", "系统评价") and is_cohort_only_meta:
         design_badge = f"队列荟萃·{study_k}篇" if study_k > 0 else "队列荟萃·仅相关"
     elif study_design in ("荟萃分析", "系统评价"):
         if study_k > 0:
@@ -992,6 +1016,9 @@ def assign_objective_lane(
     if study_design == "动物/机制" or pop_cat == "动物/细胞":
         lane = "前沿探索"
         explore_reason = "动物或细胞机制试验记录 · 不可直接等同人体结论"
+    elif is_preprint:
+        lane = "前沿探索"
+        explore_reason = "预印本或非同行评审存缴记录 · 待正式期刊审稿复核"
     elif study_design in ("荟萃分析", "系统评价") and is_cohort_only_meta:
         lane = "前沿探索"
         explore_reason = "多队列观察综合（仅相关性） · 无法单独判定改变行为的因果效应"
@@ -1489,42 +1516,337 @@ def get_card_embeddings(cards: list[dict[str, Any]]) -> dict[str, list[float]]:
     return out_vecs
 
 
+def _has_all_terms(txt: str, *groups: str) -> bool:
+    for g in groups:
+        alts = [x.strip().lower() for x in g.split("|") if x.strip()]
+        if alts and not any(a in txt for a in alts):
+            return False
+    return True
+
+
 CONFLICT_AXIS_PAIRS = [
+    # 5 Physiological Antagonism / Interference Axes (tightened with controlled action/outcome codes)
     (
         "cold_vs_hypertrophy",
-        lambda txt, tags: ("cold water immersion" in txt or "ice" in txt or "cryotherapy" in txt or "冷水浸泡" in txt or "冷暴露" in txt or "冷水" in txt) and ("#冷热暴露" in tags) and ("sauna" not in txt or "cold" in txt),
-        lambda txt, tags: ("#力量抗阻" in tags) and ("hypertrophy" in txt or "肌肥大" in txt or "增肌" in txt or "muscle mass" in txt or "1rm" in txt),
-        "冷水浴与抗阻增肌可能拮抗：练后立即全身冰水浸泡会钝化卫星细胞与肌肥大信号，建议改在晨起或非力量日进行",
+        "antagonism",
+        lambda c, txt, tags: ("m_cold" in (c.get("a") or [])) and ("#冷热暴露" in tags) and ("冷水" in txt or "冷疗" in txt or "cold water" in txt or "cryotherapy" in txt),
+        lambda c, txt, tags: ("#力量抗阻" in tags) and (("m_lift" in (c.get("a") or [])) or ("m_ecc" in (c.get("a") or []))) and ("增肌" in txt or "肌肥大" in txt or "hypertrophy" in txt or "瘦体重" in txt),
     ),
     (
         "caffeine_vs_sleep",
-        lambda txt, tags: ("caffeine" in txt or "咖啡因" in txt) and ("sleep" not in txt or "ergogenic" in txt or "endurance" in txt or "补剂" in "".join(tags)),
-        lambda txt, tags: ("#睡眠恢复" in tags) and ("sleep" in txt or "入睡" in txt or "深睡" in txt or "睡眠" in txt),
-        "咖啡因半衰期干扰睡眠：高剂量咖啡因在睡前 8-12h 内可能延迟入睡并碎裂睡眠结构，请严格设置下午停用截止线",
+        "antagonism",
+        lambda c, txt, tags: ("m_caff" in (c.get("a") or [])) and ("漱口" not in txt and "mouth rinse" not in txt) and ("SLP" not in (c.get("o") or [])),
+        lambda c, txt, tags: ("SLP" in (c.get("o") or [])) and ("入睡" in txt or "深睡" in txt or "总睡眠" in txt or "慢波" in txt),
     ),
     (
         "fiber_gel_vs_supplements",
-        lambda txt, tags: ("psyllium" in txt or "洋车前子" in txt or "viscous" in txt or "凝胶纤维" in txt),
-        lambda txt, tags: ("#补剂摄入" in tags) and ("creatine" in txt or "magnesium" in txt or "omega" in txt or "肌酸" in txt or "镁" in txt or "蛋白" in txt or "胶原" in txt),
-        "凝胶纤维延缓补剂吸收：洋车前子壳等粘性膳食纤维会增稠肠道食糜，口服补剂或药物需与其至少错峰间隔 2 小时",
+        "antagonism",
+        lambda c, txt, tags: ("psyllium" in txt or "洋车前子" in txt or "viscous" in txt or "凝胶纤维" in txt),
+        lambda c, txt, tags: ("#补剂摄入" in tags) and any(x in (c.get("a") or []) for x in ("m_crea", "m_micro")) and ("漱口" not in txt),
     ),
     (
         "high_dose_gi_tolerance",
-        lambda txt, tags: ("0.35 g/kg" in txt or "0.35g/kg" in txt or "20 g/d" in txt or "20g/d" in txt or "冲击期" in txt),
-        lambda txt, tags: ("magnesium" in txt or "镁" in txt or "psyllium" in txt or "洋车前子" in txt),
-        "单次大剂量胃肠叠加负荷：高剂量肌酸冲击期与高剂量镁或纤维同服易引发腹胀或渗透性腹泻，建议分次并错峰补水",
+        "antagonism",
+        lambda c, txt, tags: ("0.35 g/kg" in txt or "0.35g/kg" in txt or "20 g/d" in txt or "20g/d" in txt or "冲击期" in txt),
+        lambda c, txt, tags: ("magnesium" in txt or "镁" in txt or "psyllium" in txt or "洋车前子" in txt),
     ),
     (
         "fasting_vs_heavy_rt",
-        lambda txt, tags: ("time-restricted" in txt or "fasting" in txt or "限时进食" in txt or "断食" in txt),
-        lambda txt, tags: ("#力量抗阻" in tags) and ("volume" in txt or "1rm" in txt or "力量" in txt or "增肌" in txt),
-        "窄进食窗与高容量力量训练冲突：长期 16/8 或早断食可能降低睾酮/IGF-1 或训练期供能，增肌日需保障训练前后蛋白与碳水",
+        "antagonism",
+        lambda c, txt, tags: ("m_tre" in (c.get("a") or [])) and ("限时进食" in txt or "断食" in txt or "禁食" in txt or "time-restricted" in txt),
+        lambda c, txt, tags: ("#力量抗阻" in tags) and ("m_lift" in (c.get("a") or [])) and ("增肌" in txt or "1rm" in txt or "组数" in txt or "瘦体重" in txt),
+    ),
+    # 7 High-Precision Cross-Domain Boundary Axes (covering all 8 domains: #认知专注, #用眼体态, #饮食策略, #睡眠恢复, #冷热暴露, #补剂摄入, #心肺耐力, #力量抗阻)
+    (
+        "light_schedule",
+        "boundary",
+        lambda c, txt, tags: ("m_light" in (c.get("a") or [])) and any(o in (c.get("o") or []) for o in ("VIG", "TSK", "ATT")) and _has_all_terms(txt, "傍晚|晚间|夜班", "照光|蓝光|强光"),
+        lambda c, txt, tags: ("m_light" in (c.get("a") or [])) and ("SLP" in (c.get("o") or []) or "CLK" in (c.get("o") or [])) and _has_all_terms(txt, "去蓝光|琥珀|褪黑素|入睡"),
+    ),
+    (
+        "retr_transfer",
+        "boundary",
+        lambda c, txt, tags: ("m_retr" in (c.get("a") or [])) and ("MEM" in (c.get("o") or [])) and _has_all_terms(txt, "重读|多读", "天|周"),
+        lambda c, txt, tags: ("m_retr" in (c.get("a") or [])) and _has_all_terms(txt, "传递推理|推理", "前提"),
+    ),
+    (
+        "screen_breaks",
+        "boundary",
+        lambda c, txt, tags: ("m_eye" in (c.get("a") or [])) and any(o in (c.get("o") or []) for o in ("VIG", "SEN", "ORA")) and _has_all_terms(txt, "电脑|屏幕|笔记本", "泪膜|闪烁|眨眼"),
+        lambda c, txt, tags: ("m_eye" in (c.get("a") or [])) and any(o in (c.get("o") or []) for o in ("VIG", "SEN")) and _has_all_terms(txt, "20-20-20|休息提醒", "泪膜"),
+    ),
+    (
+        "oat_comparator",
+        "boundary",
+        lambda c, txt, tags: ("m_fiber" in (c.get("a") or [])) and ("GLU" in (c.get("o") or [])) and _has_all_terms(txt, "燕麦", "饮料"),
+        lambda c, txt, tags: ("m_fiber" in (c.get("a") or [])) and ("GLU" in (c.get("o") or [])) and _has_all_terms(txt, "燕麦", "黏度|燕麦粥"),
+    ),
+    (
+        "cooling_phase",
+        "boundary",
+        lambda c, txt, tags: ("m_cold" in (c.get("a") or [])) and any(o in (c.get("o") or []) for o in ("THM", "END")) and _has_all_terms(txt, "运动前|预冷", "降温|热环境"),
+        lambda c, txt, tags: ("m_cold" in (c.get("a") or [])) and ("THM" in (c.get("o") or [])) and _has_all_terms(txt, "运动后", "被动恢复|降温速率"),
+    ),
+    (
+        "creatine_baseline",
+        "boundary",
+        lambda c, txt, tags: ("m_crea" in (c.get("a") or [])) and ("BOD" in (c.get("o") or [])) and _has_all_terms(txt, "瘦体重|去脂体重", "7天|首周"),
+        lambda c, txt, tags: ("m_crea" in (c.get("a") or [])) and ("BOD" in (c.get("o") or [])) and _has_all_terms(txt, "瘦体重|去脂体重", "8周|12周|素食"),
+    ),
+    (
+        "ihg_ambulatory",
+        "boundary",
+        lambda c, txt, tags: ("m_iso" in (c.get("a") or [])) and ("BP" in (c.get("o") or [])) and _has_all_terms(txt, "握力", "静坐"),
+        lambda c, txt, tags: ("m_iso" in (c.get("a") or [])) and ("BP" in (c.get("o") or [])) and _has_all_terms(txt, "静蹲|等长", "收缩压"),
     ),
 ]
 
 
+CURATED_FOIL_SEEDS: list[tuple[str, str]] = [
+    ("APO_DC615B581A", "APO_72212D79D5"),
+    ("APO_076452E81F", "APO_341AA794DD"),
+    ("APO_F67F3A4861", "APO_1A6E4884BB"),
+    ("APO_8225BB2361", "APO_0B0221C180"),
+    ("APO_5D5482791A", "APO_0DC73985E8"),
+    ("APO_0158DE24DB", "APO_A60FAB1D0C"),
+    ("APO_5C3660B81A", "APO_4637661ECF"),
+    ("APO_97727885A3", "APO_9D4E43206A"),
+    ("APO_C07998D015", "APO_E4068A52A2"),
+    ("APO_E618744D61", "APO_72212D79D5"),
+    ("APO_8DC571DDF6", "APO_1E915E9918"),
+]
+
+
+def _load_foil_cache() -> dict[str, Any]:
+    if FOIL_CACHE_PATH.is_file():
+        try:
+            data = json.loads(FOIL_CACHE_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return {}
+
+
+def _attach_cached_foils(cards: list[dict[str, Any]], foil_cache: dict[str, Any]) -> int:
+    card_map = {c["id"]: c for c in cards}
+    hashes = {c["id"]: _card_embed_text_and_hash(c)[1] for c in cards}
+    accepted: list[tuple[float, str, str, str, str, str]] = []
+
+    for key, rec in foil_cache.items():
+        if not isinstance(rec, dict) or not rec.get("accept"):
+            continue
+        ida, idb = rec.get("idA", ""), rec.get("idB", "")
+        if ida not in card_map or idb not in card_map or ida == idb:
+            continue
+        if rec.get("hashA") != hashes[ida] or rec.get("hashB") != hashes[idb]:
+            continue
+        rel = str(rec.get("rel") or "").strip()
+        cap_ab = str(rec.get("captionAtoB") or "").strip()[:30]
+        cap_ba = str(rec.get("captionBtoA") or "").strip()[:30]
+        if rel not in FOIL_REL_SET or not cap_ab or not cap_ba:
+            continue
+        if FORBIDDEN_OPINION_RX.search(cap_ab + " " + cap_ba) or FORBIDDEN_ACADEMIC_JARGON_RX.search(cap_ab + " " + cap_ba):
+            continue
+        score = float(rec.get("score") or 0.8)
+        accepted.append((score, ida, idb, rel, cap_ab, cap_ba))
+
+    accepted.sort(key=lambda x: (-x[0], x[1], x[2]))
+    foils_by_id: dict[str, list[dict[str, str]]] = {c["id"]: [] for c in cards}
+    for _, ida, idb, rel, cap_ab, cap_ba in accepted:
+        fa = foils_by_id[ida]
+        fb = foils_by_id[idb]
+        if len(fa) >= 2 or len(fb) >= 2:
+            continue
+        if any(x["withId"] == idb for x in fa):
+            continue
+        # Prefer diverse relation types if a card already has 1 foil
+        if len(fa) == 1 and fa[0]["rel"] == rel and score < 0.92:
+            continue
+        if len(fb) == 1 and fb[0]["rel"] == rel and score < 0.92:
+            continue
+        fa.append({"withId": idb, "rel": rel, "caption": cap_ab})
+        fb.append({"withId": ida, "rel": rel, "caption": cap_ba})
+
+    pair_cnt = 0
+    for c in cards:
+        c["foils"] = foils_by_id[c["id"]]
+        pair_cnt += len(c["foils"])
+    return pair_cnt // 2
+
+
+def build_foil_judge_prompt(ca: dict[str, Any], cb: dict[str, Any]) -> str:
+    return f"""你是严苛的循证文献对比核查员。请基于两篇论文的英文原始摘要，判断卡 A 与卡 B 是否构成**真正有信息增量的「正反/边界对台戏」对照对**（而非同向重复或牵强硬凑）。
+
+【何时判 `accept: true`（必须满足其一，且双方摘要有直接结果原文支撑）】
+- `"同终点分歧"`：同一动作对同一结局，一篇显著有效而另一篇未见显著差异或方向相反（注：未达显著对比显著有效只能标“同终点分歧”，禁夸大为反转）；
+- `"长短期分化"`：短期即时收益明确，但长期周期呈现削弱、衰减或反向代价（如单次冷水浴减酸痛 vs 12周冷水浴抑增肌；午睡10分钟即刻清醒 vs 30分钟刚醒睡眠惯性）；
+- `"剂量时窗"`：笼统效应与具体剂量/截止时间窗分化（如咖啡因总体减睡45分钟 vs 100mg无影响而400mg提前12小时仍延迟入睡）；
+- `"人群条件差异"`：不同人群基线或伴随条件下结果分化（如素食者补肌酸提记忆 vs 杂食者无差；单纯限窗掉重 vs 配合抗阻保瘦体重）；
+- `"测量分化"`：主观自评改善与客观仪器指标未变，或诊室/动态不同测量方式结果分化；
+- `"任务边界"`：对记忆/发散等某类任务提升，但对推理/收敛等相邻任务无益或下降；
+- `"对照组差异"`：因参照物不同导致结论表面反差（如燕麦饮料对比无燕麦降糖 vs 不同黏度燕麦粥之间无额外降糖）；
+- `"同动作异结局"`：读者极易把动作 A 的甲结局外推成乙结局，而另一篇恰恰测出乙结局不同（如冷水澡病假少但生病天数未变 vs 抗阻增肌受抑）。
+
+【何时一票否决 `accept: false`】
+- 两篇只是同方向互相印证、换个数字说同一件事 → `false`！
+- 两篇虽然动作相同但测的是毫无误读关联的两个独立指标，拼在一起没有认知反差 → `false`！
+
+【卡 A（{ca['id']}｜{ca['tier']}｜{ca.get('designBadge','')}）】
+中文标题：{ca['headline']}
+怎么测：{ca['methodText']}
+结果：{ca['resultText']}
+Abstract A: {ca['enAbstract']}
+
+【卡 B（{cb['id']}｜{cb['tier']}｜{cb.get('designBadge','')}）】
+中文标题：{cb['headline']}
+怎么测：{cb['methodText']}
+结果：{cb['resultText']}
+Abstract B: {cb['enAbstract']}
+
+严格输出 JSON：
+{{
+  "accept": true/false,
+  "rel": "从 {json.dumps(list(FOIL_RELATIONS), ensure_ascii=False)} 精确选1或留空",
+  "aQuote": "Abstract A 中支撑对比的英文原句片段(8-25词)",
+  "bQuote": "Abstract B 中支撑对比的英文原句片段(8-25词)",
+  "captionAtoB": "展示在卡A底部的一句话客观对照提示(<=26字，无冒号无句号无建议词，直述卡B测出了什么不同边界)",
+  "captionBtoA": "展示在卡B底部的一句话客观对照提示(<=26字，无冒号无句号无建议词，直述卡A测出了什么不同边界)",
+  "confidence": 0.0
+}}"""
+
+
+def build_foil_pairs(max_candidates: int = 210) -> int:
+    """Mine high-precision bidirectional counter-evidence / boundary foil pairs across all cards."""
+    import numpy as np
+
+    api_key = get_deepseek_key()
+    if not api_key:
+        print("ERROR: DEEPSEEK_API_KEY missing")
+        return 1
+
+    cards = load_cards_pack()
+    if not cards:
+        return 1
+
+    emb_cache = get_card_embeddings(cards)
+    card_map = {c["id"]: c for c in cards}
+    idx_by_id = {c["id"]: i for i, c in enumerate(cards)}
+    hashes = {c["id"]: _card_embed_text_and_hash(c)[1] for c in cards}
+    mat = np.asarray([emb_cache[c["id"]] for c in cards], dtype=np.float32)
+    sim_mat = mat @ mat.T
+
+    cand_scores: dict[tuple[str, str], float] = {}
+
+    def add_cand(id1: str, id2: str, score: float) -> None:
+        if id1 == id2 or id1 not in card_map or id2 not in card_map:
+            return
+        c1, c2 = card_map[id1], card_map[id2]
+        if (c1.get("doi") and c1.get("doi") == c2.get("doi")) or (c1.get("pmid") and c1.get("pmid") == c2.get("pmid")):
+            return
+        pair = (id1, id2) if id1 < id2 else (id2, id1)
+        if score > cand_scores.get(pair, -1.0):
+            cand_scores[pair] = score
+
+    # 1. Seed curated verified pairs with top priority
+    for ida, idb in CURATED_FOIL_SEEDS:
+        add_cand(ida, idb, 1.5)
+
+    # 2. Systematic recall across all 636 cards: same-action/same-outcome & same-action/divergent-outcome
+    subj_outcomes = {"PAI", "VIG", "APP", "MET", "EMO", "PAR"}
+    obj_outcomes = {"STR", "BOD", "SLP", "INT", "MEM", "SEN", "BP", "GLU", "END", "ILL"}
+
+    for i, ca in enumerate(cards):
+        ai = set(ca.get("a") or [])
+        oi = set(ca.get("o") or [])
+        same_ao_hits: list[tuple[float, str]] = []
+        split_o_hits: list[tuple[float, str]] = []
+        for j, cb in enumerate(cards):
+            if i == j:
+                continue
+            cs = float(sim_mat[i, j])
+            if cs < 0.56 or cs > 0.905:
+                continue
+            aj = set(cb.get("a") or [])
+            oj = set(cb.get("o") or [])
+            if not (ai & aj):
+                continue
+            if oi & oj:
+                same_ao_hits.append((cs, cb["id"]))
+            elif ((oi & subj_outcomes and oj & obj_outcomes) or (oj & subj_outcomes and oi & obj_outcomes)) and cs >= 0.63:
+                split_o_hits.append((cs + 0.03, cb["id"]))
+
+        same_ao_hits.sort(reverse=True)
+        split_o_hits.sort(reverse=True)
+        for sc, bid in same_ao_hits[:3]:
+            add_cand(ca["id"], bid, sc + 0.08)
+        for sc, bid in split_o_hits[:2]:
+            add_cand(ca["id"], bid, sc + 0.05)
+
+    sorted_pairs = sorted(cand_scores.items(), key=lambda x: x[1], reverse=True)[:max_candidates]
+    foil_cache = _load_foil_cache()
+    todo: list[tuple[str, str, float]] = []
+    for (ida, idb), sc in sorted_pairs:
+        ckey = f"{ida}__{idb}"
+        cached = foil_cache.get(ckey)
+        if isinstance(cached, dict) and cached.get("hashA") == hashes[ida] and cached.get("hashB") == hashes[idb]:
+            continue
+        todo.append((ida, idb, sc))
+
+    print(f"[build-foils] Evaluating {len(todo)} uncached candidate pairs (total_recalled={len(sorted_pairs)})...", flush=True)
+    lock = threading.Lock()
+
+    def judge_one(item: tuple[str, str, float]) -> None:
+        ida, idb, sc = item
+        ca, cb = card_map[ida], card_map[idb]
+        res = call_deepseek(api_key, [{"role": "user", "content": build_foil_judge_prompt(ca, cb)}])
+        accept = bool(res.get("accept"))
+        rel = str(res.get("rel") or "").strip()
+        aq = str(res.get("aQuote") or "").strip().lower()
+        bq = str(res.get("bQuote") or "").strip().lower()
+        cap_ab = str(res.get("captionAtoB") or "").strip().rstrip("。.").replace("：", "，").replace(":", "，")
+        cap_ba = str(res.get("captionBtoA") or "").strip().rstrip("。.").replace("：", "，").replace(":", "，")
+        conf = float(res.get("confidence") or 0.8)
+
+        # Verify quotes anchor to respective English abstracts (prevent hallucinated links)
+        abs_a_low = (ca.get("enAbstract") or "").lower()
+        abs_b_low = (cb.get("enAbstract") or "").lower()
+        aq_words = re.findall(r"[a-z0-9]+", aq)
+        bq_words = re.findall(r"[a-z0-9]+", bq)
+        aq_ok = len(aq_words) >= 3 and " ".join(aq_words[:4]) in re.sub(r"[^a-z0-9]+", " ", abs_a_low)
+        bq_ok = len(bq_words) >= 3 and " ".join(bq_words[:4]) in re.sub(r"[^a-z0-9]+", " ", abs_b_low)
+
+        if not (accept and rel in FOIL_REL_SET and cap_ab and cap_ba and aq_ok and bq_ok):
+            accept = False
+
+        entry = {
+            "idA": ida,
+            "idB": idb,
+            "hashA": hashes[ida],
+            "hashB": hashes[idb],
+            "accept": accept,
+            "rel": rel if accept else "",
+            "captionAtoB": cap_ab[:30] if accept else "",
+            "captionBtoA": cap_ba[:30] if accept else "",
+            "score": round((1.2 if (ida, idb) in CURATED_FOIL_SEEDS or (idb, ida) in CURATED_FOIL_SEEDS else sc) * 0.5 + conf * 0.5, 4),
+        }
+        with lock:
+            foil_cache[f"{ida}__{idb}"] = entry
+            if accept:
+                print(f"  [+foil {rel}] {ida} <-> {idb} | {cap_ab}", flush=True)
+
+    if todo:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=14) as ex:
+            for fut in [ex.submit(judge_one, it) for it in todo]:
+                fut.result()
+        RAW_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        atomic_write_json(FOIL_CACHE_PATH, foil_cache)
+
+    return enrich_pack_graph()
+
+
 def enrich_pack_graph() -> int:
-    """Compute Top-5 Item-KNN semantic neighbors and offline conflict graph edges for all cards."""
+    """Compute Top-5 Item-KNN similarIds, 12-axis conflict/boundary graph, and cached symmetric foil pairs."""
     import numpy as np
 
     cards = load_cards_pack()
@@ -1546,26 +1868,26 @@ def enrich_pack_graph() -> int:
         for c in cards:
             c.setdefault("similarIds", [])
 
-    # Build offline pairwise conflict graph on core intervention text (headline + protocol + enTitle)
+    # Build offline pairwise 12-axis conflict & boundary graph keyed by (withId, axis)
     card_texts = [
         (
             c,
-            f"{c.get('headline', '')} {c.get('protocol', '')} {c.get('enTitle', '')}".lower(),
+            f"{c.get('headline', '')} {c.get('methodText', c.get('protocol', ''))} {c.get('resultText', '')} {c.get('enTitle', '')}".lower(),
             set(c.get("tags") or []),
         )
         for c in cards
     ]
 
-    conflicts_by_id: dict[str, dict[str, dict[str, str]]] = {c["id"]: {} for c in cards}
-    for axis, pred_a, pred_b, reason in CONFLICT_AXIS_PAIRS:
-        group_a = [c for c, txt, tags in card_texts if pred_a(txt, tags)]
-        group_b = [c for c, txt, tags in card_texts if pred_b(txt, tags)]
+    conflicts_by_id: dict[str, dict[tuple[str, str], dict[str, str]]] = {c["id"]: {} for c in cards}
+    for axis, kind, pred_a, pred_b in CONFLICT_AXIS_PAIRS:
+        group_a = [c for c, txt, tags in card_texts if pred_a(c, txt, tags)]
+        group_b = [c for c, txt, tags in card_texts if pred_b(c, txt, tags)]
         for ca in group_a:
             for cb in group_b:
                 if ca["id"] == cb["id"]:
                     continue
-                conflicts_by_id[ca["id"]][cb["id"]] = {"withId": cb["id"], "axis": axis}
-                conflicts_by_id[cb["id"]][ca["id"]] = {"withId": ca["id"], "axis": axis}
+                conflicts_by_id[ca["id"]][(cb["id"], axis)] = {"withId": cb["id"], "axis": axis, "kind": kind}
+                conflicts_by_id[cb["id"]][(ca["id"], axis)] = {"withId": ca["id"], "axis": axis, "kind": kind}
 
     total_edges = 0
     for c in cards:
@@ -1573,10 +1895,12 @@ def enrich_pack_graph() -> int:
         c["conflicts"] = edge_list
         total_edges += len(edge_list)
 
+    foil_pairs_cnt = _attach_cached_foils(cards, _load_foil_cache())
+
     atomic_write_json(CARDS_PACK_PATH, cards)
     print(
-        f"[enrich-graph] Enriched {len(cards)} cards with Top-5 Item-KNN similarIds "
-        f"and {total_edges // 2} undirected conflict graph edges -> {CARDS_PACK_PATH}",
+        f"[enrich-graph] Enriched {len(cards)} cards with Top-5 similarIds, "
+        f"{total_edges // 2} conflict/boundary edges, and {foil_pairs_cnt} symmetric foil pairs -> {CARDS_PACK_PATH}",
         flush=True,
     )
     return 0
@@ -1952,9 +2276,33 @@ def validate_pack() -> int:
             for t in card["tags"]:
                 tag_counts[t] = tag_counts.get(t, 0) + 1
 
+    # Validate symmetric foil graph integrity
+    card_map = {c["id"]: c for c in cards if "id" in c}
+    foil_cards = 0
+    for c in cards:
+        cid = c.get("id", "")
+        foils = c.get("foils") or []
+        if foils:
+            foil_cards += 1
+        if len(foils) > 2:
+            bad += 1
+            print(f"[INVALID FOILS] {cid}: >2 foils ({len(foils)})")
+        for f in foils:
+            wid = f.get("withId")
+            rel = f.get("rel")
+            cap = f.get("caption") or ""
+            if wid == cid or wid not in card_map or rel not in FOIL_REL_SET or not cap:
+                bad += 1
+                print(f"[INVALID FOIL EDGE] {cid} -> {f}")
+                continue
+            rev = [rf for rf in (card_map[wid].get("foils") or []) if rf.get("withId") == cid and rf.get("rel") == rel]
+            if not rev:
+                bad += 1
+                print(f"[ASYMMETRIC FOIL] {cid} -> {wid} ({rel}) missing reverse")
+
     total_supporting = sum(len(c.get("supportingRefs") or []) for c in cards)
     print(
-        f"Validated {len(cards)} master cards (aggregating {len(cards) + total_supporting} papers) "
+        f"Validated {len(cards)} master cards (aggregating {len(cards) + total_supporting} papers, {foil_cards} cards with foils) "
         f"| Invalid: {bad} | Lanes: {tier_counts}"
     )
     print(f"PopCategories: {pop_counts}")
@@ -4546,6 +4894,7 @@ def main() -> int:
     parser.add_argument("--fetch-cache", action="store_true", help="Fetch and pre-screen candidates into data/raw_cache/candidates.json")
     parser.add_argument("--seed-pilot", action="store_true", help="Generate validated pilot pack")
     parser.add_argument("--enrich-graph", action="store_true", help="Compute Item-KNN similarIds and offline conflict graph edges")
+    parser.add_argument("--build-foils", action="store_true", help="Mine bidirectional counter-evidence/boundary foil pairs across pack")
     parser.add_argument("--consolidate", action="store_true", help="Merge near-duplicate redundant cards into Master Card + supportingRefs")
     parser.add_argument("--prune-trivial", action="store_true", help="Audit and prune statistically significant but practically trivial (low-MCID) cards")
     parser.add_argument("--rebuild-porter", action="store_true", help="Re-annotate & rewrite pack into v15 anti-repetition schema")
@@ -4569,6 +4918,8 @@ def main() -> int:
         return seed_pilot_pack()
     if args.enrich_graph:
         return enrich_pack_graph()
+    if args.build_foils:
+        return build_foil_pairs(max_candidates=args.target if args.target != 420 else 210)
     if args.consolidate:
         return consolidate_pack()
     if args.prune_trivial:
