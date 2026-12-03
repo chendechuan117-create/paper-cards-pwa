@@ -751,6 +751,45 @@ def validate_card(card: dict[str, Any]) -> list[str]:
     return errors
 
 
+def check_trivial_card_heuristics(card: dict[str, Any]) -> str | None:
+    """Deterministic Python math/regex gate catching low-MCID statistical noise that slipped past LLM prompt."""
+    hl = str(card.get("headline") or "")
+    cn_blob = f"{hl} | {card.get('protocol') or ''} | {card.get('boundary') or ''}"
+
+    # 1. Percentage comparison X% vs/对/对比 Y% with trivial absolute gap (< 3.5 percentage points on non-rare rates)
+    for m in re.finditer(r"(\d{1,2}(?:\.\d+)?)\s*%\s*(?:vs\.?|对|对比)\s*(\d{1,2}(?:\.\d+)?)\s*%", cn_blob, flags=re.I):
+        a, b = float(m.group(1)), float(m.group(2))
+        if max(a, b) >= 15.0 and abs(a - b) < 3.5:
+            return f"trivial_pct_gap({m.group(0)}: diff={abs(a - b):.2f}% < 3.5%)"
+
+    # 2. Explicit small standardized effect size (d/g/SMD/ES < 0.25) in headline
+    m_es = re.search(r"(?:[dg]|SMD|ES|效应[量值])\s*[=:≈达为仅增]?\s*-?0\.(?:0\d|1\d|2[0-4])(?:\D|$)", hl, flags=re.I)
+    if m_es:
+        return f"trivial_effect_size_in_headline({m_es.group(0).strip()})"
+
+    # 3. Weak/null self-confession in headline
+    m_weak = re.search(r"小幅提升|小幅缩短|微弱改善|急性提耐力效应消失|不损耐力表现", hl)
+    if m_weak:
+        return f"weak_headline_phrase({m_weak.group(0)})"
+
+    return None
+
+
+def passes_citation_floor(cand: dict[str, Any]) -> bool:
+    """Drop uncited older fringe papers (>2 years old with <5 citations) before spending LLM tokens."""
+    if cand.get("classic_role"):
+        return True
+    journal_str = str(cand.get("journal") or "")
+    m_yr = re.search(r"(20\d{2})", journal_str)
+    cited = int(cand.get("citedCount") or 0)
+    if m_yr:
+        pub_year = int(m_yr.group(1))
+        cur_year = datetime.now(timezone.utc).year
+        if pub_year <= cur_year - 2 and cited < 5:
+            return False
+    return True
+
+
 def atomic_write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")
@@ -825,10 +864,12 @@ Title: {paper['enTitle']}
 Journal: {paper['journal']} | Cited: {paper['citedCount']}
 Abstract: {paper['enAbstract']}
 
-输出 JSON 格式：
+输出 JSON 格式（请先填写 effect_summary 与 meets_mcid 核验量化幅度，再决定 pass）：
 {{
+  "effect_summary": "必填：用原始实验数值列出『干预组 vs 对照组』差值或效应量 d/g",
+  "meets_mcid": true/false,
   "pass": true/false,
-  "reject_reason": "若pass=false则简述原因，否则留空",
+  "reject_reason": "若pass=false或meets_mcid=false则简述原因，否则留空",
   "tier": "稳健" 或 "激进",
   "sampleBadge": "...",
   "headline": "...",
@@ -1087,8 +1128,8 @@ def distill_with_deepseek(
 ) -> tuple[bool, dict[str, Any] | str]:
     messages = [{"role": "user", "content": build_deepseek_prompt(paper, similar_headlines)}]
     result = call_deepseek(api_key, messages)
-    if not result.get("pass"):
-        return False, str(result.get("reject_reason") or "rejected_by_model")
+    if not result.get("pass") or result.get("meets_mcid") is False:
+        return False, str(result.get("reject_reason") or f"below_mcid ({result.get('effect_summary', '')})")
 
     def assemble_card(obj: dict[str, Any]) -> dict[str, Any]:
         return {
@@ -1113,6 +1154,9 @@ def distill_with_deepseek(
         }
 
     card = assemble_card(result)
+    trivial_hit = check_trivial_card_heuristics(card)
+    if trivial_hit:
+        return False, f"deterministic_mcid_gate: {trivial_hit}"
     errs = validate_card(card)
     for _ in range(2):
         if not errs:
@@ -1128,9 +1172,12 @@ def distill_with_deepseek(
             }
         )
         result = call_deepseek(api_key, messages)
-        if not result.get("pass", True):
+        if not result.get("pass", True) or result.get("meets_mcid") is False:
             return False, str(result.get("reject_reason") or "rejected_after_retry")
         card = assemble_card(result)
+        trivial_hit = check_trivial_card_heuristics(card)
+        if trivial_hit:
+            return False, f"deterministic_mcid_gate: {trivial_hit}"
         errs = validate_card(card)
 
     if errs:
@@ -1215,6 +1262,8 @@ def run_build(target_total: int) -> None:
             while local_queue:
                 item = local_queue.pop(0)
                 if is_clinical_or_excluded_title((item.get("enTitle") or "").lower(), (item.get("enAbstract") or "").lower()):
+                    continue
+                if not passes_citation_floor(item):
                     continue
                 fp = paper_fingerprint(item)
                 cid = make_card_id(item)
@@ -1317,8 +1366,9 @@ def run_build(target_total: int) -> None:
 
     if state_meta["fatal_error"]:
         raise SystemExit(f"STOPPED cleanly after flush ({len(cards)} cards saved): {state_meta['fatal_error']}")
-    print(f"[done] Total cards in {CARDS_PACK_PATH}: {len(cards)}", flush=True)
-    enrich_pack_graph()
+    print(f"[done] Raw distilled cards in {CARDS_PACK_PATH}: {len(cards)} -> running post-build MCID audit & cluster consolidation...", flush=True)
+    prune_trivial_cards()
+    consolidate_pack()
 
 
 def check_env() -> int:
