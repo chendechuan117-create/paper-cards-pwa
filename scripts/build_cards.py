@@ -60,8 +60,17 @@ POP_CATEGORIES = ("常规成人", "运动训练者", "超重/亚健康", "中老
 
 # Zero-endorsement / zero-preaching deterministic filter
 FORBIDDEN_OPINION_RX = re.compile(
-    r"白练|更实用|改做|别做|别用|不如改|强烈推荐|值得尝试|建议你|你应该|赶紧|轻松瘦|毁睡眠|"
+    r"白练|更实用|改做|(?<!分)别做|(?<!分)别用|不如改|强烈推荐|值得尝试|建议你|你应该|赶紧|轻松瘦|毁睡眠|"
     r"谁易中招|替代解法|能解决啥|避坑红线|避免用.*替代|首选方案|必练|神效|赶紧练|等于白费"
+)
+
+# Zero-academic-legalese / zero-stat-gibberish deterministic filter on card face
+FORBIDDEN_ACADEMIC_JARGON_RX = re.compile(
+    r"PubMed|EMBASE|Cochrane|Web of Science|MEDLINE|CINAHL|Scopus|"
+    r"Mantel-Haenszel|随机效应模型|固定效应模型|定性系统评价|森林图|漏斗图|异质性I|"
+    r"±|\b95%\s*(?:CI|PI)\b|\b(?:SMD|WMD|OR|RR|HR)\s*[=:<>]|"
+    r"\b[pP]\s*[<=>]\s*0\.\d+|\b[dg]\s*=\s*-?\d+\.\d+|R²|HOMA-IR",
+    flags=re.I,
 )
 
 EXCLUDED_TITLE_TERMS = (
@@ -806,8 +815,8 @@ def assign_objective_lane(
         study_design = "动物/机制"
         pop_cat = "动物/细胞"
     elif (
-        re.search(r"\b(?:cohort|cross-sectional|observational|longitudinal survey)\b", en_blob)
-        and not re.search(r"\b(?:randomized|randomised|crossover|meta-analysis)\b", en_blob)
+        re.search(r"\b(?:cohort study|prospective cohort|cross-sectional|observational study)\b", en_blob)
+        and not re.search(r"\b(?:randomized|randomised|crossover|meta-analysis|assigned to)\b", en_blob)
     ):
         study_design = "观察队列"
 
@@ -890,15 +899,22 @@ def check_ungrounded_numbers(card: dict[str, Any]) -> str | None:
     cn_check = f"{card.get('headline', '')} {card.get('resultText', '')}"
     for m in re.finditer(r"\d+\.\d+", cn_check):
         val = float(m.group(0))
-        # Match exact, rounded, percentage-scaled (*100 / /100), or simple pairwise difference in abstract
+        # Match exact, rounded, percentage-scaled, relative-risk reduction ((1-RR)*100), or pairwise sum/diff in abstract
         matched = any(
-            abs(val - s) <= 0.15 or abs(val - s * 100.0) <= 0.2 or abs(val * 100.0 - s) <= 0.2
+            abs(val - s) <= 0.2
+            or abs(val - s * 100.0) <= 0.5
+            or abs(val * 100.0 - s) <= 0.5
+            or (0.0 < s < 1.0 and abs(val - (1.0 - s) * 100.0) <= 0.6)
+            or (1.0 < s < 5.0 and abs(val - (s - 1.0) * 100.0) <= 0.6)
             for s in src_floats
         )
-        if not matched and len(src_floats) <= 40:
+        if not matched and len(src_floats) <= 80:
             for i in range(len(src_floats)):
                 for j in range(i + 1, len(src_floats)):
-                    if abs(val - abs(src_floats[i] - src_floats[j])) <= 0.15:
+                    if (
+                        abs(val - abs(src_floats[i] - src_floats[j])) <= 0.2
+                        or abs(val - (src_floats[i] + src_floats[j])) <= 0.2
+                    ):
                         matched = True
                         break
                 if matched:
@@ -959,11 +975,18 @@ def validate_card(card: dict[str, Any]) -> list[str]:
     elif visual_cjk_len(result_txt) > 102.0:
         errors.append(f"resultText too long (visual_cjk={visual_cjk_len(result_txt)} > 102): {result_txt}")
 
-    # Enforce strict zero-opinion / zero-false-advertising rule
+    # Enforce strict zero-opinion & zero-academic-jargon rules on front-stage copy
     cn_all = f"{headline} {method_txt} {result_txt}"
     op_hit = FORBIDDEN_OPINION_RX.search(cn_all)
     if op_hit:
         errors.append(f"contains subjective/promotional wording ({op_hit.group(0)})")
+
+    jargon_hit = FORBIDDEN_ACADEMIC_JARGON_RX.search(cn_all)
+    if jargon_hit:
+        errors.append(f"contains dry academic/statistical jargon ({jargon_hit.group(0)}) — translate into plain human terms")
+
+    if re.match(r"^\d+项研究系统评价[：:]|^\d+名.*随机对照试验[：:]", headline):
+        errors.append(f"headline reads like dry paper title instead of human contrast hook: {headline}")
 
     ungrounded = check_ungrounded_numbers(card)
     if ungrounded:
@@ -1070,45 +1093,55 @@ def load_cards_pack() -> list[dict[str, Any]]:
 
 def build_deepseek_prompt(paper: dict[str, Any], recent_headlines: list[str]) -> str:
     recent_block = "\n".join(f"- {h}" for h in recent_headlines[-20:]) or "(暂无)"
-    return f"""你是客观中立的学术文献结构化直译拆包器（零观点搬运工）。本系统仅做同行评审论文的客观参数摘录，绝不做健康指导、功效宣传或替用户二选一。
+    return f"""你是把硬核科学实验讲成「3秒吸睛大白话实验故事」的微卡片译者。既要让人像刷短视频一样一眼看进去、觉得有意思有收获，又要严格忠于该场实验发生的事，绝不下命令替用户做选择。
 
-【前置排除（pass: false）】
-1. 住院重症/ICU/外科手术/处方药临床试验、癌症或特定器质性重病治疗、精神科妄想量表、纯分子细胞通路且无人体/行为对照指标；
-2. 组间无显著差异（纯阴性结果且无对照有效组），或组间差值极微弱属于统计噪音（如 `Cohen's d / Hedges' g / SMD < 0.25`、睡眠效率/准确率组间仅差 `1%–3.5%` 如 `84.98% vs 82.11%`、收缩压降 `< 3 mmHg`、数月减重 `< 1.0 kg`）；
-3. 与下方「同领域已有标题」研究干预及核心数值结论高度重复，无新剂量或新对比组。
+【直接淘汰不收录（pass: false）】
+1. 住院重症/手术/处方药临床试验、癌症/重病患者治疗；
+2. **毫无看头的无聊论文**：
+   - 纯生僻化验指标或统计黑话（如通篇只测某种冷门酶/细胞因子/HOMA-IR g=-0.27，根本换算不出普通人能直观感知的睡眠时长、体重腰围、血压、力量次数、速度、风险比例、近视度数、酸痛或注意力变化）；
+   - 毫无反差的大路货常识（如“熬夜心情变差”、“多运动有益健康”），或组间只差 1%–3%（如 `84.98% vs 82.11%`、`d<0.25`）的统计噪音；
+3. 与下方「同领域已有标题」结论高度重复。
 
-【纯客观抽取与直译铁律（严禁主观建议与夸大宣传）】
-- **严禁出现任何建议、评判、劝退或推销词**：禁止使用“应该、建议你、改做、别做、别用、白练、更实用、首选、值得尝试、毁睡眠”等任何主观引导词！
-- **严禁编造原摘要未出现的数字或方法**：所有中文小数与测量值必须严格来自下方英文 Abstract 原文！
-- `studyDesign`：只能从 {json.dumps(list(STUDY_DESIGNS), ensure_ascii=False)} 中选1项；
-- `sampleSize`：提取受试总人数整数 N（若仅披露纳入研究篇数而未写总人数则填 0）；
-- `studyCount`：若为荟萃分析/系统评价，提取纳入独立研究篇数整数（单篇试验填 0）；
-- `popCategory`：只能从 {json.dumps(list(POP_CATEGORIES), ensure_ascii=False)} 中选1项（消防员/军人/热舱/高原/通宵剥夺一律归入 `"特种/极限环境"`）；
-- `popBadge`（<= 12字符）：客观描述受试人群，如 `"常规健康成人"`、`"有训练经验男性"`、`"肥胖高血压前期"`、`"消防员·热舱"`；
-- `adverseReported`：仅当原摘要明确报告了不良事件/副作用统计数据时为 `true`，否则必须为 `false`；
-- `headline`（<= 34汉字 / <= 38总字符，不带句号）：**纯纪实对比陈述句**！主语锁死在该研究或样本，只陈述对比结果与核心数值（例如：`"34名训练男性试验：纯离心卧推6周后停训6周仍维持胸围与1RM"` 或 `"27名肥胖高血压前期对比：30分钟有氧降收缩压4.8mmHg，握力组无差异"`）；
-- `methodText`（`试验与对照`，<= 64汉字 / <= 84总字符）：只忠实直译原摘要 `Methods` 中的受试分组、干预剂量/时长/频率与对照组条件，**彻底剔除开头的行业背景套话（Background）**；
-- `resultText`（`实测数据`，<= 80汉字 / <= 106总字符）：只忠实直译原摘要 `Results` 中的各组实测数值、差值、效应量及无显著差异指标，**彻底剔除末尾作者的主观推销语（Conclusion）**；
-- `tags`：1-2个，只能从 {json.dumps(ALLOWED_TAGS, ensure_ascii=False)} 选取。
+【人话微卡片三大铁律（违者直接打回）】
+1. **彻底消灭科研八股文与统计符号糊脸**：
+   - **严禁出现** `检索PubMed/EMBASE/Cochrane`、`纳入X篇定性评价`、`随机效应模型`、`±` 正负号、`95%CI`、`p=0.01`、`g=-0.27`、`SMD`、`RR=`、`HR=`、`HOMA-IR`！（原摘要里的 `RR=0.54` 要人话写成 `风险降了46%`；`98.3±2.4 升至 101.7±2.2` 要写成 `涨了3.4cm`！）
+2. **只讲实验里两组人发生了什么反差，绝不当爹下命令**：
+   - **严禁出现** `白练`、`更实用`、`改做`、`别做`、`别用`、`建议你`、`你应该`、`值得尝试`、`首选`！
+3. **示范标杆（严格对齐这个味道和语感！）**：
+   - 标杆A（纯离心卧推）：
+     - `headline`: `"卧推只做“慢放”6周：哪怕彻底停练6周，涨起来的胸围和力量也没掉"`
+     - `methodText`（怎么测的）: `"让34名有基础的男生每周练2次卧推：一组正常推起+放下，另一组只负责慢速往下放；练满6周后所有人彻底停练6周"`
+     - `resultText`（结果反差）: `"正常练的那组停练6周后，涨的力量和胸围全退回了原点；而只做慢放那组，胸围涨了3.4cm后停练6周还留着2.4cm，最大力量也没掉"`
+   - 标杆B（有氧 vs 握力降压）：
+     - `headline`: `"同样测降压：在这批超重者身上，快走30分钟当场降5mmHg，捏握力器却没反应"`
+     - `methodText`（怎么测的）: `"27名血压偏高的超重中年人，分别测试中等有氧30分钟、捏握力器4组×2分钟、静坐不动，戴动态血压计看全天变化"`
+     - `resultText`（结果反差）: `"做完30分钟有氧当天，白天收缩压就比静坐低了5.6mmHg（练8周低7.6mmHg）；而捏握力器在这批人身上和静坐没拉开差距，8周夜间舒张压反升7.7mmHg"`
 
-【同领域近20条已收录标题】
+【字段长度与客观分类约束】
+- `headline`（<= 35汉字，不带句号，严禁用“XX项研究系统评价：”这种公文开头！要有好奇心钩子或反差感）
+- `methodText`（`怎么测的`，<= 64汉字）：用日常白话讲清给什么人分了几组、具体怎么做的、坚持了多久；
+- `resultText`（`结果反差`，<= 80汉字）：用日常白话写出两组之间最直观的数字变化与反差（所有具体小数必须源自英文原摘要或其简单加减换算，严禁瞎编）；
+- `studyDesign`：{json.dumps(list(STUDY_DESIGNS), ensure_ascii=False)} 选1；`sampleSize`：总人数整数；`studyCount`：荟萃纳入篇数整数；
+- `popCategory`：{json.dumps(list(POP_CATEGORIES), ensure_ascii=False)} 选1；`popBadge`（<= 12字客观人群标）；`adverseReported`：摘要是否明确写了不良事件数据；`tags`：{json.dumps(ALLOWED_TAGS, ensure_ascii=False)} 选1-2项。
+
+【同领域近20条已有标题】
 {recent_block}
 
-【待拆包英文论文】
+【英文论文原文】
 Title: {paper['enTitle']}
 Journal: {paper['journal']} | Cited: {paper['citedCount']}
 Abstract: {paper['enAbstract']}
 
 严格输出 JSON 对象：
 {{
-  "effect_summary": "必填：摘录原文组间实测数值或效应量",
+  "effect_summary": "摘录原文核心对比数字",
   "meets_mcid": true/false,
   "pass": true/false,
   "reject_reason": "若pass=false简述原因，否则留空",
-  "studyDesign": "荟萃分析/系统评价/随机对照/交叉试验/观察队列/动物/机制",
+  "studyDesign": "...",
   "sampleSize": 0,
   "studyCount": 0,
-  "popCategory": "常规成人/运动训练者/超重/亚健康/中老年/特种/极限环境/动物/细胞",
+  "popCategory": "...",
   "popBadge": "...",
   "adverseReported": false,
   "headline": "...",
@@ -3098,23 +3131,39 @@ EXTRA_PUBMED_QUERIES: list[tuple[str, list[str], str]] = [
 ]
 
 
-def build_porter_convert_prompt(card: dict[str, Any]) -> str:
-    return f"""你是客观中立的学术文献结构化直译拆包器（零观点搬运工）。请严格基于下方英文 Title 与 Abstract 原文，将该卡片重构为纯客观文献参数摘录（消除任何功效宣传、主观建议或替用户二选一措辞）。
+def build_porter_convert_prompt(card: dict[str, Any], allow_drop: bool = True) -> str:
+    drop_rule = (
+        "若该论文通篇只测生僻化验指标或干瘪统计分（如纯HOMA-IR/酶活性/细胞因子），完全换算不出普通人能感知的体重、围度、力量、睡眠分钟、血压、速度、疼痛、近视或风险比例变化，或者纯属无聊废话常识，请直接设 `worth_reading: false` 淘汰！"
+        if allow_drop
+        else "请设 `worth_reading: true` 并提炼最直观的实测反差。"
+    )
+    return f"""你是把硬核科学实验翻译成「3秒吸睛大白话实验故事」的微卡片译者。之前版本写成了枯燥的科研报告（满屏“检索PubMed/EMBASE”、“g=-0.27, p=0.01”、“98.3±2.4”），用户根本看不下去！请基于下方英文原文彻底重写。
 
-【纯客观抽取与直译铁律】
-1. **绝对禁止主观指导或宣传词**：严禁使用“应该、建议你、改做、别做、别用、白练、更实用、首选、值得尝试、毁睡眠、谁易中招、替代解法、能解决啥、避坑红线”等词汇！
-2. **所有中文小数与测量值必须严格来自下方英文 Abstract 原文**，严禁凭预训练记忆补充原文未写的数字或未测试的方案（如原文未测滤蓝光则绝不写滤蓝光）！
-3. 字段规格：
-   - `studyDesign`：从 {json.dumps(list(STUDY_DESIGNS), ensure_ascii=False)} 中选1项；
-   - `sampleSize`：受试总人数整数 N（未写总人数填 0）；
-   - `studyCount`：若为荟萃/系统评价填纳入研究篇数整数，单篇填 0；
-   - `popCategory`：从 {json.dumps(list(POP_CATEGORIES), ensure_ascii=False)} 中选1项（消防员/军人/热舱/高原/通宵剥夺归入 `"特种/极限环境"`）；
-   - `popBadge`（<= 12字符）：客观受试者标签，如 `"常规健康成人"`、`"有训练经验男性"`、`"肥胖高血压前期"`、`"消防员·热舱"`；
-   - `adverseReported`：仅当原摘要明确写了不良事件/副作用统计结果时为 `true`，否则 `false`；
-   - `headline`（<= 34汉字 / <= 38总字符，不带句号）：**纪实对比陈述句**（主语归属该样本/研究，如 `"34名训练男性6周试验：纯离心卧推组停训6周仍保住胸围与1RM，常规组退回基线"` 或 `"27名肥胖高血压前期对比：30分钟有氧降清醒收缩压4.8mmHg，握力组无差异"`）；
-   - `methodText`（`试验与对照`，<= 64汉字 / <= 84总字符）：只直译原摘要 `Methods` 的分组、具体剂量/时长/频率与对照条件，删掉开头的行业背景套话；
-   - `resultText`（`实测数据`，<= 80汉字 / <= 106总字符）：只直译原摘要 `Results` 各组实测数值、组间差值与无差异项，删掉末尾作者推销语；
-   - `tags`：保留或修正为 {json.dumps(ALLOWED_TAGS, ensure_ascii=False)} 中的 1-2 项。
+【去留判断】
+{drop_rule}
+
+【人话微卡片三大铁律（违者校验器直接拦截）】
+1. **彻底封杀科研八股文与统计黑话**：
+   - **绝对禁止出现** `检索PubMed/EMBASE/Cochrane`、`纳入X篇定性系统评价`、`随机效应模型`、`±` 正负号、`95%CI`、`p=0.01`、`g=-0.27`、`SMD`、`WMD`、`RR=`、`HR=`、`OR=`、`R²`、`HOMA-IR`！
+   - 把生硬统计词翻译成大白话：如 `RR=0.536` 写成 `近视发生风险降了46%`；`98.3±2.4 升至 101.7±2.2` 写成 `胸围涨了3.4cm`；Meta分析直接写 `汇总25项研究对比...`！
+2. **只讲实验里两组人发生了什么反差，绝不当爹下命令**：
+   - **绝对禁止出现** `白练`、`更实用`、`改做`、`别做`、`别用`、`建议你`、`你应该`、`值得尝试`、`首选`！
+3. **严格对齐这两个标杆的语感与爽感**：
+   - 标杆1：
+     - `headline`: `"卧推只做“慢放”6周：哪怕彻底停练6周，涨起来的胸围和力量也没掉"`
+     - `methodText`（怎么测的）: `"让34名有基础的男生每周练2次卧推：一组正常推起+放下，另一组只负责慢速往下放；练满6周后所有人彻底停练6周"`
+     - `resultText`（结果反差）: `"正常练的那组停练6周后，涨的力量和胸围全退回了原点；而只做慢放那组，胸围涨了3.4cm后停练6周还留着2.4cm，最大力量也没掉"`
+   - 标杆2：
+     - `headline`: `"同样测降压：在这批超重者身上，快走30分钟当场降5mmHg，捏握力器却没反应"`
+     - `methodText`（怎么测的）: `"27名血压偏高的超重中年人，分别测试中等有氧30分钟、捏握力器4组×2分钟、静坐不动，戴动态血压计看全天变化"`
+     - `resultText`（结果反差）: `"做完30分钟有氧当天，白天收缩压就比静坐低了5.6mmHg（练8周低7.6mmHg）；而捏握力器在这批人身上和静坐没拉开差距，8周夜间舒张压反升7.7mmHg"`
+
+【字段长度与客观分类约束】
+- `headline`（<= 35汉字，不带句号，禁用“XX项研究系统评价：”这种公文开头！写出行为与结果的直观钩子或反差）
+- `methodText`（`怎么测的`，<= 62汉字）：像给朋友讲实验一样，用白话交代给谁分了几组、具体怎么做的、测了多久；
+- `resultText`（`结果反差`，<= 78汉字）：只抓最核心的2-3个直观结果对比，仔细核对原文各组归属（切勿把A组或全人群结果张冠李戴到B亚组），所有具体小数必须源自英文摘要原文或其简单加减换算，严禁凭空编数字；
+- `studyDesign`：{json.dumps(list(STUDY_DESIGNS), ensure_ascii=False)} 选1；`sampleSize`：总人数整数；`studyCount`：荟萃篇数整数；
+- `popCategory`：{json.dumps(list(POP_CATEGORIES), ensure_ascii=False)} 选1；`popBadge`（<= 12字客观人群标）；`adverseReported`：true/false；`tags`：{json.dumps(ALLOWED_TAGS, ensure_ascii=False)} 选1-2项。
 
 Title: {card['enTitle']}
 Journal: {card['journal']} | Cited: {card['citedCount']} | ExistingTags: {card.get('tags', [])}
@@ -3122,6 +3171,7 @@ Abstract: {card['enAbstract']}
 
 严格输出 JSON 对象：
 {{
+  "worth_reading": true/false,
   "studyDesign": "...",
   "sampleSize": 0,
   "studyCount": 0,
@@ -3176,12 +3226,17 @@ def rebuild_porter_pack(force_refresh: bool = False) -> int:
     def convert_one(idx: int) -> None:
         nonlocal done_cnt
         orig = cards[idx]
-        messages = [{"role": "user", "content": build_porter_convert_prompt(orig)}]
+        is_prot = orig["id"] in protected_ids
+        messages = [{"role": "user", "content": build_porter_convert_prompt(orig, allow_drop=not is_prot)}]
         last_errs: list[str] = []
         for _ in range(3):
             res = call_deepseek(api_key, messages)
+            if not is_prot and res.get("worth_reading") is False:
+                with lock:
+                    cards[idx] = {"_dropped": True, "id": orig["id"]}
+                    done_cnt += 1
+                return
             cand = assemble_porter_card(orig, res, orig.get("tags") or ["#认知专注"])
-            # Preserve original ID and graph edges if already present
             cand["id"] = orig["id"]
             if orig.get("similarIds"):
                 cand["similarIds"] = orig["similarIds"]
@@ -3192,16 +3247,17 @@ def rebuild_porter_pack(force_refresh: bool = False) -> int:
                 with lock:
                     cards[idx] = cand
                     done_cnt += 1
-                    if done_cnt % 25 == 0 or done_cnt == len(todo_indices):
-                        atomic_write_json(CARDS_PACK_PATH, cards)
-                        print(f"  [converted {done_cnt}/{len(todo_indices)}] {cand['id']} [{cand['tier']}|{cand['designBadge']}] {cand['headline'][:22]}", flush=True)
+                    if done_cnt % 30 == 0 or done_cnt == len(todo_indices):
+                        valid_so_far = [x for x in cards if not x.get("_dropped")]
+                        atomic_write_json(CARDS_PACK_PATH, valid_so_far)
+                        print(f"  [converted {done_cnt}/{len(todo_indices)}] {cand['id']} [{cand['tier']}] {cand['headline'][:26]}", flush=True)
                 return
             last_errs = errs
             messages.append({"role": "assistant", "content": json.dumps(res, ensure_ascii=False)})
             messages.append(
                 {
                     "role": "user",
-                    "content": "以下校验未通过，请删除主观词、严格对齐英文摘要内数字并缩短字数后重新输出 JSON：\n" + "\n".join(f"- {e}" for e in errs),
+                    "content": "以下校验未通过，请把学术统计符号彻底改为大白话、删除说教词并缩短字数后重新输出 JSON：\n" + "\n".join(f"- {e}" for e in errs),
                 }
             )
         with lock:
@@ -3213,10 +3269,10 @@ def rebuild_porter_pack(force_refresh: bool = False) -> int:
         for fut in concurrent.futures.as_completed(futures):
             fut.result()
 
-    # Drop any non-protected card that still failed number grounding after 3 retries
-    clean_cards = [c for c in cards if not validate_card(c)]
+    dropped_dull = sum(1 for c in cards if c.get("_dropped"))
+    clean_cards = [c for c in cards if not c.get("_dropped") and not validate_card(c)]
     atomic_write_json(CARDS_PACK_PATH, clean_cards)
-    print(f"[rebuild-porter] Saved {len(clean_cards)} valid zero-opinion cards (failed={len(failed_ids)}).", flush=True)
+    print(f"[rebuild-porter] Saved {len(clean_cards)} human-story cards (dropped_dull={dropped_dull}, failed={len(failed_ids)}).", flush=True)
     return enrich_pack_graph()
 
 

@@ -538,8 +538,8 @@
         $('card-headline').textContent = '当前筛选条件无匹配文献，请点击顶栏「筛选」重置条件';
         const expBar = $('explore-warning-bar');
         if (expBar) expBar.classList.add('hidden');
-        $('slot-label-1').textContent = '试验与对照（原摘要 Methods 直译）';
-        $('slot-label-2').textContent = '实测数据（原摘要 Results 直译）';
+        $('slot-label-1').textContent = '怎么测的';
+        $('slot-label-2').textContent = '结果反差';
         $('slot-val-1').textContent = '—';
         $('slot-val-2').textContent = '—';
         $('card-tags').innerHTML = '';
@@ -595,9 +595,9 @@
         }
       }
 
-      // Zero-opinion 2-box extractive data ledger
-      $('slot-label-1').textContent = '试验与对照（原摘要 Methods 直译）';
-      $('slot-label-2').textContent = '实测数据（原摘要 Results 直译）';
+      // Human-language two-box experiment story (怎么测的 + 结果反差)
+      $('slot-label-1').textContent = '怎么测的';
+      $('slot-label-2').textContent = '结果反差';
       $('slot-val-1').textContent = card.methodText || card.protocol || '—';
       $('slot-val-2').textContent = card.resultText || card.boundary || '—';
 
@@ -1427,8 +1427,8 @@
         lines.push(`${idx + 1}. **[#${c.id}] [${cLane}｜${c.designBadge || c.sampleBadge}] ${c.headline}**`);
         lines.push(`   - **文献依据**：${c.enAuthors || 'Authors'} (*${c.journal || 'Journal'}*，被引 ${Number(c.citedCount || 0)} 次)${pmidPart}${doiPart}`);
         lines.push(`   - **受试样本与分类**：${tagStr} ｜ 人群分类：${c.popCategory || '常规成人'}（${c.popBadge || c.subject}）`);
-        lines.push(`   - **试验与对照（Methods）**：${c.methodText || c.protocol}`);
-        lines.push(`   - **实测数据（Results）**：${c.resultText || c.boundary}`);
+        lines.push(`   - **怎么测的**：${c.methodText || c.protocol}`);
+        lines.push(`   - **结果反差**：${c.resultText || c.boundary}`);
         lines.push(`   - **原文披露边界**：${c.caveatNote || '学术文献客观参数摘录，非医疗或行动建议'}`);
         if (Array.isArray(c.supportingRefs) && c.supportingRefs.length > 0) {
           const suppBrief = c.supportingRefs
