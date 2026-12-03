@@ -2577,13 +2577,12 @@
       ctx.fillText(foilLine, padX + 26, stampTop + 114 + jLines.length * 34);
     }
 
-    ctx.font = `500 22px ${fontStack}`;
+    ctx.font = `500 21px ${fontStack}`;
     ctx.fillStyle = '#64748B';
-    ctx.fillText('实证微卡 · 公开学术文献客观搬运，非医疗处方或行动建议', padX, 1378);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#64748B';
-    ctx.fillText('chendechuan117-create.github.io/paper-cards-pwa', W - padX, 1378);
-    ctx.textAlign = 'left';
+    ctx.fillText('实证微卡 · 公开学术文献客观摘录，非医疗处方或行动建议', padX, 1360);
+    ctx.font = `500 19px monospace`;
+    ctx.fillStyle = '#475569';
+    ctx.fillText(`chendechuan117-create.github.io/paper-cards-pwa/?card=${card.id}`, padX, 1392);
 
     return canvas;
   }
