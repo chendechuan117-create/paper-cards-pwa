@@ -219,6 +219,35 @@ CLINICAL_EXCLUDE_TERMS = (
     "hearing aid",
     "macaque",
     "fibromyalgia",
+    "metformin",
+    "statin",
+    "semaglutide",
+    "liraglutide",
+    "methylphenidate",
+    "fluoxetine",
+    "sertraline",
+    "arthroplasty",
+    "bariatric",
+    "multiple sclerosis",
+    "rheumatoid",
+    "osteoarthritis",
+    "glaucoma",
+    "cataract",
+    "retinopathy",
+    "copd",
+    "asthma",
+    "hemodialysis",
+    "intubation",
+    "ventilator",
+    "pacemaker",
+    "test-retest reliability",
+    "construct validity",
+    "psychometric properties",
+)
+
+POST_OFFSCOPE_CN_RX = re.compile(
+    r"手术|术后|重植|人工耳蜗|助听器|处方药|莫达非尼|二甲双胍|他汀|司美格鲁肽|"
+    r"住院医|重症监护|护士主导|病人指标|猕猴|恒河猴|脑区损毁|基因敲除|信度与效度|不能互换"
 )
 
 DOMAINS: list[dict[str, Any]] = [
@@ -1229,12 +1258,12 @@ def build_deepseek_prompt(paper: dict[str, Any], recent_headlines: list[str]) ->
 【遮结果盲测 · 一票否决（pass: false）】
 1. **防常识废话门**：先遮住论文结果只看动作（填 `trivial_guess`）。如果普通人凭常识猜一句“大概更好/更多/更差”就已经说尽了这篇论文的结论（例如“睡前看发光屏晚睡”、“大份装多吃”、“电动牙刷少菌斑”），一律判 `pass: false`！
    只有具备以下至少一种**非平凡信息结构**才放行：① 胜负随时间或任务换边；② 主观感觉与实测表现背离；③ 两个常被混为一谈的结局分离（一个变、一个不变）；④ 出现可定位的趋缓平台或代价边界；⑤ 把常捆绑的混杂因素单独拆开对照；⑥ 常见做法在公平对照中翻车。
-2. 住院重症/手术/处方药临床试验，或纯生僻化验指标无日常可感知结局，或组间差值微弱（如 `84.98% vs 82.11%`、`d<0.25`），或与下方「最相近已有标题」同问题同向重复 → `pass: false`。
+2. 住院重症/手术/植入物/处方药/慢病门诊管理/心理量表信效度验证论文，或纯生僻化验指标无日常可感知结局，或组间差值微弱（如 `84.98% vs 82.11%`、`d<0.25`），或与下方「最相近已有标题」同问题同向重复 → `pass: false`。
 
 【去八股、去说教、破冒号疲劳铁律】
-1. **禁用学术八股与统计符号**：严禁出现 `PubMed/EMBASE/Cochrane`、`随机效应模型`、`±`、`95%CI`、`p=0.01`、`g=`、`SMD`、`RR=`、`HR=`、`HOMA-IR`！
-2. **禁用说教与卖关子标题党**：严禁出现 `白练/更实用/改做/别做/别用/建议你/你应该/首选`；**标题严禁用问号或“为何不同/结果意外”卖关子**——遮住正文光看标题，读者必须能直接说出谁和谁比、差在哪、差多少！
-3. **四种亮底牌标题句式 `h`（优先不用冒号，自然嵌合主谓宾对比）**：
+1. **禁用学术八股与统计符号**：严禁出现 `PubMed/EMBASE/Cochrane`、`随机效应模型`、`效应量`、`标准差单位`、`±`、`95%CI`、`p=0.01`、`g=`、`SMD`、`RR=`、`HR=`、`HOMA-IR`！（若原Meta摘要只给标准化效应量如 `g=0.65`，禁止直译成“0.65个效应量”，直接译为“中等幅度提升/大幅改善”，保留真实篇数、人数、时间或百分比）。
+2. **禁用说教与卖关子标题党**：严禁出现 `白练/更实用/改做/别做/别用/建议你/你应该/首选`；**标题严禁用问号 `?`/`？`、严禁用冒号 `：`/`:`、严禁用“为何不同/结果意外”卖关子**——用逗号或自然连贯短句直接亮出谁和谁比、结果差在哪！
+3. **四种亮底牌标题句式 `h`（不用冒号，自然嵌合主谓宾对比）**：
    - `"D"` 双结局分离：如 `"冷水澡组自报病假少29%，实际生病天数没看出差别"`
    - `"P"` 同尺直列：如 `"同吃100克面包，配水时血糖41分钟见顶，配柠檬汁延到78分钟"`
    - `"T"` 前后分段：如 `"首周补肌酸去脂体重多涨半公斤，随后练12周两组都涨约2公斤"`
@@ -4013,6 +4042,504 @@ def expand_porter_pack(target_total: int = 420) -> int:
     return enrich_pack_graph()
 
 
+EXPANSION_30_VEINS: list[dict[str, Any]] = [
+    # Group A: #认知专注 (Memory, Metacognitive Illusions, Attention, Sound, Environment, Choice)
+    {
+        "id": "x01_interleaved_spaced_illusion",
+        "tags": ["#认知专注"],
+        "pm_queries": [
+            '("interleaved practice"[Title/Abstract] OR "interleaving"[Title/Abstract] OR "spaced practice"[Title/Abstract] OR "distributed practice"[Title/Abstract]) AND ("blocked practice"[Title/Abstract] OR "massed"[Title/Abstract] OR retention[Title/Abstract] OR "judgments of learning"[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("interleaved practice" OR "spaced learning") AND ("blocked practice" OR "massed practice") AND (retention OR illusion OR test)',
+        ],
+    },
+    {
+        "id": "x02_pretest_generation_error",
+        "tags": ["#认知专注"],
+        "pm_queries": [
+            '(pretesting[Title/Abstract] OR "prequestion"[Title/Abstract] OR "errorful generation"[Title/Abstract] OR "unsuccessful retrieval"[Title/Abstract] OR "generation effect"[Title/Abstract]) AND (retention[Title/Abstract] OR recall[Title/Abstract] OR feedback[Title/Abstract] OR learning[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("unsuccessful retrieval" OR pretesting OR "prequestions") AND ("subsequent learning" OR retention OR recall)',
+        ],
+    },
+    {
+        "id": "x03_drawing_aloud_note_enactment",
+        "tags": ["#认知专注"],
+        "pm_queries": [
+            '("drawing effect"[Title/Abstract] OR "production effect"[Title/Abstract] OR "reading aloud"[Title/Abstract] OR "longhand"[Title/Abstract] OR "learning by teaching"[Title/Abstract]) AND (memory[Title/Abstract] OR recall[Title/Abstract] OR retention[Title/Abstract] OR comprehension[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("drawing effect" OR "production effect" OR "teaching expectancy" OR "handwriting versus typing") AND (memory OR recall OR learning)',
+        ],
+    },
+    {
+        "id": "x04_digital_offloading_photo_phone",
+        "tags": ["#认知专注"],
+        "pm_queries": [
+            '("photo-taking"[Title/Abstract] OR "cognitive offloading"[Title/Abstract] OR "smartphone"[Title/Abstract] OR "media multitasking"[Title/Abstract]) AND (memory[Title/Abstract] OR recall[Title/Abstract] OR "working memory"[Title/Abstract] OR "reading comprehension"[Title/Abstract]) AND (experiment[Title/Abstract] OR randomized[Title/Abstract] OR crossover[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("photo-taking impairment" OR "cognitive offloading" OR "batching notifications") AND (memory OR attention OR well-being)',
+        ],
+    },
+    {
+        "id": "x05_music_lyrics_ambient_binaural",
+        "tags": ["#认知专注"],
+        "pm_queries": [
+            '("background music"[Title/Abstract] OR lyrics[Title/Abstract] OR "binaural beats"[Title/Abstract] OR "ambient noise"[Title/Abstract] OR "white noise"[Title/Abstract]) AND ("reading comprehension"[Title/Abstract] OR "working memory"[Title/Abstract] OR creativity[Title/Abstract] OR vigilance[Title/Abstract]) AND (experiment[Title/Abstract] OR randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("background music" AND lyrics AND "reading comprehension") OR ("binaural beats" AND "working memory" AND randomized)',
+        ],
+    },
+    {
+        "id": "x06_nature_microbreak_restoration",
+        "tags": ["#认知专注", "#睡眠恢复"],
+        "pm_queries": [
+            '("nature walk"[Title/Abstract] OR "green micro-breaks"[Title/Abstract] OR "natural environment"[Title/Abstract] OR "urban environment"[Title/Abstract] OR "indoor plants"[Title/Abstract]) AND ("directed attention"[Title/Abstract] OR rumination[Title/Abstract] OR "working memory"[Title/Abstract] OR "sustained attention"[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR experiment[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("nature walk" AND "urban walk") AND ("working memory" OR rumination OR attention)',
+        ],
+    },
+    {
+        "id": "x07_hydration_gum_vigilance",
+        "tags": ["#认知专注", "#饮食策略"],
+        "pm_queries": [
+            '("mild dehydration"[Title/Abstract] OR "water supplementation"[Title/Abstract] OR "drinking water"[Title/Abstract] OR "chewing gum"[Title/Abstract]) AND (vigilance[Title/Abstract] OR mood[Title/Abstract] OR alertness[Title/Abstract] OR "working memory"[Title/Abstract] OR fatigue[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("mild dehydration" OR "chewing gum") AND (alertness OR vigilance OR "working memory") AND (crossover OR randomized)',
+        ],
+    },
+    {
+        "id": "x08_selftalk_ifthen_friction",
+        "tags": ["#认知专注"],
+        "pm_queries": [
+            '("implementation intentions"[Title/Abstract] OR "self-talk"[Title/Abstract] OR "temptation bundling"[Title/Abstract] OR "mental contrasting"[Title/Abstract]) AND (exercise[Title/Abstract] OR performance[Title/Abstract] OR adherence[Title/Abstract] OR endurance[Title/Abstract] OR behavior[Title/Abstract]) AND (randomized[Title/Abstract] OR meta-analysis[pt] OR experiment[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("implementation intentions" OR "instructional self-talk" OR "motivational self-talk") AND (performance OR adherence) AND (meta-analysis OR randomized)',
+        ],
+    },
+    # Group B: #用眼体态 (Vision, Blink, Sit-Stand Ergonomics, Neck/Back Micro-Exercise, Footwear/Cadence)
+    {
+        "id": "x09_blue_lens_blink_screen_eye",
+        "tags": ["#用眼体态"],
+        "pm_queries": [
+            '("blue-light filtering"[Title/Abstract] OR "blue-blocking"[Title/Abstract] OR "digital eye strain"[Title/Abstract] OR "computer vision syndrome"[Title/Abstract] OR "blink rate"[Title/Abstract] OR "e-ink"[Title/Abstract]) AND ("eye strain"[Title/Abstract] OR asthenopia[Title/Abstract] OR "visual fatigue"[Title/Abstract] OR "tear film"[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt] OR systematic[sb])',
+        ],
+        "oa_queries": [
+            '("blue-light filtering spectacles" OR "computer vision syndrome" OR "paper versus screen reading") AND ("visual fatigue" OR blink OR comprehension)',
+        ],
+    },
+    {
+        "id": "x10_sit_stand_desk_ratio",
+        "tags": ["#用眼体态", "#心肺耐力"],
+        "pm_queries": [
+            '("sit-stand"[Title/Abstract] OR "standing desk"[Title/Abstract] OR "active workstation"[Title/Abstract] OR "treadmill desk"[Title/Abstract]) AND (discomfort[Title/Abstract] OR productivity[Title/Abstract] OR "low back"[Title/Abstract] OR typing[Title/Abstract] OR vascular[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("sit-stand desk" OR "treadmill desk" OR "prolonged standing") AND (discomfort OR typing OR productivity) AND (crossover OR randomized)',
+        ],
+    },
+    {
+        "id": "x11_office_neck_posture_microexercise",
+        "tags": ["#用眼体态", "#力量抗阻"],
+        "pm_queries": [
+            '("office workers"[Title/Abstract] OR "computer users"[Title/Abstract] OR "forward head posture"[Title/Abstract] OR "slumped posture"[Title/Abstract]) AND ("neck pain"[Title/Abstract] OR "shoulder pain"[Title/Abstract] OR "elastic band"[Title/Abstract] OR ergonomic[Title/Abstract]) AND (randomized[Title/Abstract] OR meta-analysis[pt] OR crossover[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("office workers" AND "neck pain" AND "strength training" AND randomized) OR ("upright posture" AND "slumped" AND mood)',
+        ],
+    },
+    {
+        "id": "x12_footwear_cadence_joint_load",
+        "tags": ["#用眼体态", "#心肺耐力"],
+        "pm_queries": [
+            '("step rate"[Title/Abstract] OR cadence[Title/Abstract] OR "minimalist shoes"[Title/Abstract] OR "footwear"[Title/Abstract] OR barefoot[Title/Abstract]) AND ("patellofemoral"[Title/Abstract] OR "knee load"[Title/Abstract] OR "foot muscle"[Title/Abstract] OR "running economy"[Title/Abstract] OR injury[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("minimalist shoes" OR "step rate manipulation" OR "running cadence") AND ("foot muscle" OR "knee joint load" OR "running economy")',
+        ],
+    },
+    # Group C: #饮食策略 (Chewing/Preload, Breakfast Timing, Resistant Starch/Kiwi, Fermented Foods, Water/NNS, Sensory Satiety)
+    {
+        "id": "x13_chewing_preload_solid_liquid",
+        "tags": ["#饮食策略"],
+        "pm_queries": [
+            '(mastication[Title/Abstract] OR "chewing"[Title/Abstract] OR "solid versus liquid"[Title/Abstract] OR "soup preload"[Title/Abstract] OR "eating slowly"[Title/Abstract]) AND ("energy intake"[Title/Abstract] OR satiety[Title/Abstract] OR ghrelin[Title/Abstract] OR "postprandial"[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '(chewing OR mastication OR "soup preload") AND ("ad libitum energy intake" OR satiety) AND (crossover OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "x14_breakfast_skipping_frontloading",
+        "tags": ["#饮食策略"],
+        "pm_queries": [
+            '("breakfast skipping"[Title/Abstract] OR "skipping breakfast"[Title/Abstract] OR "morning loaded"[Title/Abstract] OR "big breakfast"[Title/Abstract] OR "calorie distribution"[Title/Abstract]) AND ("weight loss"[Title/Abstract] OR hunger[Title/Abstract] OR "energy expenditure"[Title/Abstract] OR glycemic[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("skipping breakfast" OR "morning vs evening energy intake") AND ("weight loss" OR hunger) AND (randomized OR crossover OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "x15_cooled_starch_kiwi_fiber",
+        "tags": ["#饮食策略"],
+        "pm_queries": [
+            '("resistant starch"[Title/Abstract] OR "cooling and reheating"[Title/Abstract] OR "cooled rice"[Title/Abstract] OR kiwifruit[Title/Abstract] OR "oat beta-glucan"[Title/Abstract]) AND ("glycemic response"[Title/Abstract] OR "postprandial glucose"[Title/Abstract] OR constipation[Title/Abstract] OR bloating[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("cooled rice" OR "retrograded starch" OR "green kiwifruit psyllium") AND ("postprandial glucose" OR constipation)',
+        ],
+    },
+    {
+        "id": "x16_fermented_microbiome_diet",
+        "tags": ["#饮食策略"],
+        "pm_queries": [
+            '("fermented foods"[Title/Abstract] OR kefir[Title/Abstract] OR kimchi[Title/Abstract] OR "Mediterranean diet"[Title/Abstract] OR "polyphenol"[Title/Abstract]) AND ("microbiota diversity"[Title/Abstract] OR inflammation[Title/Abstract] OR mood[Title/Abstract] OR gastrointestinal[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("fermented-food diet" OR "fermented foods") AND ("microbiome diversity" OR inflammatory) AND randomized',
+        ],
+    },
+    {
+        "id": "x17_water_preload_sweeteners",
+        "tags": ["#饮食策略"],
+        "pm_queries": [
+            '("non-nutritive sweeteners"[Title/Abstract] OR "low-calorie sweeteners"[Title/Abstract] OR "premeal water"[Title/Abstract] OR "water preload"[Title/Abstract] OR "beverage hydration index"[Title/Abstract]) AND ("weight loss"[Title/Abstract] OR "body weight"[Title/Abstract] OR "energy intake"[Title/Abstract] OR "fluid retention"[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("water preload" OR "non-nutritive sweetened beverages versus water" OR "beverage hydration index") AND ("weight loss" OR hydration)',
+        ],
+    },
+    {
+        "id": "x18_plate_variety_menu_labeling",
+        "tags": ["#饮食策略"],
+        "pm_queries": [
+            '("sensory-specific satiety"[Title/Abstract] OR "dietary variety"[Title/Abstract] OR "plate size"[Title/Abstract] OR "calorie labeling"[Title/Abstract] OR "pace labeling"[Title/Abstract]) AND ("food intake"[Title/Abstract] OR "energy intake"[Title/Abstract] OR "calories ordered"[Title/Abstract]) AND (randomized[Title/Abstract] OR experiment[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("physical activity calorie equivalent" OR "sensory-specific satiety" OR "smaller plates meta-analysis") AND ("energy intake" OR calories)',
+        ],
+    },
+    # Group D: #补剂摄入 & Oral/Micro-Interventions
+    {
+        "id": "x19_caffeine_habituation_theanine",
+        "tags": ["#补剂摄入", "#认知专注"],
+        "pm_queries": [
+            '("habitual caffeine"[Title/Abstract] OR "caffeine withdrawal"[Title/Abstract] OR "L-theanine"[Title/Abstract] OR "caffeine gum"[Title/Abstract]) AND (ergogenic[Title/Abstract] OR attention[Title/Abstract] OR endurance[Title/Abstract] OR strength[Title/Abstract] OR jitteriness[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("habitual caffeine intake" AND ergogenic) OR ("L-theanine and caffeine" AND attention AND crossover)',
+        ],
+    },
+    {
+        "id": "x20_creatine_cognition_vegetarian",
+        "tags": ["#补剂摄入", "#认知专注"],
+        "pm_queries": [
+            '(creatine[Title/Abstract]) AND (memory[Title/Abstract] OR "cognitive performance"[Title/Abstract] OR "mental fatigue"[Title/Abstract] OR vegetarian[Title/Abstract] OR "sleep deprivation"[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("creatine supplementation") AND (memory OR "cognitive performance" OR vegetarian) AND (randomized OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "x21_collagen_cherry_curcumin_bicarb",
+        "tags": ["#补剂摄入", "#力量抗阻"],
+        "pm_queries": [
+            '("gelatin"[Title/Abstract] OR "collagen synthesis"[Title/Abstract] OR "tart cherry"[Title/Abstract] OR curcumin[Title/Abstract] OR "sodium bicarbonate"[Title/Abstract] OR citrulline[Title/Abstract]) AND (soreness[Title/Abstract] OR recovery[Title/Abstract] OR tendon[Title/Abstract] OR performance[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("vitamin C-enriched gelatin" OR "tart cherry juice recovery" OR "curcumin muscle soreness") AND (randomized OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "x22_melatonin_zinc_oral_hygiene",
+        "tags": ["#补剂摄入", "#用眼体态"],
+        "pm_queries": [
+            '("zinc lozenges"[Title/Abstract] OR "low-dose melatonin"[Title/Abstract] OR "interdental brushes"[Title/Abstract] OR "water flosser"[Title/Abstract] OR "post-brushing rinsing"[Title/Abstract]) AND ("common cold"[Title/Abstract] OR "phase shift"[Title/Abstract] OR gingivitis[Title/Abstract] OR plaque[Title/Abstract] OR caries[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("zinc lozenges common cold" OR "interdental brush versus dental floss" OR "waterjet versus floss") AND (randomized OR meta-analysis)',
+        ],
+    },
+    # Group E: #冷热暴露 & #睡眠恢复
+    {
+        "id": "x23_palm_cooling_menthol_ice",
+        "tags": ["#冷热暴露", "#心肺耐力"],
+        "pm_queries": [
+            '("palm cooling"[Title/Abstract] OR "inter-set cooling"[Title/Abstract] OR "menthol mouth rinse"[Title/Abstract] OR "precooling"[Title/Abstract] OR "cold vest"[Title/Abstract]) AND ("bench press"[Title/Abstract] OR "pull-up"[Title/Abstract] OR endurance[Title/Abstract] OR "thermal sensation"[Title/Abstract] OR "time trial"[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("palm cooling" OR "L-menthol mouth rinse") AND (work volume OR endurance OR thermal) AND (crossover OR randomized)',
+        ],
+    },
+    {
+        "id": "x24_passive_heating_hotbath_sauna",
+        "tags": ["#冷热暴露", "#心肺耐力"],
+        "pm_queries": [
+            '("passive heating"[Title/Abstract] OR "hot water immersion"[Title/Abstract] OR "Finnish sauna"[Title/Abstract] OR "waon therapy"[Title/Abstract] OR "whole-body hyperthermia"[Title/Abstract]) AND ("arterial stiffness"[Title/Abstract] OR glucose[Title/Abstract] OR "energy expenditure"[Title/Abstract] OR vascular[Title/Abstract] OR mood[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("hot water immersion" OR "passive heat therapy") AND ("glycemic" OR "vascular function" OR "energy expenditure") AND (crossover OR randomized)',
+        ],
+    },
+    {
+        "id": "x25_bed_socks_posture_pinknoise_blanket",
+        "tags": ["#睡眠恢复"],
+        "pm_queries": [
+            '("bed socks"[Title/Abstract] OR "foot warming"[Title/Abstract] OR "weighted blanket"[Title/Abstract] OR "pink noise"[Title/Abstract] OR "sleeping position"[Title/Abstract] OR "eye mask"[Title/Abstract]) AND ("sleep onset"[Title/Abstract] OR "slow-wave sleep"[Title/Abstract] OR insomnia[Title/Abstract] OR memory[Title/Abstract] OR reflux[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("wearing eye mask overnight memory" OR "foot warming sleep latency" OR "weighted blanket insomnia" OR "left lateral position reflux")',
+        ],
+    },
+    {
+        "id": "x26_snooze_camping_evening_exercise",
+        "tags": ["#睡眠恢复"],
+        "pm_queries": [
+            '(snoozing[Title/Abstract] OR "morning alarm"[Title/Abstract] OR "natural light-dark"[Title/Abstract] OR "evening high-intensity"[Title/Abstract] OR "bedtime procrastination"[Title/Abstract]) AND ("sleep inertia"[Title/Abstract] OR melatonin[Title/Abstract] OR "sleep architecture"[Title/Abstract] OR circadian[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '(snoozing AND "sleep inertia") OR ("entrainment of the human circadian clock to the natural light-dark cycle")',
+        ],
+    },
+    # Group F: Fresh Non-Duplicate Contrast Angles in #心肺耐力 & #力量抗阻
+    {
+        "id": "x27_exercise_snacks_weekend_warrior",
+        "tags": ["#心肺耐力"],
+        "pm_queries": [
+            '("exercise snacks"[Title/Abstract] OR "stair climbing"[Title/Abstract] OR "vigorous intermittent lifestyle"[Title/Abstract] OR "weekend warrior"[Title/Abstract]) AND (VO2peak[Title/Abstract] OR cardiorespiratory[Title/Abstract] OR insulin[Title/Abstract] OR mortality[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt] OR cohort[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("exercise snacks" OR "stair climbing snacks" OR "weekend warrior") AND (cardiorespiratory OR insulin OR mortality)',
+        ],
+    },
+    {
+        "id": "x28_downhill_descending_eccentric",
+        "tags": ["#心肺耐力", "#力量抗阻"],
+        "pm_queries": [
+            '("descending stairs"[Title/Abstract] OR "downhill walking"[Title/Abstract] OR "downhill running"[Title/Abstract] OR "eccentric cycling"[Title/Abstract]) AND ("ascending"[Title/Abstract] OR "uphill"[Title/Abstract] OR "insulin sensitivity"[Title/Abstract] OR "oxygen cost"[Title/Abstract] OR lipids[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("descending stair walking" OR "downhill versus uphill walking") AND ("insulin sensitivity" OR strength OR oxygen)',
+        ],
+    },
+    {
+        "id": "x29_carb_mouth_rinse_imt_nasal",
+        "tags": ["#心肺耐力", "#补剂摄入"],
+        "pm_queries": [
+            '("carbohydrate mouth rinse"[Title/Abstract] OR "mouth rinsing"[Title/Abstract] OR "inspiratory muscle training"[Title/Abstract] OR "nasal breathing"[Title/Abstract]) AND ("time trial"[Title/Abstract] OR endurance[Title/Abstract] OR "blood pressure"[Title/Abstract] OR power[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("carbohydrate mouth rinse" AND "time trial") OR ("inspiratory muscle training" AND "blood pressure" AND randomized)',
+        ],
+    },
+    {
+        "id": "x30_external_focus_imagery_immobilization",
+        "tags": ["#力量抗阻", "#认知专注"],
+        "pm_queries": [
+            '("external focus"[Title/Abstract] OR "attentional focus"[Title/Abstract] OR "motor imagery"[Title/Abstract] OR "cross-education"[Title/Abstract]) AND ("internal focus"[Title/Abstract] OR immobilization[Title/Abstract] OR "jump height"[Title/Abstract] OR "muscular endurance"[Title/Abstract] OR strength[Title/Abstract]) AND (randomized[Title/Abstract] OR crossover[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("external focus of attention" AND "internal focus" AND strength) OR ("mental imagery" AND immobilization AND strength)',
+        ],
+    },
+]
+
+
+def mine_expansion_veins(max_new: int = 400) -> int:
+    """Expand card pool across 30 balanced cross-disciplinary high-contrast veins with fast RAM embedding pre-dedup."""
+    import numpy as np
+
+    api_key = get_deepseek_key()
+    if not api_key:
+        print("ERROR: DEEPSEEK_API_KEY missing")
+        return 1
+
+    cards = load_cards_pack()
+    ledger = load_ledger()
+    existing_ids = {c["id"] for c in cards}
+    for c in cards:
+        for mid in c.get("mergedFromIds") or []:
+            existing_ids.add(mid)
+    seen_fps = {paper_fingerprint(c) for c in cards}
+
+    # Preload existing embeddings into RAM for 0.2ms cosine pre-dedup & Top-20 neighbor prompt injection
+    emb_map = get_card_embeddings(cards)
+    live_vecs: list[np.ndarray] = []
+    live_summaries: list[str] = []
+    for c in cards:
+        v = emb_map.get(c["id"])
+        if v:
+            live_vecs.append(np.asarray(v, dtype=np.float32))
+            live_summaries.append(f"[{c.get('tier')}|k={c.get('k','')}] {c.get('headline')}")
+
+    by_vein: dict[str, list[tuple[dict[str, Any], list[str]]]] = {v["id"]: [] for v in EXPANSION_30_VEINS}
+    vein_lock = threading.Lock()
+
+    def fetch_one_vein(vein: dict[str, Any]) -> tuple[str, int]:
+        vid = vein["id"]
+        vtags = vein["tags"]
+        local_added = 0
+
+        def try_add(rec: dict[str, Any] | None) -> None:
+            nonlocal local_added
+            if not rec:
+                return
+            if "wansink" in (rec.get("enAuthors") or "").lower():
+                return
+            if not has_quantitative_results(rec.get("enAbstract") or ""):
+                return
+            fp = paper_fingerprint(rec)
+            cid = make_card_id(rec)
+            with vein_lock:
+                if fp in seen_fps or cid in existing_ids or fp in ledger["entries"]:
+                    return
+                seen_fps.add(fp)
+                by_vein[vid].append((rec, vtags))
+                local_added += 1
+
+        for oaq in vein.get("oa_queries", []):
+            try:
+                for raw in fetch_openalex(oaq, per_page=28, use_title_abs=True, page=1, from_date="2002-01-01"):
+                    try_add(normalize_openalex_record(raw, vid))
+            except Exception as exc:
+                print(f"  [warn] oa {vid}: {exc}", file=sys.stderr, flush=True)
+        return vid, local_added
+
+    print(f"[mine-expansion] Starting from {len(cards)} cards; fetching OpenAlex + PubMed across 30 balanced contrast veins...", flush=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+        for vid, cnt in ex.map(fetch_one_vein, EXPANSION_30_VEINS):
+            pass
+
+    # Polite sequential PubMed E-utilities fetch (0.35s spacing for NCBI rate limit)
+    for vein in EXPANSION_30_VEINS:
+        vid = vein["id"]
+        vtags = vein["tags"]
+        for pmq in vein.get("pm_queries", []):
+            try:
+                recs = fetch_pubmed_candidates(pmq, retmax=32, domain_id=vid)
+                for rec in recs:
+                    if "wansink" in (rec.get("enAuthors") or "").lower():
+                        continue
+                    if not has_quantitative_results(rec.get("enAbstract") or ""):
+                        continue
+                    fp = paper_fingerprint(rec)
+                    cid = make_card_id(rec)
+                    if fp in seen_fps or cid in existing_ids or fp in ledger["entries"]:
+                        continue
+                    seen_fps.add(fp)
+                    by_vein[vid].append((rec, vtags))
+                time.sleep(0.35)
+            except Exception as exc:
+                print(f"  [warn] pubmed {vid}: {exc}", file=sys.stderr, flush=True)
+        print(f"  [vein {vid}] pool={len(by_vein[vid])}", flush=True)
+
+    # Round-robin interleave across all 30 veins so every tag & topic stays balanced
+    interleaved: list[tuple[dict[str, Any], list[str]]] = []
+    while any(by_vein.values()):
+        for v in EXPANSION_30_VEINS:
+            vid = v["id"]
+            if by_vein[vid]:
+                interleaved.append(by_vein[vid].pop(0))
+
+    print(f"[mine-expansion] Distilling up to {max_new} non-trivial cards from {len(interleaved)} interleaved candidates (16 workers)...", flush=True)
+    if not interleaved:
+        return 0
+
+    start_count = len(cards)
+    target_total = start_count + max_new
+    lock = threading.Lock()
+    state = {"idx": 0, "stop": False, "added": 0, "rejected": 0, "pre_dedup": 0}
+
+    def worker() -> None:
+        while True:
+            with lock:
+                if state["stop"] or len(cards) >= target_total or state["idx"] >= len(interleaved):
+                    return
+                cand, v_tags = interleaved[state["idx"]]
+                state["idx"] += 1
+                vecs_snap = list(live_vecs)
+                sums_snap = list(live_summaries)
+
+            fp = paper_fingerprint(cand)
+            q_vec = fetch_ollama_embedding(f"{cand.get('enTitle', '')}\n{cand.get('enAbstract', '')[:380]}")
+            sim_summaries: list[str] = []
+            if q_vec is not None and vecs_snap:
+                q_arr = np.asarray(q_vec, dtype=np.float32)
+                mat = np.vstack(vecs_snap)
+                sims = mat @ q_arr
+                max_sim = float(np.max(sims))
+                if max_sim >= 0.908:
+                    with lock:
+                        state["pre_dedup"] += 1
+                        ledger["entries"][fp] = {"status": "reject", "reason": f"pre_embed_dup({max_sim:.3f})", "at": now_iso()}
+                    continue
+                top_idx = np.argsort(sims)[::-1][:20]
+                sim_summaries = [sums_snap[int(i)] for i in top_idx]
+
+            try:
+                ok, payload = distill_with_deepseek(api_key, cand, sim_summaries, v_tags)
+            except Exception as exc:
+                msg = str(exc)
+                print(f"  [err] {fp}: {msg[:80]}", file=sys.stderr, flush=True)
+                if "401" in msg or "402" in msg or "Insufficient Balance" in msg:
+                    with lock:
+                        state["stop"] = True
+                    return
+                continue
+
+            if ok and isinstance(payload, dict):
+                cn_face = f"{payload.get('headline','')} {payload.get('methodText','')} {payload.get('resultText','')}"
+                if POST_OFFSCOPE_CN_RX.search(cn_face):
+                    ok = False
+                    payload = "post_offscope_clinical_or_psychometric_filter"
+
+            new_vec: list[float] | None = None
+            if ok and isinstance(payload, dict):
+                txt, _ = _card_embed_text_and_hash(payload)
+                new_vec = fetch_ollama_embedding(txt)
+
+            with lock:
+                if state["stop"] or len(cards) >= target_total:
+                    return
+                if ok and isinstance(payload, dict) and payload["id"] not in existing_ids:
+                    cards.append(payload)
+                    existing_ids.add(payload["id"])
+                    state["added"] += 1
+                    if new_vec is not None:
+                        live_vecs.append(np.asarray(new_vec, dtype=np.float32))
+                        live_summaries.append(f"[{payload.get('tier')}|k={payload.get('k','')}] {payload.get('headline')}")
+                    ledger["entries"][fp] = {"status": "pass", "cardId": payload["id"], "at": now_iso(), "source": cand.get("domain_id", "expansion")}
+                    if state["added"] % 15 == 0 or len(cards) >= target_total:
+                        atomic_write_json(CARDS_PACK_PATH, cards)
+                        save_ledger(ledger)
+                        print(
+                            f"  [expand +{state['added']}/{max_new} (total={len(cards)}, rej={state['rejected']}, pre_dup={state['pre_dedup']})] "
+                            f"{payload['id']} [{payload['tier']}|{payload['h']}|{payload['a'][0]}->{payload['o'][0]}] {payload['headline'][:26]}",
+                            flush=True,
+                        )
+                else:
+                    state["rejected"] += 1
+                    ledger["entries"][fp] = {"status": "reject", "reason": str(payload)[:140], "at": now_iso()}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as executor:
+        futs = [executor.submit(worker) for _ in range(16)]
+        for f in concurrent.futures.as_completed(futs):
+            f.result()
+
+    atomic_write_json(CARDS_PACK_PATH, cards)
+    save_ledger(ledger)
+    print(
+        f"[mine-expansion] Added {state['added']} new contrast cards (rejected_gate={state['rejected']}, pre_dedup={state['pre_dedup']}, raw_total={len(cards)}).",
+        flush=True,
+    )
+    return enrich_pack_graph()
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build zero-opinion evidence cards from PubMed / OpenAlex / EPMC")
     parser.add_argument("--check-env", action="store_true", help="Test API connectivity and key sanitization")
@@ -4023,6 +4550,7 @@ def main() -> int:
     parser.add_argument("--prune-trivial", action="store_true", help="Audit and prune statistically significant but practically trivial (low-MCID) cards")
     parser.add_argument("--rebuild-porter", action="store_true", help="Re-annotate & rewrite pack into v15 anti-repetition schema")
     parser.add_argument("--mine-veins", action="store_true", help="Mine 12 verified cross-disciplinary high-contrast veins")
+    parser.add_argument("--mine-expansion", action="store_true", help="Mine 30 balanced expansion veins to ~700+ distinct master cards")
     parser.add_argument("--expand-porter", action="store_true", help="Expand dual-lane card pool via 12-domain PubMed + OpenAlex")
     parser.add_argument("--resolve-gaps", nargs="?", const="SEED", metavar="INPUT_JSON", help="Target-search PubMed/OpenAlex/EPMC for cross-card gapQuestions")
     parser.add_argument("--force-refresh", action="store_true", help="Force refresh")
@@ -4049,6 +4577,8 @@ def main() -> int:
         return rebuild_porter_pack(force_refresh=args.force_refresh)
     if args.mine_veins:
         return mine_astra_veins(max_new=65)
+    if args.mine_expansion:
+        return mine_expansion_veins(max_new=args.target)
     if args.expand_porter:
         return expand_porter_pack(target_total=args.target)
     if args.resolve_gaps is not None:

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T13:24:48.591613+00:00",
+  "updatedAt": "2026-12-03T14:19:28.978231+00:00",
   "entries": {
     "PMID:27631616": {
       "status": "pass",
@@ -5289,9 +5289,9 @@
       "at": "2026-12-03T09:40:21.534310+00:00"
     },
     "PMID:33502326": {
-      "status": "pass",
-      "cardId": "APO_079DDA411B",
-      "at": "2026-12-03T09:40:21.732461+00:00"
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499111+00:00"
     },
     "PMID:40306584": {
       "status": "pass",
@@ -7872,6 +7872,3991 @@
       "status": "reject",
       "reason": "clinical_or_retracted_outlier",
       "at": "2026-12-03T13:24:24.240664+00:00"
+    },
+    "PMID:30700403": {
+      "status": "pass",
+      "cardId": "APO_D440C72B2B",
+      "at": "2026-12-03T14:02:33.867697+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:26509371": {
+      "status": "pass",
+      "cardId": "APO_13EBB9FFBC",
+      "at": "2026-12-03T14:02:33.891032+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "DOI:10.1037/edu0000001": {
+      "status": "pass",
+      "cardId": "APO_049F4587E4",
+      "at": "2026-12-03T14:02:33.985229+00:00",
+      "source": "x01_interleaved_spaced_illusion"
+    },
+    "PMID:26167788": {
+      "status": "pass",
+      "cardId": "APO_B62B838416",
+      "at": "2026-12-03T14:02:33.990081+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:30882355": {
+      "status": "pass",
+      "cardId": "APO_20C16FC07C",
+      "at": "2026-12-03T14:02:34.001203+00:00",
+      "source": "x02_pretest_generation_error"
+    },
+    "DOI:10.1016/j.ssaho.2025.102287": {
+      "status": "pass",
+      "cardId": "APO_D626A31AD6",
+      "at": "2026-12-03T14:02:34.026749+00:00",
+      "source": "x04_digital_offloading_photo_phone"
+    },
+    "PMID:23538437": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:02:34.058295+00:00"
+    },
+    "PMID:29192615": {
+      "status": "pass",
+      "cardId": "APO_B522ABA309",
+      "at": "2026-12-03T14:02:34.123257+00:00",
+      "source": "x06_nature_microbreak_restoration"
+    },
+    "DOI:10.1111/jpr.12221": {
+      "status": "pass",
+      "cardId": "APO_97B83FB03A",
+      "at": "2026-12-03T14:02:34.267309+00:00",
+      "source": "x03_drawing_aloud_note_enactment"
+    },
+    "PMID:26188140": {
+      "status": "pass",
+      "cardId": "APO_56F02B0CF0",
+      "at": "2026-12-03T14:02:34.281603+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:12759322": {
+      "status": "pass",
+      "cardId": "APO_DED9C7B9DA",
+      "at": "2026-12-03T14:02:34.311365+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:24968210": {
+      "status": "pass",
+      "cardId": "APO_4F039B3651",
+      "at": "2026-12-03T14:02:34.343932+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:37152835": {
+      "status": "pass",
+      "cardId": "APO_0BAD60C1C0",
+      "at": "2026-12-03T14:02:34.380549+00:00",
+      "source": "x05_music_lyrics_ambient_binaural"
+    },
+    "PMID:28616039": {
+      "status": "reject",
+      "reason": "仅8人机制性fMRI观察，无日常可感知结局，且结论就是嚼口香糖激活记忆相关脑区，属常识可猜范围",
+      "at": "2026-12-03T14:02:34.448020+00:00"
+    },
+    "PMID:34049391": {
+      "status": "pass",
+      "cardId": "APO_5472E997DA",
+      "at": "2026-12-03T14:02:34.643915+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:11930085": {
+      "status": "reject",
+      "reason": "这是2002年ESPGHAN营养委员会的评论文章，不是原始随机干预或系统评价，没有可提取的量化结局与样本量；核心结论是切点可能偏高、补铁未见差异，属于对既有数据的定性评述，且与已收录的补铁、婴儿发育类标题同向重复，缺乏可定位的非平凡量化增量",
+      "at": "2026-12-03T14:02:35.266674+00:00"
+    },
+    "PMID:30530821": {
+      "status": "pass",
+      "cardId": "APO_90F30E55D3",
+      "at": "2026-12-03T14:02:35.802703+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:28495846": {
+      "status": "pass",
+      "cardId": "APO_C29AE5C896",
+      "at": "2026-12-03T14:02:35.813625+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:19661958": {
+      "status": "pass",
+      "cardId": "APO_9C17EBD46F",
+      "at": "2026-12-03T14:02:35.883313+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "DOI:10.9734/jpri/2022/v34i46a36373": {
+      "status": "reject",
+      "reason": "结论为牙缝刷略优于牙线，属常识可猜的同向小幅差距，无胜负换边、感觉与实测背离或结局分离等非平凡结构，且组间差异微弱",
+      "at": "2026-12-03T14:02:36.010403+00:00"
+    },
+    "PMID:37969463": {
+      "status": "pass",
+      "cardId": "APO_A8235FE0D3",
+      "at": "2026-12-03T14:02:36.030726+00:00",
+      "source": "x25_bed_socks_posture_pinknoise_blanket"
+    },
+    "PMID:30859848": {
+      "status": "reject",
+      "reason": "组间差值微弱且未达显著，仅倾向性升高约20%，样本仅10人，属探索性小样本，无日常可感知硬结局。",
+      "at": "2026-12-03T14:02:36.109510+00:00"
+    },
+    "PMID:35951011": {
+      "status": "pass",
+      "cardId": "APO_15047C934F",
+      "at": "2026-12-03T14:02:36.115097+00:00",
+      "source": "x26_snooze_camping_evening_exercise"
+    },
+    "PMID:34487346": {
+      "status": "pass",
+      "cardId": "APO_6D39CA45D8",
+      "at": "2026-12-03T14:02:36.183525+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:30128853": {
+      "status": "pass",
+      "cardId": "APO_42649BDB98",
+      "at": "2026-12-03T14:02:36.191265+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:15383407": {
+      "status": "pass",
+      "cardId": "APO_CD9EBFED78",
+      "at": "2026-12-03T14:02:36.281209+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:28291022": {
+      "status": "pass",
+      "cardId": "APO_8F7B0466DD",
+      "at": "2026-12-03T14:02:36.284531+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:15570147": {
+      "status": "pass",
+      "cardId": "APO_F653EA370C",
+      "at": "2026-12-03T14:02:36.326663+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:14600563": {
+      "status": "pass",
+      "cardId": "APO_4E8D84AD0F",
+      "at": "2026-12-03T14:02:36.376630+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:27803622": {
+      "status": "pass",
+      "cardId": "APO_EAB4D0345C",
+      "at": "2026-12-03T14:02:36.479597+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:27588014": {
+      "status": "reject",
+      "reason": "结论与常识猜测同向重复，且样本仅10人、评分者间结果不一致，属小样本主观评分验证，无稳定可定位反差",
+      "at": "2026-12-03T14:02:36.815118+00:00"
+    },
+    "PMID:15371517": {
+      "status": "pass",
+      "cardId": "APO_C8227943B4",
+      "at": "2026-12-03T14:02:37.182646+00:00",
+      "source": "x02_pretest_generation_error"
+    },
+    "PMID:27244351": {
+      "status": "pass",
+      "cardId": "APO_BA6B37F8C6",
+      "at": "2026-12-03T14:02:37.761236+00:00",
+      "source": "x03_drawing_aloud_note_enactment"
+    },
+    "DOI:10.1249/01.mss.0000401773.73207.59": {
+      "status": "pass",
+      "cardId": "APO_14F05CF334",
+      "at": "2026-12-03T14:02:37.919905+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:35572066": {
+      "status": "reject",
+      "reason": "结论属常识预期（App辅助维持运动），且组间差异不显著、样本仅27人，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:38.050183+00:00"
+    },
+    "DOI:10.1111/ijfs.15102": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:02:38.091271+00:00"
+    },
+    "PMID:29238390": {
+      "status": "reject",
+      "reason": "人群为痴呆、帕金森、自闭症、智力障碍等临床患者，属慢病与特殊疾病管理范畴；结局为脑波与量表，缺乏日常可感知结局；且未给出可定位的量化反差，仅笼统称有改善",
+      "at": "2026-12-03T14:02:38.094660+00:00"
+    },
+    "PMID:32304359": {
+      "status": "pass",
+      "cardId": "APO_8804D1EB98",
+      "at": "2026-12-03T14:02:38.106998+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:20461336": {
+      "status": "pass",
+      "cardId": "APO_553DF3BABE",
+      "at": "2026-12-03T14:02:38.131035+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:34770116": {
+      "status": "pass",
+      "cardId": "APO_7E825AD46E",
+      "at": "2026-12-03T14:02:38.153195+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:34074830": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:02:38.182289+00:00"
+    },
+    "PMID:24121242": {
+      "status": "pass",
+      "cardId": "APO_8B659A86E5",
+      "at": "2026-12-03T14:02:38.225530+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:27183120": {
+      "status": "pass",
+      "cardId": "APO_4EC5CE35CD",
+      "at": "2026-12-03T14:02:38.336446+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:39308959": {
+      "status": "reject",
+      "reason": "叙述性综述无原始干预对照数据，无随机比较结果，结论属常识性汇总（看屏幕多会眼疲劳、休息和人工泪液有帮助），不满足非平凡信息结构任一条件",
+      "at": "2026-12-03T14:02:38.375454+00:00"
+    },
+    "PMID:41724797": {
+      "status": "pass",
+      "cardId": "APO_E1E2C2A8A7",
+      "at": "2026-12-03T14:02:38.633122+00:00",
+      "source": "x06_nature_microbreak_restoration"
+    },
+    "PMID:36287025": {
+      "status": "reject",
+      "reason": "这是叙述性综述，没有原始对照数据，也没有可量化的结局差值；主题属于慢病门诊营养管理，而且结论停留在‘常见缺乏、需要评估补充’的常识层面，不满足非平凡信息结构的要求",
+      "at": "2026-12-03T14:02:38.664549+00:00"
+    },
+    "PMID:21288350": {
+      "status": "pass",
+      "cardId": "APO_DF2466CED7",
+      "at": "2026-12-03T14:02:38.979623+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:31822568": {
+      "status": "pass",
+      "cardId": "APO_973C707063",
+      "at": "2026-12-03T14:02:39.125820+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:32859145": {
+      "status": "pass",
+      "cardId": "APO_C2796C22CD",
+      "at": "2026-12-03T14:02:39.706768+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:17388762": {
+      "status": "reject",
+      "reason": "仅4人交叉试验，样本极小且结果方向与已有双耳节拍记忆情绪条目重复，属初步探索不足以放行",
+      "at": "2026-12-03T14:02:39.986008+00:00"
+    },
+    "PMID:35997234": {
+      "status": "pass",
+      "cardId": "APO_C83E410BEE",
+      "at": "2026-12-03T14:02:40.011046+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:24098469": {
+      "status": "reject",
+      "reason": "结论是肌酸对认知情绪无影响、练力量改善情绪，属于常识可猜方向；且认知结局全为无变化，缺乏胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:40.040594+00:00"
+    },
+    "PMID:38997790": {
+      "status": "pass",
+      "cardId": "APO_1DC4328D1F",
+      "at": "2026-12-03T14:02:40.044370+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "DOI:10.1096/fasebj.2019.33.1_supplement.829.2": {
+      "status": "pass",
+      "cardId": "APO_69C3486CED",
+      "at": "2026-12-03T14:02:40.075940+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:27852613": {
+      "status": "pass",
+      "cardId": "APO_69C2301CF7",
+      "at": "2026-12-03T14:02:40.126975+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:23438223": {
+      "status": "pass",
+      "cardId": "APO_D9DEFF074B",
+      "at": "2026-12-03T14:02:40.285388+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:36587230": {
+      "status": "reject",
+      "reason": "与已收录标题「爱按贪睡键的人醒前睡更浅、静息心率更高，白天困倦没多」同问题同向重复，且样本仅10人、结局差值微弱",
+      "at": "2026-12-03T14:02:40.344861+00:00"
+    },
+    "PMID:35788615": {
+      "status": "reject",
+      "reason": "结论为总量达标则集中或分散效果相近，属常识可猜的『差不多』，且周末战士对不运动者差异不显著、组间差值微弱，无胜负换边或感觉实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:40.385980+00:00"
+    },
+    "DOI:10.25958/yn25-d860": {
+      "status": "pass",
+      "cardId": "APO_B4F184BBBA",
+      "at": "2026-12-03T14:02:40.601851+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "DOI:10.1111/1541-4329.12075": {
+      "status": "pass",
+      "cardId": "APO_142F0FBD9E",
+      "at": "2026-12-03T14:02:40.628316+00:00",
+      "source": "x01_interleaved_spaced_illusion"
+    },
+    "PMID:25274345": {
+      "status": "pass",
+      "cardId": "APO_1D98F55DDA",
+      "at": "2026-12-03T14:02:40.740186+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:12538851": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499153+00:00"
+    },
+    "PMID:37540215": {
+      "status": "pass",
+      "cardId": "APO_87F95197FB",
+      "at": "2026-12-03T14:02:40.893387+00:00",
+      "source": "x04_digital_offloading_photo_phone"
+    },
+    "PMID:35468666": {
+      "status": "reject",
+      "reason": "结论属常识可猜的“三种方式差不多”，且为观察性分组、无随机分配，组间分数无差异，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:02:41.055824+00:00"
+    },
+    "PMID:33259378": {
+      "status": "pass",
+      "cardId": "APO_EEB6714442",
+      "at": "2026-12-03T14:02:41.749974+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "PMID:25794237": {
+      "status": "reject",
+      "reason": "嚼口香糖增加能量消耗属于常识可猜结论，且能量消耗差值仅约0.06和0.04千卡/分钟，幅度微弱，未达日常可感知或临床意义阈值",
+      "at": "2026-12-03T14:02:42.012525+00:00"
+    },
+    "PMID:35655482": {
+      "status": "reject",
+      "reason": "与已收录双耳节拍记忆焦虑条目同问题同向重复，且核心结局为认知任务毫秒级与信号检测指标，组间差异微弱、无日常可感知结局",
+      "at": "2026-12-03T14:02:42.016803+00:00"
+    },
+    "DOI:10.1249/01.mss.0000384643.44986.fb": {
+      "status": "pass",
+      "cardId": "APO_62F060C22D",
+      "at": "2026-12-03T14:02:42.036366+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:22753863": {
+      "status": "pass",
+      "cardId": "APO_E521CA3B93",
+      "at": "2026-12-03T14:02:42.104328+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:32012958": {
+      "status": "pass",
+      "cardId": "APO_8A606329F3",
+      "at": "2026-12-03T14:02:42.244498+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:27515973": {
+      "status": "reject",
+      "reason": "能量消耗增量仅5.5至8.2千卡每小时，属微弱差值，且结论符合常识预期（站立略多耗能），无胜负换边或感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:42.379610+00:00"
+    },
+    "PMID:34578811": {
+      "status": "pass",
+      "cardId": "APO_F258B5DC0A",
+      "at": "2026-12-03T14:02:42.505636+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:23075284": {
+      "status": "reject",
+      "reason": "属行为理论预测力验证类研究，无日常可感知健康结局，且核心结论为“意图好预测、实际行为难预测”的常识性梯度，不满足六类非平凡信息结构",
+      "at": "2026-12-03T14:02:42.591218+00:00"
+    },
+    "PMID:38153219": {
+      "status": "reject",
+      "reason": "综述性科普文章，无原始干预对照数据，无日常可感知结局的量化结果，且结论属常识性认知",
+      "at": "2026-12-03T14:02:42.650831+00:00"
+    },
+    "PMID:30402594": {
+      "status": "reject",
+      "reason": "样本仅13人交叉试验，睡眠与食欲多为自报和探索性指标，组间差值微弱且方向混杂，属常识可猜的‘吃早餐更饱更少乱吃’，无稳定非平凡结构",
+      "at": "2026-12-03T14:02:42.665226+00:00"
+    },
+    "PMID:29345161": {
+      "status": "pass",
+      "cardId": "APO_82E2DCEE53",
+      "at": "2026-12-03T14:02:42.738720+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:24845880": {
+      "status": "pass",
+      "cardId": "APO_D2CC377F69",
+      "at": "2026-12-03T14:02:42.744218+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:18708688": {
+      "status": "reject",
+      "reason": "结局为肌肉活检IGF-I机制指标，无日常可感知结局；组间差距边缘且方向符合常识预期，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:02:42.844869+00:00"
+    },
+    "PMID:31986108": {
+      "status": "reject",
+      "reason": "结论方向符合常识预期（抗氧化物补剂略助耐力），且效应量偏小（SMD 0.36），未出现胜负换边、感觉与实测背离、结局分离等非平凡结构。",
+      "at": "2026-12-03T14:02:42.968355+00:00"
+    },
+    "PMID:39820897": {
+      "status": "reject",
+      "reason": "结论方向符合常识（标热量→少选少吃），且选餐降幅仅1.8%属微弱差值，未达非平凡信息结构门槛。",
+      "at": "2026-12-03T14:02:42.976280+00:00"
+    },
+    "PMID:27378206": {
+      "status": "pass",
+      "cardId": "APO_CA294E7480",
+      "at": "2026-12-03T14:02:43.596463+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:30138219": {
+      "status": "pass",
+      "cardId": "APO_2912CFD4A3",
+      "at": "2026-12-03T14:02:43.844475+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:39209309": {
+      "status": "pass",
+      "cardId": "APO_91AF556A92",
+      "at": "2026-12-03T14:02:43.904097+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:37849039": {
+      "status": "pass",
+      "cardId": "APO_BAF56AE4B1",
+      "at": "2026-12-03T14:02:43.936816+00:00",
+      "source": "x26_snooze_camping_evening_exercise"
+    },
+    "PMID:35412444": {
+      "status": "reject",
+      "reason": "结论与常识猜测一致（薄荷清凉感提升表现），且与已有标题同问题同向重复（薄荷对跑步表现的影响），无新增非平凡信息结构",
+      "at": "2026-12-03T14:02:43.976303+00:00"
+    },
+    "DOI:10.17605/osf.io/hw3c6": {
+      "status": "pass",
+      "cardId": "APO_F7FB8F3EB8",
+      "at": "2026-12-03T14:02:44.149630+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "DOI:10.1037/e528942014-240": {
+      "status": "pass",
+      "cardId": "APO_920FB31279",
+      "at": "2026-12-03T14:02:44.212642+00:00",
+      "source": "x01_interleaved_spaced_illusion"
+    },
+    "PMID:27242481": {
+      "status": "pass",
+      "cardId": "APO_8A2A217723",
+      "at": "2026-12-03T14:02:44.498397+00:00",
+      "source": "x03_drawing_aloud_note_enactment"
+    },
+    "PMID:29533715": {
+      "status": "pass",
+      "cardId": "APO_C10E356A84",
+      "at": "2026-12-03T14:02:44.509980+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:19827464": {
+      "status": "reject",
+      "reason": "与已收录的『糖水漱口空腹骑车功率多涨3.4%，吃饱只多1.8%』同问题同向重复，且本篇为阴性结果、组间差值微弱（68.14对67.52分钟），属常识可猜的『空腹才有用』结论",
+      "at": "2026-12-03T14:02:44.562840+00:00"
+    },
+    "PMID:18388839": {
+      "status": "pass",
+      "cardId": "APO_6BB7AC9D34",
+      "at": "2026-12-03T14:02:44.604499+00:00",
+      "source": "x02_pretest_generation_error"
+    },
+    "DOI:10.32592/ajnpp.2021.8.4.103": {
+      "status": "reject",
+      "reason": "遮住结果仅凭动作可猜“特定频率双耳节拍可能改善空间记忆”，且原文只报P<0.05未给可感知幅度，与已收录双耳节拍记忆焦虑条目同向重复",
+      "at": "2026-12-03T14:02:44.732804+00:00"
+    },
+    "PMID:37670827": {
+      "status": "reject",
+      "reason": "属心理量表类观察研究，结局为主观自报情绪指标，且核心结论即心情差时负面情绪多、正面情绪少，属常识可猜范围，无胜负换边或感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:44.760697+00:00"
+    },
+    "DOI:10.3389/fsurg.2026.2057770": {
+      "status": "reject",
+      "reason": "个案报告，属手术/住院重症范畴，无日常可感知的组间对照结局，不满足非平凡信息结构要求",
+      "at": "2026-12-03T14:02:44.937519+00:00"
+    },
+    "DOI:10.1109/icaiic60209.2024.10463437": {
+      "status": "reject",
+      "reason": "纯算法识别准确率验证，无日常可感知结局的组间对照，属技术性能报告而非干预效果研究",
+      "at": "2026-12-03T14:02:45.198673+00:00"
+    },
+    "PMID:27580154": {
+      "status": "pass",
+      "cardId": "APO_FEA1B438B5",
+      "at": "2026-12-03T14:02:45.365530+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:25755093": {
+      "status": "pass",
+      "cardId": "APO_7D732E642B",
+      "at": "2026-12-03T14:02:45.839899+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:37561558": {
+      "status": "pass",
+      "cardId": "APO_08A214895D",
+      "at": "2026-12-03T14:02:45.843379+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "DOI:10.17605/osf.io/af85z": {
+      "status": "reject",
+      "reason": "pre_embed_dup(0.912)",
+      "at": "2026-12-03T14:02:45.860195+00:00"
+    },
+    "PMID:27328725": {
+      "status": "reject",
+      "reason": "结论方向与常识一致（更轻的鞋更省力更快），且效应量偏小（计时0.20、经济性0.33），属常识可猜范围；另与已收录极简鞋跑经济性条目同问题同向重复",
+      "at": "2026-12-03T14:02:45.943844+00:00"
+    },
+    "PMID:22451457": {
+      "status": "reject",
+      "reason": "结论符合常识预期（压力袜缓解久站腿胀），且症状改善幅度小（0.22分/12%），腿围变化仅19毫升，未达日常可感知的实质差异；无胜负换边、感觉与实测分离等非平凡结构",
+      "at": "2026-12-03T14:02:45.946183+00:00"
+    },
+    "PMID:20465854": {
+      "status": "reject",
+      "reason": "结论属常识可猜（练颈肌改善生活质量），且总分效应量仅0.39/0.37属微弱幅度，与已收录颈痛训练类标题同向重复",
+      "at": "2026-12-03T14:02:46.056085+00:00"
+    },
+    "DOI:10.14309/ajg.0000000000000851": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:02:46.216423+00:00"
+    },
+    "PMID:33260141": {
+      "status": "pass",
+      "cardId": "APO_3728E0D4F0",
+      "at": "2026-12-03T14:02:46.319414+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:36178255": {
+      "status": "reject",
+      "reason": "糖化血红蛋白降0.05%、空腹血糖降0.16mg/dL属组间差值微弱，远低于日常可感知的临床意义门槛，且结论方向与常识猜测一致（发酵食品略有益），不满足非平凡信息结构",
+      "at": "2026-12-03T14:02:46.350508+00:00"
+    },
+    "PMID:37794246": {
+      "status": "reject",
+      "reason": "组间体重差值仅1.4公斤且作者明确说不具临床意义，属于微弱差值；且与已有减重行为干预标题同向重复，无新信息结构。",
+      "at": "2026-12-03T14:02:46.441443+00:00"
+    },
+    "PMID:26222056": {
+      "status": "pass",
+      "cardId": "APO_A5D458C744",
+      "at": "2026-12-03T14:02:46.611893+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:39070254": {
+      "status": "reject",
+      "reason": "与已收录肌酸记忆条目同问题同向重复，且改善幅度偏小、整体认知与执行功能无变化，属常识可猜方向",
+      "at": "2026-12-03T14:02:46.619780+00:00"
+    },
+    "PMID:9170894": {
+      "status": "pass",
+      "cardId": "APO_8241A67014",
+      "at": "2026-12-03T14:02:46.709983+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:39141644": {
+      "status": "reject",
+      "reason": "遮住结果即可猜到酸樱桃汁有益表现与恢复，属常识废话；且实测与运动饮料无差异，属阴性结果无胜负换边、无感觉与实测背离、无结局分离",
+      "at": "2026-12-03T14:02:46.774982+00:00"
+    },
+    "PMID:40486285": {
+      "status": "pass",
+      "cardId": "APO_5F17FAE27B",
+      "at": "2026-12-03T14:02:46.946093+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "DOI:10.1681/asn.20223311s1524a": {
+      "status": "pass",
+      "cardId": "APO_84A45A9731",
+      "at": "2026-12-03T14:02:47.253663+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "DOI:10.5121/csit.2026.161607": {
+      "status": "pass",
+      "cardId": "APO_9530E93E50",
+      "at": "2026-12-03T14:02:47.475027+00:00",
+      "source": "x26_snooze_camping_evening_exercise"
+    },
+    "PMID:22013515": {
+      "status": "pass",
+      "cardId": "APO_E473038C00",
+      "at": "2026-12-03T14:02:47.729470+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:38569204": {
+      "status": "pass",
+      "cardId": "APO_5AB2A0D2B5",
+      "at": "2026-12-03T14:02:47.773164+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "DOI:10.1123/jsr.12.3.249": {
+      "status": "pass",
+      "cardId": "APO_D90D767BD3",
+      "at": "2026-12-03T14:02:47.905480+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "DOI:10.36941/jesr-2026-0245": {
+      "status": "pass",
+      "cardId": "APO_2B73AED72C",
+      "at": "2026-12-03T14:02:48.104039+00:00",
+      "source": "x01_interleaved_spaced_illusion"
+    },
+    "PMID:26009945": {
+      "status": "reject",
+      "reason": "结论符合常识预期，且效应量微弱（d约0.24-0.27），执行功能无变化，属于常见做法在公平对照中未翻车且增量过小",
+      "at": "2026-12-03T14:02:48.137698+00:00"
+    },
+    "PMID:34224503": {
+      "status": "reject",
+      "reason": "组间差值微弱（自我调节d=0.25，注意d=0.24，冲动控制d=0.21），且结论方向符合常识预期，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:48.180831+00:00"
+    },
+    "PMID:39932337": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:02:48.191436+00:00"
+    },
+    "PMID:39228455": {
+      "status": "reject",
+      "reason": "强迫症症状量表属于心理量表临床干预，且工作记忆结局未达显著，核心结局为量表评分变化，不符合放行条件",
+      "at": "2026-12-03T14:02:48.224380+00:00"
+    },
+    "PMID:36416367": {
+      "status": "pass",
+      "cardId": "APO_1790C45FCD",
+      "at": "2026-12-03T14:02:48.387084+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "PMID:30342684": {
+      "status": "reject",
+      "reason": "属心理疲劳状态识别的算法验证类研究，结局是分类准确率而非日常可感知结局，且准确率仅中等偏上，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:48.594910+00:00"
+    },
+    "PMID:24701581": {
+      "status": "pass",
+      "cardId": "APO_C4CF93541B",
+      "at": "2026-12-03T14:02:48.728389+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:25874910": {
+      "status": "reject",
+      "reason": "结论符合常识预期（边走边学更差），且效应量微弱（ηp2=0.06），无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:48.798489+00:00"
+    },
+    "PMID:30102872": {
+      "status": "reject",
+      "reason": "与已收录极简鞋系列同问题同向重复，且核心结局多为无差异，仅力量在跑量交互下有小幅优势，属组间差值微弱",
+      "at": "2026-12-03T14:02:49.024483+00:00"
+    },
+    "PMID:28805162": {
+      "status": "reject",
+      "reason": "结论方向符合常识（提醒改善依从性），且效应量偏小（OR=1.89但异质性高），缺乏非平凡信息结构；同时属于慢病门诊用药管理，按规则应拒",
+      "at": "2026-12-03T14:02:49.027902+00:00"
+    },
+    "PMID:28420112": {
+      "status": "reject",
+      "reason": "结论为阴性且属常识可猜方向，体重与代谢指标均无差异，仅脂肪占比小幅变化，未达非平凡信息结构门槛；且为观察性二次分析",
+      "at": "2026-12-03T14:02:49.383731+00:00"
+    },
+    "PMID:25532111": {
+      "status": "reject",
+      "reason": "属内镜减重治疗的评论/综述，非原始随机对照，无独立可核验的组间反差结局，且涉及植入器械与手术适应证管理，按规则一票否决",
+      "at": "2026-12-03T14:02:49.589955+00:00"
+    },
+    "PMID:26693746": {
+      "status": "reject",
+      "reason": "结论符合常识预期（冷却增加抗性淀粉、降低血糖反应），且样本仅15人、血糖曲线面积差异微弱，未达非平凡信息结构门槛",
+      "at": "2026-12-03T14:02:49.915711+00:00"
+    },
+    "PMID:29893590": {
+      "status": "pass",
+      "cardId": "APO_465AB13241",
+      "at": "2026-12-03T14:02:49.995835+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:30217210": {
+      "status": "reject",
+      "reason": "整体差异不显著，仅真实场景亚组少65千卡，属微弱且与已收录的菜单热量加步行分钟标签研究同问题同向重复",
+      "at": "2026-12-03T14:02:50.086135+00:00"
+    },
+    "PMID:37920289": {
+      "status": "reject",
+      "reason": "结论符合常识预期（高剂量咖啡因提升部分力量），且多数结局无变化，仅单一肌群力量小幅提升，缺乏非平凡信息结构；与已有咖啡因力量表现条目同向重复",
+      "at": "2026-12-03T14:02:50.088890+00:00"
+    },
+    "PMID:19906491": {
+      "status": "pass",
+      "cardId": "APO_1F6E8FA161",
+      "at": "2026-12-03T14:02:50.149335+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:24714309": {
+      "status": "reject",
+      "reason": "属观点信函与叙述性综述，无原始对照数据、无样本量与合并结果，且涉及溃疡性结肠炎等慢病门诊管理，不满足非平凡实证结构",
+      "at": "2026-12-03T14:02:50.159016+00:00"
+    },
+    "PMID:12432177": {
+      "status": "reject",
+      "reason": "结论接近常识预期（吃素降肌酸、补剂可拉平），且核心组间差值微弱（148.6 vs 141.7），无胜负换边或感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:50.318857+00:00"
+    },
+    "DOI:10.53520/rdsp2025.105161": {
+      "status": "reject",
+      "reason": "组间表现差值微弱且不显著，核心结局无变化，仅主观感受小幅波动，属常识可猜方向且无胜负换边或结局分离的硬结构",
+      "at": "2026-12-03T14:02:50.836857+00:00"
+    },
+    "DOI:10.1152/physiol.2023.38.s1.5731703": {
+      "status": "pass",
+      "cardId": "APO_F7459AC0A9",
+      "at": "2026-12-03T14:02:50.874974+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:23578290": {
+      "status": "pass",
+      "cardId": "APO_63699A519F",
+      "at": "2026-12-03T14:02:50.878155+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:40154089": {
+      "status": "pass",
+      "cardId": "APO_F774E9E1B0",
+      "at": "2026-12-03T14:02:50.887641+00:00",
+      "source": "x26_snooze_camping_evening_exercise"
+    },
+    "PMID:24869618": {
+      "status": "reject",
+      "reason": "住院重症创伤登记研究，结局为严重创伤与手术，属住院重症/手术类，且结论符合常识预期（周末运动多则受伤多），无非平凡信息结构",
+      "at": "2026-12-03T14:02:51.079558+00:00"
+    },
+    "PMID:41003600": {
+      "status": "reject",
+      "reason": "结论属于常识预期的验证性相关分析，缺乏胜负换边、感觉与实测背离、结局分离等非平凡信息结构；且为小样本方法学验证，无日常可感知的干预对比结局",
+      "at": "2026-12-03T14:02:51.088054+00:00"
+    },
+    "PMID:31125324": {
+      "status": "pass",
+      "cardId": "APO_49B33B281E",
+      "at": "2026-12-03T14:02:51.565210+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:37531583": {
+      "status": "pass",
+      "cardId": "APO_BC501D69E0",
+      "at": "2026-12-03T14:02:51.871012+00:00",
+      "source": "x03_drawing_aloud_note_enactment"
+    },
+    "PMID:32713405": {
+      "status": "reject",
+      "reason": "住院重症/心理量表信效度验证类论文，且组间差值微弱，无日常可感知硬结局",
+      "at": "2026-12-03T14:02:51.910346+00:00"
+    },
+    "PMID:17581811": {
+      "status": "reject",
+      "reason": "结论属常识预期方向，且真正差异仅落在态度与改变阶段等主观量表，压力与身体活动无差异，组间差值微弱，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:02:52.007292+00:00"
+    },
+    "PMID:40867139": {
+      "status": "reject",
+      "reason": "结论为常识方向（AI干预有效），且无低偏倚研究、以偏倚风险为主，缺乏非平凡信息结构；属系统评价方法学警示而非可感知结局对照",
+      "at": "2026-12-03T14:02:52.100851+00:00"
+    },
+    "DOI:10.1249/01.mss.0000385972.87706.fb": {
+      "status": "reject",
+      "reason": "结论方向与常识一致（咖啡因提升早间反应和投掷表现），且样本仅9人、组间差值微弱，属常识废话门",
+      "at": "2026-12-03T14:02:52.227382+00:00"
+    },
+    "DOI:10.21802/e-gmj2024-a05": {
+      "status": "reject",
+      "reason": "结论为两种学习法无显著差异，属常识可猜的“差不多/没差别”，且样本仅16人、组间差值微弱，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:02:52.231150+00:00"
+    },
+    "PMID:41216069": {
+      "status": "reject",
+      "reason": "结局多为无显著差异，仅个别亚量表趋势性变化且组间差值微弱，属常识可猜的放松类干预无效结果，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:02:52.333639+00:00"
+    },
+    "PMID:40873122": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:02:52.341669+00:00"
+    },
+    "PMID:33729393": {
+      "status": "reject",
+      "reason": "组间成绩差8秒、耗氧差异微弱且仅低速出现，属常见做法公平对照下无实质差异，非平凡信息结构不足",
+      "at": "2026-12-03T14:02:52.778016+00:00"
+    },
+    "PMID:23478473": {
+      "status": "pass",
+      "cardId": "APO_4160A9F85B",
+      "at": "2026-12-03T14:02:52.819975+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:36537785": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:02:52.878058+00:00"
+    },
+    "PMID:35642186": {
+      "status": "reject",
+      "reason": "横断面调查仅报告患病率与关联因素，无干预对照，结论属常识预期（久站弯腰多者腰疼多），且无日常可感知的干预结局对比",
+      "at": "2026-12-03T14:02:53.020708+00:00"
+    },
+    "PMID:40314175": {
+      "status": "pass",
+      "cardId": "APO_E0927BACC5",
+      "at": "2026-12-03T14:02:53.173408+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:27517958": {
+      "status": "pass",
+      "cardId": "APO_91288F0D49",
+      "at": "2026-12-03T14:02:53.190720+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "DOI:10.1017/s0029665120003274": {
+      "status": "reject",
+      "reason": "结论为质地与慢吃对自报食欲无差异，属阴性结果且样本仅16人中期分析，无胜负换边、感觉与实测背离等非平凡结构，遮住结果凭常识即可猜到硬质慢吃更饱",
+      "at": "2026-12-03T14:02:53.204588+00:00"
+    },
+    "PMID:32455677": {
+      "status": "pass",
+      "cardId": "APO_BBBEA773C5",
+      "at": "2026-12-03T14:02:53.584321+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:38153220": {
+      "status": "reject",
+      "reason": "本文为叙述性综述而非原始研究或Meta分析，无具体样本量、无量化组间差值，且结论为‘证据不足、不能推荐’的笼统定性，不满足非平凡信息结构要求",
+      "at": "2026-12-03T14:02:53.827626+00:00"
+    },
+    "PMID:25624379": {
+      "status": "pass",
+      "cardId": "APO_BDF3A05BE8",
+      "at": "2026-12-03T14:02:54.121177+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:40647262": {
+      "status": "reject",
+      "reason": "效应量偏小（d约0.29至0.44），且与已收录咖啡因对无氧冲刺、力量、跳跃结局分离的标题同向重复，缺乏新的非平凡信息结构",
+      "at": "2026-12-03T14:02:54.164446+00:00"
+    },
+    "PMID:28079396": {
+      "status": "reject",
+      "reason": "结果属常识可猜的阴性结论，且无胜负换边、感觉与实测背离等非平凡结构；同时与已收录肌酸认知类标题同问题方向重复，组间无差异也无可用增量",
+      "at": "2026-12-03T14:02:54.261280+00:00"
+    },
+    "PMID:41668937": {
+      "status": "reject",
+      "reason": "组间差值微弱（总做功仅多2.6%、总次数多4.3%），且属常识可猜方向，未达非平凡信息结构门槛",
+      "at": "2026-12-03T14:02:54.410629+00:00"
+    },
+    "PMID:39972597": {
+      "status": "pass",
+      "cardId": "APO_38A4856892",
+      "at": "2026-12-03T14:02:54.746172+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:42473313": {
+      "status": "pass",
+      "cardId": "APO_E0C92F4F34",
+      "at": "2026-12-03T14:02:54.829828+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:39689295": {
+      "status": "reject",
+      "reason": "晨峰血压变化无统计学差异且差值微小（对照组22±5，早上20±8，晚上22±10），属于组间差值微弱；且结论为阴性，普通人凭常识可猜“运动可能影响血压晨峰但未必显著”，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:02:54.869221+00:00"
+    },
+    "PMID:27091540": {
+      "status": "pass",
+      "cardId": "APO_7E79DEC39D",
+      "at": "2026-12-03T14:02:55.002123+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:34822352": {
+      "status": "pass",
+      "cardId": "APO_65BB73D284",
+      "at": "2026-12-03T14:02:55.056762+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "DOI:10.48448/2r8n-2z12": {
+      "status": "reject",
+      "reason": "与已收录标题同问题同向重复，且效应量微弱（g=0.18）未达最小重要差异",
+      "at": "2026-12-03T14:02:55.071119+00:00"
+    },
+    "PMID:37748202": {
+      "status": "pass",
+      "cardId": "APO_DC0DF3E6BD",
+      "at": "2026-12-03T14:02:55.088989+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:35050814": {
+      "status": "reject",
+      "reason": "属心理量表翻译信效度验证类论文，结局是题目理解问题数而非日常可感知结局，且与常识预期同向无反转",
+      "at": "2026-12-03T14:02:55.129512+00:00"
+    },
+    "PMID:40877847": {
+      "status": "reject",
+      "reason": "横断面观察设计，仅报告组间统计显著但效应量小，且属认知量表信效度类测量，无日常可感知结局，不满足非平凡信息结构门槛",
+      "at": "2026-12-03T14:02:55.759899+00:00"
+    },
+    "PMID:34786698": {
+      "status": "pass",
+      "cardId": "APO_0F50E7FA70",
+      "at": "2026-12-03T14:02:55.775193+00:00",
+      "source": "x04_digital_offloading_photo_phone"
+    },
+    "PMID:9612589": {
+      "status": "pass",
+      "cardId": "APO_E0F4FC7E4A",
+      "at": "2026-12-03T14:02:55.778480+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "DOI:10.1249/01.mss.0000384400.29553.6b": {
+      "status": "pass",
+      "cardId": "APO_D6078075E6",
+      "at": "2026-12-03T14:02:56.069394+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "DOI:10.1016/j.sbspro.2011.04.255": {
+      "status": "pass",
+      "cardId": "APO_3EE8198B60",
+      "at": "2026-12-03T14:02:56.331257+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:41845332": {
+      "status": "pass",
+      "cardId": "APO_6FBDA8E948",
+      "at": "2026-12-03T14:02:56.341983+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "DOI:10.1108/mhrj-03-2025-0029": {
+      "status": "reject",
+      "reason": "重度抑郁患者认知量表结局属心理量表类且为处方人群门诊管理范畴，组间仅报p<0.05无具体差值幅度，与已收录双耳节拍记忆焦虑条目同问题同向重复",
+      "at": "2026-12-03T14:02:56.744015+00:00"
+    },
+    "PMID:34276417": {
+      "status": "pass",
+      "cardId": "APO_BD1D473374",
+      "at": "2026-12-03T14:02:56.773589+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:37905980": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:02:56.861566+00:00"
+    },
+    "DOI:10.1101/2025.08.05.25332853": {
+      "status": "pass",
+      "cardId": "APO_5539B0670A",
+      "at": "2026-12-03T14:02:56.926077+00:00",
+      "source": "x16_fermented_microbiome_diet"
+    },
+    "PMID:37475684": {
+      "status": "pass",
+      "cardId": "APO_58A46E3D4A",
+      "at": "2026-12-03T14:02:56.942599+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "DOI:10.1096/fasebj.31.1_supplement.443.1": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:02:57.072401+00:00"
+    },
+    "PMID:28569455": {
+      "status": "reject",
+      "reason": "样本仅34人，训练组与对照组疼痛差异未达显著，属组间差值微弱且结论与常识同向（练了会好些），缺乏非平凡信息结构",
+      "at": "2026-12-03T14:02:57.097092+00:00"
+    },
+    "PMID:26336352": {
+      "status": "reject",
+      "reason": "结论是换极简鞋没比传统鞋多改善跑步经济性，属常识可猜的‘没差别’，且组间差异不显著、样本仅25人，与已收录极简鞋跑步经济性条目同问题同向重复",
+      "at": "2026-12-03T14:02:57.107872+00:00"
+    },
+    "DOI:10.26226/morressier.5d5e5184bedcf39b766405c3": {
+      "status": "reject",
+      "reason": "结论是质地与慢吃对自报食欲无差异，属常识预期落空但无胜负换边、无感觉与实测分离、无平台边界，且为16人中期分析、仅自报量表无实际进食量，差值不显著，接近常识废话门",
+      "at": "2026-12-03T14:02:57.486491+00:00"
+    },
+    "PMID:37703015": {
+      "status": "pass",
+      "cardId": "APO_980EA26AA9",
+      "at": "2026-12-03T14:02:57.727967+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:37759877": {
+      "status": "reject",
+      "reason": "结论为补肌酸对年轻健康人认知无影响，属常识可猜的阴性结果，且无胜负换边、感觉与实测背离等非平凡结构；样本仅30人，无日常可感知结局差异",
+      "at": "2026-12-03T14:02:57.791301+00:00"
+    },
+    "PMID:25888289": {
+      "status": "pass",
+      "cardId": "APO_06F8101483",
+      "at": "2026-12-03T14:02:57.985531+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:32116273": {
+      "status": "pass",
+      "cardId": "APO_65742E91A6",
+      "at": "2026-12-03T14:02:58.312763+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "DOI:10.1249/01.mss.0000986296.72272.d7": {
+      "status": "pass",
+      "cardId": "APO_CA26AAF1DE",
+      "at": "2026-12-03T14:02:58.320347+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:35106618": {
+      "status": "pass",
+      "cardId": "APO_DE56CF1538",
+      "at": "2026-12-03T14:02:58.548166+00:00",
+      "source": "x26_snooze_camping_evening_exercise"
+    },
+    "DOI:10.1136/ebm.8.6.184": {
+      "status": "reject",
+      "reason": "pre_embed_dup(0.911)",
+      "at": "2026-12-03T14:02:58.571002+00:00"
+    },
+    "DOI:10.1152/physiol.2024.39.s1.776": {
+      "status": "pass",
+      "cardId": "APO_B20B79A804",
+      "at": "2026-12-03T14:02:58.611480+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:34965876": {
+      "status": "reject",
+      "reason": "整体效应量极小（SMD约0.15至0.17），属于微弱差值；且结论方向与已有补硝酸盐、甜菜根提升耐力表现的收录标题同向重复，缺乏可定位的胜负换边或平台边界等非平凡结构",
+      "at": "2026-12-03T14:02:58.723542+00:00"
+    },
+    "PMID:27491863": {
+      "status": "reject",
+      "reason": "住院医师手术模拟训练，属手术操作培训场景；且结果符合常识预期，无非平凡信息结构",
+      "at": "2026-12-03T14:02:58.806913+00:00"
+    },
+    "PMID:39267148": {
+      "status": "pass",
+      "cardId": "APO_229207CDC1",
+      "at": "2026-12-03T14:02:58.832889+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:35270556": {
+      "status": "pass",
+      "cardId": "APO_88F65DA948",
+      "at": "2026-12-03T14:02:58.910446+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:16612469": {
+      "status": "pass",
+      "cardId": "APO_6AE7D87733",
+      "at": "2026-12-03T14:02:58.916741+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:26102255": {
+      "status": "pass",
+      "cardId": "APO_F1986D548C",
+      "at": "2026-12-03T14:02:59.026609+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:30558933": {
+      "status": "reject",
+      "reason": "组间差异幅度小（效应量r≤0.35），且核心结论为真空悬吊系统对上坡步态对称有小幅正向作用，属微弱差异，不满足非平凡信息结构门槛",
+      "at": "2026-12-03T14:02:59.165484+00:00"
+    },
+    "PMID:27477803": {
+      "status": "reject",
+      "reason": "外科手术模拟训练属住院手术技能培训，且结论为‘练了有提升、分散练更好、依赖提示会退步’，接近常识预期，缺乏可日常感知的非平凡结局",
+      "at": "2026-12-03T14:02:59.258331+00:00"
+    },
+    "DOI:10.5281/zenodo.21850581": {
+      "status": "reject",
+      "reason": "这是研究方案而非结果论文，无任何结局数据可讲，且与已收录双耳节拍记忆焦虑条目同问题重复",
+      "at": "2026-12-03T14:02:59.739934+00:00"
+    },
+    "PMID:40378969": {
+      "status": "reject",
+      "reason": "处方药辅助的数字疗法，属处方药与慢病门诊管理范畴；且组间差值微弱（1.78至2.12分），主要分析未达显著，与常识猜测同向",
+      "at": "2026-12-03T14:02:59.741633+00:00"
+    },
+    "DOI:10.1080/03004430.2012.693487": {
+      "status": "pass",
+      "cardId": "APO_33AEE19D92",
+      "at": "2026-12-03T14:02:59.834489+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "DOI:10.1152/physiol.2024.39.s1.869": {
+      "status": "reject",
+      "reason": "pre_embed_dup(0.932)",
+      "at": "2026-12-03T14:02:59.851601+00:00"
+    },
+    "PMID:32201056": {
+      "status": "pass",
+      "cardId": "APO_2CFA4AB610",
+      "at": "2026-12-03T14:03:00.020217+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "DOI:10.1249/01.mss.0000355472.55886.90": {
+      "status": "reject",
+      "reason": "结论为常见提神物在主观用力与腿痛上无变化，属阴性结果且与已有咖啡因主观感受类条目同向重复，缺乏胜负换边、感觉与表现背离等非平凡结构",
+      "at": "2026-12-03T14:03:00.058028+00:00"
+    },
+    "PMID:30139293": {
+      "status": "pass",
+      "cardId": "APO_8707D776F5",
+      "at": "2026-12-03T14:03:00.430499+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:37862057": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499162+00:00"
+    },
+    "PMID:35878616": {
+      "status": "reject",
+      "reason": "结论符合常识预期（极简鞋练足底肌），且与已收录标题「换极简鞋跑10周，拇展肌横截面积涨10.6%，8人出现骨髓水肿」同问题同向重复，无胜负换边、感觉背离或结局分离等非平凡结构",
+      "at": "2026-12-03T14:03:00.623745+00:00"
+    },
+    "DOI:10.4103/dshmj.dshmj_32_24": {
+      "status": "reject",
+      "reason": "观察性横断面问卷，无干预对照，结果仅描述达标比例与人口学相关，属常识可猜范围，无胜负换边、感觉实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:00.710541+00:00"
+    },
+    "PMID:33023276": {
+      "status": "pass",
+      "cardId": "APO_D6610BCC7C",
+      "at": "2026-12-03T14:03:00.739548+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:35959339": {
+      "status": "pass",
+      "cardId": "APO_B5E43C308B",
+      "at": "2026-12-03T14:03:00.875499+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:36247043": {
+      "status": "reject",
+      "reason": "便秘属慢病门诊管理类，且核心结局排便次数增加符合常识预期，多项结果区间跨零、证据确定性低，属常识废话门",
+      "at": "2026-12-03T14:03:01.070047+00:00"
+    },
+    "DOI:10.1096/fasebj.26.1_supplement.819.16": {
+      "status": "reject",
+      "reason": "结果仅为主观食欲无差异、能量摄入少43千卡且为趋势，差值微弱未达实际意义；且与已有蛋白餐前负荷研究同向重复，无胜负换边或感觉与实测分离等非平凡结构",
+      "at": "2026-12-03T14:03:01.142735+00:00"
+    },
+    "PMID:39691097": {
+      "status": "reject",
+      "reason": "观点文章无原始对照数据，结论为常识方向（肌酸加抗阻对老人有益），且与已收录肌酸抗阻瘦体重力量条目同问题同向重复",
+      "at": "2026-12-03T14:03:01.173875+00:00"
+    },
+    "PMID:33725178": {
+      "status": "reject",
+      "reason": "肩袖修复术后人群属手术/植入物类，且组间差异统计不显著、仅趋势，临床结局无差别，按一票否决",
+      "at": "2026-12-03T14:03:01.222392+00:00"
+    },
+    "PMID:36951212": {
+      "status": "pass",
+      "cardId": "APO_A9FBAB1C11",
+      "at": "2026-12-03T14:03:01.282713+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "DOI:10.1080/23328940.2026.2728900": {
+      "status": "pass",
+      "cardId": "APO_D8018EA87F",
+      "at": "2026-12-03T14:03:01.631946+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:40609709": {
+      "status": "reject",
+      "reason": "结论为早晚HIIT对代谢指标影响无差异，属常识可猜的阴性结果，且鸢尾素为生僻化验指标，无日常可感知结局",
+      "at": "2026-12-03T14:03:02.099853+00:00"
+    },
+    "PMID:28425181": {
+      "status": "reject",
+      "reason": "动物实验且结论为各运动排法无差异，属常识可猜的等效结果，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:02.394887+00:00"
+    },
+    "PMID:30531414": {
+      "status": "pass",
+      "cardId": "APO_D66604D365",
+      "at": "2026-12-03T14:03:02.527258+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:24150131": {
+      "status": "pass",
+      "cardId": "APO_E5F924418C",
+      "at": "2026-12-03T14:03:02.619019+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:24669987": {
+      "status": "pass",
+      "cardId": "APO_FB5D9D652F",
+      "at": "2026-12-03T14:03:02.622703+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:26334610": {
+      "status": "pass",
+      "cardId": "APO_4A55985588",
+      "at": "2026-12-03T14:03:02.782550+00:00",
+      "source": "x01_interleaved_spaced_illusion"
+    },
+    "PMID:34605712": {
+      "status": "reject",
+      "reason": "无日常可感知的实测结局，仅满意度与使用意向自评，且属职场管理工具可行性评估，非对照干预",
+      "at": "2026-12-03T14:03:02.841739+00:00"
+    },
+    "PMID:39492232": {
+      "status": "pass",
+      "cardId": "APO_FDB84FC305",
+      "at": "2026-12-03T14:03:02.881886+00:00",
+      "source": "x05_music_lyrics_ambient_binaural"
+    },
+    "DOI:10.1249/01.mss.0000353609.35254.a7": {
+      "status": "reject",
+      "reason": "结论是低剂量咖啡因对力竭时间无效，属于阴性结果且与常识预期方向相反但无胜负换边、无感觉与表现背离、无可定位边界，仅8人小样本，且与已收录咖啡因耐力类标题同问题重复，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:03.149341+00:00"
+    },
+    "PMID:30107937": {
+      "status": "pass",
+      "cardId": "APO_D409329287",
+      "at": "2026-12-03T14:03:03.167546+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:35602708": {
+      "status": "pass",
+      "cardId": "APO_E623862A34",
+      "at": "2026-12-03T14:03:03.235123+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:30214369": {
+      "status": "reject",
+      "reason": "结论符合常识（近距离阅读减少眨眼并增加眼不适），且平板与纸质书无显著差异，缺乏非平凡信息结构；与已收录屏幕类型泪膜标题同向重复",
+      "at": "2026-12-03T14:03:03.236480+00:00"
+    },
+    "PMID:41056541": {
+      "status": "reject",
+      "reason": "属心理量表与成瘾门诊管理类，且核心结局为工作记忆测验分数，组间临床结局无差异，仅随访饮酒有倾向，差值微弱且无日常可感知硬结局",
+      "at": "2026-12-03T14:03:03.384577+00:00"
+    },
+    "PMID:29493474": {
+      "status": "reject",
+      "reason": "validation_failed: number not grounded in abstract: ungrounded_decimal(25.3)",
+      "at": "2026-12-03T14:03:03.397458+00:00"
+    },
+    "PMID:38669507": {
+      "status": "reject",
+      "reason": "主结局久坐时间组间无差异，唯一显著组间差异是腰围反向偏向对照组，其余为组内前后变化，属常见做法公平对照下未翻盘也无清晰非平凡结构，且与已收录升降桌少坐条目同向重复",
+      "at": "2026-12-03T14:03:03.713939+00:00"
+    },
+    "PMID:39087807": {
+      "status": "pass",
+      "cardId": "APO_0851FC87B0",
+      "at": "2026-12-03T14:03:03.730499+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "DOI:10.1096/fasebj.24.1_supplement.554.4": {
+      "status": "reject",
+      "reason": "普通人凭常识就能猜“纤维更饱或至少不差”，结果只是“没显著差异”，属于常识废话门；且无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:04.245689+00:00"
+    },
+    "PMID:35334943": {
+      "status": "pass",
+      "cardId": "APO_B6DC2F76A8",
+      "at": "2026-12-03T14:03:04.358876+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:33313844": {
+      "status": "reject",
+      "reason": "观察性队列，结论属常识方向（健康生活方式与更好结局相关），无胜负换边、感觉与实测背离或结局分离等非平凡结构；且为肾脏病筛查指标，日常可感知结局弱",
+      "at": "2026-12-03T14:03:04.566191+00:00"
+    },
+    "PMID:34126162": {
+      "status": "pass",
+      "cardId": "APO_2EF69F47C3",
+      "at": "2026-12-03T14:03:04.619370+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:41598182": {
+      "status": "reject",
+      "reason": "结论方向属常识可猜（益生菌助眠减压），且为小样本主观量表加生物标志物，未给出可定位的胜负换边、感觉与实测背离或趋缓边界；与已收录益生菌/助眠类标题同向重复",
+      "at": "2026-12-03T14:03:04.917526+00:00"
+    },
+    "PMID:39008500": {
+      "status": "pass",
+      "cardId": "APO_5C463ABC70",
+      "at": "2026-12-03T14:03:05.012536+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:35291272": {
+      "status": "reject",
+      "reason": "样本仅11人（6例肠易激+5例对照）的初步耐受性试验，结局为症状评分且总体与基线无差异，属常识可猜的耐受性方向，无胜负换边、感觉与实测背离等非平凡结构；且为小样本症状量表类，组间差值微弱",
+      "at": "2026-12-03T14:03:05.013492+00:00"
+    },
+    "PMID:21328251": {
+      "status": "pass",
+      "cardId": "APO_515F306DE9",
+      "at": "2026-12-03T14:03:05.053586+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:40249126": {
+      "status": "pass",
+      "cardId": "APO_910F9A252F",
+      "at": "2026-12-03T14:03:05.220273+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "DOI:10.1249/01.mss.0000981504.99969.05": {
+      "status": "pass",
+      "cardId": "APO_640929B378",
+      "at": "2026-12-03T14:03:05.224039+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:40719404": {
+      "status": "pass",
+      "cardId": "APO_B456E72509",
+      "at": "2026-12-03T14:03:05.416336+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:29178489": {
+      "status": "pass",
+      "cardId": "APO_6A687A7FFD",
+      "at": "2026-12-03T14:03:05.519174+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:42438852": {
+      "status": "reject",
+      "reason": "组间差值微弱且均未达统计学显著（体温振幅p=0.060，血糖p=0.081），睡眠指标无差异，属于阴性小样本预试验，无日常可感知的明确结局分离",
+      "at": "2026-12-03T14:03:05.607958+00:00"
+    },
+    "DOI:10.1096/fasebj.2022.36.s1.r6001": {
+      "status": "reject",
+      "reason": "样本仅6人、初步中期数据，组间差值微弱且无统计显著差异，结论与已有热疗降压标题同向重复",
+      "at": "2026-12-03T14:03:05.629213+00:00"
+    },
+    "PMID:31123091": {
+      "status": "reject",
+      "reason": "这是检验项目选择与报告规范的专家问答，无随机干预、无日常可感知结局的组间对照，属纯化验指标与流程建议，按规则判不通过",
+      "at": "2026-12-03T14:03:05.817741+00:00"
+    },
+    "PMID:36696258": {
+      "status": "pass",
+      "cardId": "APO_C4EA87AF92",
+      "at": "2026-12-03T14:03:06.296169+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:37310675": {
+      "status": "reject",
+      "reason": "共识定义类论文，无干预对照、无结局数据，不满足非平凡信息结构任一条件",
+      "at": "2026-12-03T14:03:06.444772+00:00"
+    },
+    "PMID:33284176": {
+      "status": "pass",
+      "cardId": "APO_90146EDFB6",
+      "at": "2026-12-03T14:03:06.582945+00:00",
+      "source": "x02_pretest_generation_error"
+    },
+    "PMID:37022071": {
+      "status": "pass",
+      "cardId": "APO_56DE551E78",
+      "at": "2026-12-03T14:03:06.663053+00:00",
+      "source": "x05_music_lyrics_ambient_binaural"
+    },
+    "PMID:23366641": {
+      "status": "reject",
+      "reason": "属于活动识别算法可行性验证，无日常可感知健康结局，且样本仅4人、精度0.75级别，不构成非平凡健康结论",
+      "at": "2026-12-03T14:03:06.738154+00:00"
+    },
+    "PMID:35239468": {
+      "status": "pass",
+      "cardId": "APO_A67856C607",
+      "at": "2026-12-03T14:03:06.827556+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:29018359": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:03:07.080762+00:00"
+    },
+    "PMID:36915855": {
+      "status": "reject",
+      "reason": "遮住结果凭常识即可猜出滴人工泪液改善干眼症状与生活质量，属常识废话门；且无对照组的自身前后改善，结局为量表评分，无日常可感知硬结局分离",
+      "at": "2026-12-03T14:03:07.207945+00:00"
+    },
+    "PMID:15955118": {
+      "status": "pass",
+      "cardId": "APO_6D41F400FF",
+      "at": "2026-12-03T14:03:07.250933+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:30723663": {
+      "status": "reject",
+      "reason": "底层为前后对照、无同期随机对照，且核心结局为自报久坐下降、加速度计久坐未显著变化，属常见‘升降桌少坐’同向重复，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:07.338198+00:00"
+    },
+    "PMID:33250456": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:03:07.391730+00:00"
+    },
+    "PMID:39019999": {
+      "status": "pass",
+      "cardId": "APO_9DE575F351",
+      "at": "2026-12-03T14:03:07.542719+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:36260843": {
+      "status": "pass",
+      "cardId": "APO_A5ADB17DFB",
+      "at": "2026-12-03T14:03:07.615503+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:39940443": {
+      "status": "pass",
+      "cardId": "APO_E328EB286D",
+      "at": "2026-12-03T14:03:08.162371+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:31977554": {
+      "status": "reject",
+      "reason": "综述性文章，底层证据多为动物实验与异质性很大的小型试验，无独立新干预数据；且益生菌降压属常识方向，差值微弱，与已收录益生菌/肠道菌群类标题同向重复",
+      "at": "2026-12-03T14:03:08.196326+00:00"
+    },
+    "PMID:41079003": {
+      "status": "pass",
+      "cardId": "APO_8830AA81CC",
+      "at": "2026-12-03T14:03:08.202985+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:41941966": {
+      "status": "pass",
+      "cardId": "APO_621259B840",
+      "at": "2026-12-03T14:03:08.660598+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:23775705": {
+      "status": "pass",
+      "cardId": "APO_BAD3CA6C76",
+      "at": "2026-12-03T14:03:08.709671+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:30823437": {
+      "status": "reject",
+      "reason": "结论接近常识预期（标签对不关注健康者无效），且主要结局仅喜欢程度有微弱变化，实际摄入量无差异，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:08.728294+00:00"
+    },
+    "PMID:35565718": {
+      "status": "pass",
+      "cardId": "APO_E25775420D",
+      "at": "2026-12-03T14:03:08.968832+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "DOI:10.18297/etd/4177": {
+      "status": "reject",
+      "reason": "结论符合常识预期，且做功量差异仅为趋势、主观疲劳无显著差异，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:08.985437+00:00"
+    },
+    "PMID:39594039": {
+      "status": "pass",
+      "cardId": "APO_C07998D015",
+      "at": "2026-12-03T14:03:09.214835+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:41210266": {
+      "status": "pass",
+      "cardId": "APO_EFE5DF42B7",
+      "at": "2026-12-03T14:03:09.284002+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "DOI:10.1249/01.mss.0000686156.78202.63": {
+      "status": "reject",
+      "reason": "结论为热水与温水浸泡在脑血流自动调节上无差异，属于阴性结果，且核心指标为传递函数幅度变化，缺乏日常可感知结局，组间差值虽显著但临床意义微弱",
+      "at": "2026-12-03T14:03:09.359996+00:00"
+    },
+    "PMID:28630583": {
+      "status": "pass",
+      "cardId": "APO_255ADDDA26",
+      "at": "2026-12-03T14:03:09.367462+00:00",
+      "source": "x26_snooze_camping_evening_exercise"
+    },
+    "PMID:25923580": {
+      "status": "reject",
+      "reason": "主结局计时赛功率无差异，仅次要机制指标有变化，属于结局分离但主结局无实际获益，且样本仅9人",
+      "at": "2026-12-03T14:03:09.459789+00:00"
+    },
+    "PMID:40417791": {
+      "status": "reject",
+      "reason": "与已收录的周末集中运动与死亡风险多条标题同问题同向重复，且结论符合常识预期（凑够运动量即可，分布方式无关）",
+      "at": "2026-12-03T14:03:09.594578+00:00"
+    },
+    "PMID:38687158": {
+      "status": "pass",
+      "cardId": "APO_B8623B151D",
+      "at": "2026-12-03T14:03:09.640974+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:41595017": {
+      "status": "pass",
+      "cardId": "APO_8060CF11AA",
+      "at": "2026-12-03T14:03:10.313233+00:00",
+      "source": "x05_music_lyrics_ambient_binaural"
+    },
+    "PMID:41239167": {
+      "status": "reject",
+      "reason": "问卷翻译与跨文化适配方法学论文，无日常可感知健康结局，属量表信效度/工具验证类，按规则一票否决",
+      "at": "2026-12-03T14:03:10.430119+00:00"
+    },
+    "PMID:32395828": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:03:10.478813+00:00"
+    },
+    "PMID:32392422": {
+      "status": "pass",
+      "cardId": "APO_8503077A29",
+      "at": "2026-12-03T14:03:10.597764+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:38446543": {
+      "status": "reject",
+      "reason": "结论属于常识可猜的“消息框架无效”，且无日常可感知结局的显著差异，组间差值微弱（预约率12.9% vs 14.1%），不符合非平凡信息结构要求",
+      "at": "2026-12-03T14:03:10.755780+00:00"
+    },
+    "DOI:10.11606/t.39.2018.tde-20062018-095440": {
+      "status": "pass",
+      "cardId": "APO_0118D949DD",
+      "at": "2026-12-03T14:03:10.762778+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "DOI:10.4103/atmph.atmph_619_17": {
+      "status": "reject",
+      "reason": "横断面问卷患病率调查，无干预对照，结论即常识预期（护士腰颈痛高发），属防常识废话门拦截",
+      "at": "2026-12-03T14:03:10.886180+00:00"
+    },
+    "PMID:31360543": {
+      "status": "pass",
+      "cardId": "APO_56A55C248B",
+      "at": "2026-12-03T14:03:10.935431+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "PMID:37051127": {
+      "status": "pass",
+      "cardId": "APO_E18E7AA0E8",
+      "at": "2026-12-03T14:03:11.088274+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:29408331": {
+      "status": "pass",
+      "cardId": "APO_A43D0FCF0F",
+      "at": "2026-12-03T14:03:11.172800+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:37775083": {
+      "status": "pass",
+      "cardId": "APO_8EE17EEB79",
+      "at": "2026-12-03T14:03:11.337762+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:41010440": {
+      "status": "pass",
+      "cardId": "APO_186772F748",
+      "at": "2026-12-03T14:03:11.402337+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:41370015": {
+      "status": "reject",
+      "reason": "妊娠糖尿病属慢病门诊管理人群，且为范围综述无统一量化对照，结论方向与常识一致（益生菌改善血糖炎症），无胜负换边或感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:11.494236+00:00"
+    },
+    "PMID:29300917": {
+      "status": "reject",
+      "reason": "本文为年度综述，无单一随机干预与可量化主结局，结论多为观察性关联与因果推断讨论，不满足非平凡信息结构的实证门槛",
+      "at": "2026-12-03T14:03:11.899298+00:00"
+    },
+    "PMID:37316800": {
+      "status": "reject",
+      "reason": "仅调查青少年对两种标签的主观看法与易懂度，无实际选餐或摄入结局，且“PACE比红绿灯更易懂”属常识可猜，不满足非平凡信息结构",
+      "at": "2026-12-03T14:03:12.054028+00:00"
+    },
+    "PMID:43030250": {
+      "status": "pass",
+      "cardId": "APO_EDD2381366",
+      "at": "2026-12-03T14:03:12.300252+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:31017680": {
+      "status": "pass",
+      "cardId": "APO_10C739F96F",
+      "at": "2026-12-03T14:03:12.303358+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:37497158": {
+      "status": "pass",
+      "cardId": "APO_80CD55FB28",
+      "at": "2026-12-03T14:03:12.476322+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:37462147": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499167+00:00"
+    },
+    "DOI:10.1249/01.mss.0000486678.81374.8b": {
+      "status": "pass",
+      "cardId": "APO_DF4EC220CB",
+      "at": "2026-12-03T14:03:12.828214+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:24508986": {
+      "status": "pass",
+      "cardId": "APO_4A9D05ACD6",
+      "at": "2026-12-03T14:03:12.834161+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:27616732": {
+      "status": "pass",
+      "cardId": "APO_9343EEBDF8",
+      "at": "2026-12-03T14:03:12.854776+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:40234866": {
+      "status": "reject",
+      "reason": "底层全为观察性研究，结论方向与已收录的周末集中运动与死亡风险条目同问题同向重复，且属常识可猜的‘动比不动好’，无胜负换边、感觉表现背离或平台边界等非平凡结构",
+      "at": "2026-12-03T14:03:12.980649+00:00"
+    },
+    "PMID:41369524": {
+      "status": "pass",
+      "cardId": "APO_0921A5C660",
+      "at": "2026-12-03T14:03:13.125030+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "DOI:10.1249/01.mss.0000686152.05282.42": {
+      "status": "reject",
+      "reason": "急性热水浸泡对脑血管反应性无改善，属阴性结果且组间差值微弱，无胜负换边、感觉与实测背离等非平凡结构，接近常识预期落空但无实质增量",
+      "at": "2026-12-03T14:03:13.186267+00:00"
+    },
+    "PMID:38888447": {
+      "status": "reject",
+      "reason": "属职业培训教育干预，结局为培训后测分数，非日常可感知健康结局；且组间仅前测校正后差异显著，未给出可定位的幅度或边界，接近常识预期",
+      "at": "2026-12-03T14:03:13.327608+00:00"
+    },
+    "PMID:37522750": {
+      "status": "pass",
+      "cardId": "APO_E5857E8BBD",
+      "at": "2026-12-03T14:03:13.372118+00:00",
+      "source": "x05_music_lyrics_ambient_binaural"
+    },
+    "PMID:32044615": {
+      "status": "pass",
+      "cardId": "APO_2F707741E9",
+      "at": "2026-12-03T14:03:13.683685+00:00",
+      "source": "x01_interleaved_spaced_illusion"
+    },
+    "PMID:41237761": {
+      "status": "pass",
+      "cardId": "APO_4158D6BBFE",
+      "at": "2026-12-03T14:03:13.904583+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:24353078": {
+      "status": "reject",
+      "reason": "pre_embed_dup(0.957)",
+      "at": "2026-12-03T14:03:13.922900+00:00"
+    },
+    "PMID:31414843": {
+      "status": "pass",
+      "cardId": "APO_FFC9191ED6",
+      "at": "2026-12-03T14:03:14.019899+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:42376338": {
+      "status": "pass",
+      "cardId": "APO_756768030C",
+      "at": "2026-12-03T14:03:14.475583+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "DOI:10.1002/hfm.20805": {
+      "status": "pass",
+      "cardId": "APO_1817AE380B",
+      "at": "2026-12-03T14:03:14.486031+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:38889104": {
+      "status": "reject",
+      "reason": "结局多为量表分数，组间差值未给出具体幅度，且与已收录颈痛训练类标题同问题同向重复，缺乏可定位的非平凡信息结构",
+      "at": "2026-12-03T14:03:14.558842+00:00"
+    },
+    "DOI:10.69930/jsi.v3i1.642": {
+      "status": "reject",
+      "reason": "结论属常识废话门（吃早餐→专注力好），且为横断面观察设计无法区分因果，相关强度弱（r=0.292），无任何非平凡信息结构",
+      "at": "2026-12-03T14:03:14.606345+00:00"
+    },
+    "DOI:10.1249/01.mss.0001161220.26940.27": {
+      "status": "reject",
+      "reason": "结论属常识可猜方向（练习有益），且加极简鞋与不加无组间差异，差值微弱无胜负换边或分离结构",
+      "at": "2026-12-03T14:03:14.608082+00:00"
+    },
+    "PMID:38843565": {
+      "status": "reject",
+      "reason": "结论属常识预期（胖人激素异常），且核心比较无显著差异，仅提示外部刺激影响，无清晰非平凡信息结构",
+      "at": "2026-12-03T14:03:14.726183+00:00"
+    },
+    "PMID:37243443": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:03:14.848891+00:00"
+    },
+    "PMID:38377479": {
+      "status": "pass",
+      "cardId": "APO_B4AA5F003B",
+      "at": "2026-12-03T14:03:15.023458+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:42851351": {
+      "status": "pass",
+      "cardId": "APO_E1153CC096",
+      "at": "2026-12-03T14:03:15.157022+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "DOI:10.1080/2314808x.2025.2503116": {
+      "status": "reject",
+      "reason": "动物实验，且结论方向属常识可猜（益生菌对抗高脂饮食代谢损伤），无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:15.201619+00:00"
+    },
+    "PMID:37708107": {
+      "status": "pass",
+      "cardId": "APO_7FC6250785",
+      "at": "2026-12-03T14:03:15.357678+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:37535313": {
+      "status": "pass",
+      "cardId": "APO_F9BD17A1F0",
+      "at": "2026-12-03T14:03:15.360843+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:39683610": {
+      "status": "pass",
+      "cardId": "APO_91A992F80A",
+      "at": "2026-12-03T14:03:15.565863+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:39564533": {
+      "status": "reject",
+      "reason": "这是EFSA对健康声称的官方评估意见，结论为不成立，属监管裁定而非新干预实证；且底层证据零散、效应孤立不可重复，无稳定可定位的非平凡结局结构",
+      "at": "2026-12-03T14:03:15.829350+00:00"
+    },
+    "DOI:10.4103/sjsm.sjsm_2_25": {
+      "status": "pass",
+      "cardId": "APO_54B1A9788E",
+      "at": "2026-12-03T14:03:16.358205+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "DOI:10.1096/fasebj.30.1_supplement.763.20": {
+      "status": "pass",
+      "cardId": "APO_1A36D34539",
+      "at": "2026-12-03T14:03:16.457872+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:41356824": {
+      "status": "pass",
+      "cardId": "APO_090697359F",
+      "at": "2026-12-03T14:03:16.463773+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:27339107": {
+      "status": "pass",
+      "cardId": "APO_90A0359A27",
+      "at": "2026-12-03T14:03:16.474979+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:31405799": {
+      "status": "pass",
+      "cardId": "APO_499E5A2A6D",
+      "at": "2026-12-03T14:03:16.595300+00:00",
+      "source": "x02_pretest_generation_error"
+    },
+    "PMID:9226355": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499170+00:00"
+    },
+    "PMID:2304407": {
+      "status": "pass",
+      "cardId": "APO_C0AF4DD5AF",
+      "at": "2026-12-03T14:03:16.788473+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:29966717": {
+      "status": "pass",
+      "cardId": "APO_E74AE88041",
+      "at": "2026-12-03T14:03:17.007300+00:00",
+      "source": "x01_interleaved_spaced_illusion"
+    },
+    "PMID:30789581": {
+      "status": "pass",
+      "cardId": "APO_8992DF2F30",
+      "at": "2026-12-03T14:03:17.099401+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:30836781": {
+      "status": "pass",
+      "cardId": "APO_BEFA10ADF3",
+      "at": "2026-12-03T14:03:17.157910+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:33587901": {
+      "status": "reject",
+      "reason": "结论属常识可猜方向且为阴性结果，蓝光镜片对眼疲劳无差异，无胜负换边、感觉与实测背离等非平凡结构；且与已收录屏幕亮度、护眼提醒等眼疲劳条目同域重复",
+      "at": "2026-12-03T14:03:17.490491+00:00"
+    },
+    "PMID:37859911": {
+      "status": "reject",
+      "reason": "结论属常识可猜方向（理疗改善上交叉综合征姿势与疼痛），且与已收录矫正操头前倾条目同问题同向重复，缺乏胜负换边、感觉表现背离等非平凡结构",
+      "at": "2026-12-03T14:03:17.569322+00:00"
+    },
+    "DOI:10.1249/01.mss.0000487178.61296.06": {
+      "status": "pass",
+      "cardId": "APO_E4BE92610A",
+      "at": "2026-12-03T14:03:17.632042+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "DOI:10.12816/0040109": {
+      "status": "reject",
+      "reason": "纯问卷调查人群知晓率，无干预无对照，结局是自报认知而非可感知健康结局，且属常识可猜的知晓度描述",
+      "at": "2026-12-03T14:03:17.634661+00:00"
+    },
+    "PMID:34669959": {
+      "status": "pass",
+      "cardId": "APO_2BDD0D6B35",
+      "at": "2026-12-03T14:03:18.194579+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:35574202": {
+      "status": "pass",
+      "cardId": "APO_B1A19C9703",
+      "at": "2026-12-03T14:03:18.199051+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "DOI:10.1017/s0029665120001196": {
+      "status": "reject",
+      "reason": "结论属常识可猜的“甜味剂没让人多吃”，且血糖与进食量均为阴性无差异，组间差值微弱，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:18.540606+00:00"
+    },
+    "DOI:10.4103/abhs.abhs_9_23": {
+      "status": "reject",
+      "reason": "致编辑信体例，非原始研究或系统评价；无独立样本量与效应估计；结论为常识性生活方式建议汇总，且与已收录左侧睡体位研究同向重复",
+      "at": "2026-12-03T14:03:18.553239+00:00"
+    },
+    "PMID:36346795": {
+      "status": "reject",
+      "reason": "结论方向与常识猜测一致（标签想让人少吃，实测没少吃），且效应量微弱、每笔约5千卡无实际意义；与已收录多条PACE标签点餐研究同问题同向重复",
+      "at": "2026-12-03T14:03:18.752040+00:00"
+    },
+    "PMID:38304338": {
+      "status": "reject",
+      "reason": "纯作物基因组组装与注释论文，无日常可感知的健康或行为结局，也不属于可对照干预；结论只是‘拼出高质量基因组’，属常识预期，不满足非平凡信息结构",
+      "at": "2026-12-03T14:03:18.926161+00:00"
+    },
+    "PMID:39068627": {
+      "status": "pass",
+      "cardId": "APO_EBFBF57347",
+      "at": "2026-12-03T14:03:19.059488+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:34194188": {
+      "status": "reject",
+      "reason": "结论为两种工具单次使用除菌斑效果相当，属常识可猜的“差不多”，且菌斑指数差值微弱，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:19.069520+00:00"
+    },
+    "DOI:10.1186/s13102-026-02055-3": {
+      "status": "pass",
+      "cardId": "APO_7098BD2642",
+      "at": "2026-12-03T14:03:19.096234+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:41252773": {
+      "status": "pass",
+      "cardId": "APO_288B6C5C5A",
+      "at": "2026-12-03T14:03:19.304692+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "DOI:10.5604/01.3001.0055.7639": {
+      "status": "reject",
+      "reason": "叙述性综述，无统一对照与量化结局，认知结果混杂且多为条件性获益，属机制与证据梳理而非可定位的非平凡对照结论",
+      "at": "2026-12-03T14:03:19.445854+00:00"
+    },
+    "PMID:31190975": {
+      "status": "pass",
+      "cardId": "APO_35C447C338",
+      "at": "2026-12-03T14:03:19.455745+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:40690774": {
+      "status": "pass",
+      "cardId": "APO_335F5F2672",
+      "at": "2026-12-03T14:03:19.685271+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:29110991": {
+      "status": "pass",
+      "cardId": "APO_752A7C30FD",
+      "at": "2026-12-03T14:03:19.974637+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:38281244": {
+      "status": "pass",
+      "cardId": "APO_2FC9B61E6E",
+      "at": "2026-12-03T14:03:20.074151+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "DOI:10.3928/19425864-20200922-01": {
+      "status": "pass",
+      "cardId": "APO_A020E50CFC",
+      "at": "2026-12-03T14:03:20.087707+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:38926135": {
+      "status": "reject",
+      "reason": "心理量表信效度验证论文，且为问卷开发初步测试，无日常可感知结局，属明确排除类型",
+      "at": "2026-12-03T14:03:20.137188+00:00"
+    },
+    "PMID:32840074": {
+      "status": "pass",
+      "cardId": "APO_E1C2176F11",
+      "at": "2026-12-03T14:03:20.368355+00:00",
+      "source": "x05_music_lyrics_ambient_binaural"
+    },
+    "PMID:42375618": {
+      "status": "reject",
+      "reason": "结论符合常识预期（补水无效），且样本仅13人、无显著差异，属于验证性阴性结果，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:20.397838+00:00"
+    },
+    "PMID:39185289": {
+      "status": "pass",
+      "cardId": "APO_A60FAB1D0C",
+      "at": "2026-12-03T14:03:20.629756+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "DOI:10.62486/pod2025166": {
+      "status": "pass",
+      "cardId": "APO_9EB2E0E594",
+      "at": "2026-12-03T14:03:20.760752+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:40581182": {
+      "status": "pass",
+      "cardId": "APO_9A02F77348",
+      "at": "2026-12-03T14:03:20.800798+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:33906239": {
+      "status": "pass",
+      "cardId": "APO_0870D928A6",
+      "at": "2026-12-03T14:03:20.822629+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:31742666": {
+      "status": "reject",
+      "reason": "结论为增加站立行走并未改善肌肉骨骼症状，属常识可猜的阴性结果，且各结局组间差值微弱、证据质量低，无胜负换边或感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:21.533805+00:00"
+    },
+    "PMID:41014198": {
+      "status": "pass",
+      "cardId": "APO_FF76BFCAC8",
+      "at": "2026-12-03T14:03:21.538197+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:29951037": {
+      "status": "reject",
+      "reason": "结局为胰多肽、饥饿素等生僻激素指标，无日常可感知结局；激素差异仅1.1倍且与进食量无关，属微弱差异；且结论为‘未出现典型头相反应’的阴性结果，普通人凭常识即可猜到‘嚼和甜不会明显改变激素’",
+      "at": "2026-12-03T14:03:22.016071+00:00"
+    },
+    "DOI:10.1249/01.mss.0000982412.90733.1f": {
+      "status": "pass",
+      "cardId": "APO_71B9528DC9",
+      "at": "2026-12-03T14:03:22.049568+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:30706488": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:03:22.117885+00:00"
+    },
+    "DOI:10.1016/j.afres.2022.100101": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499173+00:00"
+    },
+    "PMID:42714767": {
+      "status": "reject",
+      "reason": "整体效应量SMD=0.195属微弱差值，且结论方向与已有咖啡因口香糖系列标题同向重复，缺乏胜负换边或感觉实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:22.273990+00:00"
+    },
+    "PMID:14561278": {
+      "status": "pass",
+      "cardId": "APO_1C90A96AD9",
+      "at": "2026-12-03T14:03:22.300658+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:37844692": {
+      "status": "pass",
+      "cardId": "APO_1555911AD2",
+      "at": "2026-12-03T14:03:22.334965+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:30615489": {
+      "status": "pass",
+      "cardId": "APO_7DF7F94AE0",
+      "at": "2026-12-03T14:03:22.437718+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:36819550": {
+      "status": "reject",
+      "reason": "动物药代动力学研究，无日常可感知结局，属纯生僻化验指标类，按规则一票否决",
+      "at": "2026-12-03T14:03:22.782161+00:00"
+    },
+    "PMID:37022527": {
+      "status": "reject",
+      "reason": "组间差值微弱（菌斑54.96%对52.98%、出血12.96%对8.33%），且与已收录冲牙器/牙缝刷/牙线口腔标题同问题同向重复，属常识可猜的牙线略优",
+      "at": "2026-12-03T14:03:22.825674+00:00"
+    },
+    "PMID:28228418": {
+      "status": "pass",
+      "cardId": "APO_4B1F39DD71",
+      "at": "2026-12-03T14:03:22.973341+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:40772837": {
+      "status": "reject",
+      "reason": "核心结局为两组最大摄氧量与血指标均无差异，属阴性可行性试验，缺乏胜负换边、感觉与实测背离等非平凡结构，且与已收录运动零食提升有氧体能条目同问题反向重复",
+      "at": "2026-12-03T14:03:23.068690+00:00"
+    },
+    "PMID:27274108": {
+      "status": "pass",
+      "cardId": "APO_31C95324EF",
+      "at": "2026-12-03T14:03:23.131684+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:28538327": {
+      "status": "pass",
+      "cardId": "APO_8BCE5DFAA2",
+      "at": "2026-12-03T14:03:23.522074+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:39252483": {
+      "status": "reject",
+      "reason": "心理量表信效度验证论文，属明确排除类型；且无日常可感知结局，仅报告量表结构拟合指标",
+      "at": "2026-12-03T14:03:23.905050+00:00"
+    },
+    "PMID:31208031": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499176+00:00"
+    },
+    "PMID:31834224": {
+      "status": "reject",
+      "reason": "原文为神经物理治疗年会海报摘要汇编，包含数十项异质研究（个案、信效度、系统评价混杂），无统一干预与结局，无法提取单一对照结论；且多数为帕金森/卒中/脑外伤等住院康复与量表信效度类，属排除范围",
+      "at": "2026-12-03T14:03:23.978005+00:00"
+    },
+    "PMID:40988995": {
+      "status": "pass",
+      "cardId": "APO_7A21900BF4",
+      "at": "2026-12-03T14:03:24.184075+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "PMID:29115188": {
+      "status": "reject",
+      "reason": "结论符合常识预期（换姿势减轻不适），且效应量微弱（SMD -0.23，10点量表约降0.3-0.5分），未达日常可感知差异；同时与已收录升降桌相关标题同向重复",
+      "at": "2026-12-03T14:03:24.267180+00:00"
+    },
+    "PMID:38446400": {
+      "status": "pass",
+      "cardId": "APO_A2B4B7FAF4",
+      "at": "2026-12-03T14:03:24.390283+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:29865169": {
+      "status": "pass",
+      "cardId": "APO_2A6140AE90",
+      "at": "2026-12-03T14:03:24.420388+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:31334564": {
+      "status": "reject",
+      "reason": "结论是加休息对疼痛和生产力都没明显作用，属常识可猜的阴性结果，且各结局组间差值微弱、样本极小，无胜负换边或感觉与实测分离等非平凡结构",
+      "at": "2026-12-03T14:03:24.634541+00:00"
+    },
+    "PMID:34920396": {
+      "status": "reject",
+      "reason": "无对照组的前后测设计，结论即常识预期（鼓励运动则活动增、情绪好），且属心理量表与慢病门诊管理范畴，不满足非平凡信息结构",
+      "at": "2026-12-03T14:03:24.693222+00:00"
+    },
+    "PMID:41978202": {
+      "status": "pass",
+      "cardId": "APO_81A93E3B47",
+      "at": "2026-12-03T14:03:24.901628+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:25790388": {
+      "status": "reject",
+      "reason": "结论就是标热量让人略少点，属常识可猜；且餐厅公平对照下差值微弱不显著，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:25.009904+00:00"
+    },
+    "DOI:10.31579/2641-8975/004": {
+      "status": "pass",
+      "cardId": "APO_EF753E8EED",
+      "at": "2026-12-03T14:03:25.060786+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:34418076": {
+      "status": "reject",
+      "reason": "社论综述，无原始干预数据，无日常可感知结局的量化对比；核心结论是'益生菌可能有前途'，属常识性推测，且未提供可定位的非平凡信息结构",
+      "at": "2026-12-03T14:03:25.183693+00:00"
+    },
+    "DOI:10.1249/01.mss.0000763228.09975.cb": {
+      "status": "pass",
+      "cardId": "APO_CAA1DB9982",
+      "at": "2026-12-03T14:03:25.185516+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:42591203": {
+      "status": "reject",
+      "reason": "结论落在'可能小幅提升力量、肌耐力证据不稳、无法按剂量年龄负荷给建议'，属常识方向的小幅增益且证据确定性低、无稳定可定位边界或结局分离，与已有咖啡因力量耐力条目同向重复",
+      "at": "2026-12-03T14:03:25.957551+00:00"
+    },
+    "PMID:37480898": {
+      "status": "pass",
+      "cardId": "APO_D95E205B6D",
+      "at": "2026-12-03T14:03:25.988132+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:38542677": {
+      "status": "reject",
+      "reason": "样本仅12人，认知效应量极小（0.163），运动表现无变化，结论接近常识预期且无日常可感知结局",
+      "at": "2026-12-03T14:03:26.054991+00:00"
+    },
+    "PMID:41900537": {
+      "status": "pass",
+      "cardId": "APO_A563230D20",
+      "at": "2026-12-03T14:03:26.108701+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:30901372": {
+      "status": "pass",
+      "cardId": "APO_42B30460C4",
+      "at": "2026-12-03T14:03:26.259277+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:28763712": {
+      "status": "pass",
+      "cardId": "APO_8022E4532E",
+      "at": "2026-12-03T14:03:26.369769+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:39486607": {
+      "status": "reject",
+      "reason": "力竭时间提升的效应量极小(d=-0.19)，且结论方向与已有冷预冷类标题同向重复，属常识可猜的‘降温更好’",
+      "at": "2026-12-03T14:03:26.456665+00:00"
+    },
+    "PMID:40057865": {
+      "status": "pass",
+      "cardId": "APO_D3CDBDE1F5",
+      "at": "2026-12-03T14:03:26.470389+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:27657117": {
+      "status": "pass",
+      "cardId": "APO_7B0898E59E",
+      "at": "2026-12-03T14:03:26.716387+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:38732503": {
+      "status": "pass",
+      "cardId": "APO_7D21A429FA",
+      "at": "2026-12-03T14:03:26.772666+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:28643134": {
+      "status": "pass",
+      "cardId": "APO_FF0D9814BF",
+      "at": "2026-12-03T14:03:26.941156+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:37802519": {
+      "status": "pass",
+      "cardId": "APO_684D20A09A",
+      "at": "2026-12-03T14:03:27.043890+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "DOI:10.1249/01.mss.0000517952.62971.6a": {
+      "status": "pass",
+      "cardId": "APO_2E4584A01C",
+      "at": "2026-12-03T14:03:27.152122+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:26735316": {
+      "status": "reject",
+      "reason": "结论符合常识预期，且与已收录升降桌颈肩痛条目同向重复，未提供非平凡信息结构",
+      "at": "2026-12-03T14:03:27.165742+00:00"
+    },
+    "PMID:34870115": {
+      "status": "reject",
+      "reason": "两组头前倾角度与失能均改善且组间未拉开，仅疼痛与FEV1组间有差异，属常规预期方向；样本仅32人、差值微弱，且与已收录颈肩训练减痛条目同向重复",
+      "at": "2026-12-03T14:03:27.603571+00:00"
+    },
+    "PMID:29767425": {
+      "status": "pass",
+      "cardId": "APO_B6A054AEBF",
+      "at": "2026-12-03T14:03:27.740483+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:25995049": {
+      "status": "pass",
+      "cardId": "APO_F290519756",
+      "at": "2026-12-03T14:03:27.960914+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "DOI:10.7600/jpfsm.2026.1508": {
+      "status": "pass",
+      "cardId": "APO_146A0D366D",
+      "at": "2026-12-03T14:03:28.068804+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:39485353": {
+      "status": "reject",
+      "reason": "结论属于常识可猜范围，且组间体重差值仅1.37至1.85公斤，未达临床重要阈值，与已收录限时进食减重标题同向重复",
+      "at": "2026-12-03T14:03:28.108432+00:00"
+    },
+    "PMID:42500255": {
+      "status": "reject",
+      "reason": "deterministic_mcid_gate: weak_headline_phrase(小幅提升)",
+      "at": "2026-12-03T14:03:28.235874+00:00"
+    },
+    "DOI:10.1093/cdn/nzab054_043": {
+      "status": "reject",
+      "reason": "仅6人试点，多样性上升未达统计显著，属可行性探索，无稳定可感知结局，且与已收录发酵食品调菌群方向重复",
+      "at": "2026-12-03T14:03:28.373253+00:00"
+    },
+    "PMID:36150753": {
+      "status": "pass",
+      "cardId": "APO_1C7EE6875F",
+      "at": "2026-12-03T14:03:28.465451+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:41470776": {
+      "status": "pass",
+      "cardId": "APO_1EBDD348A1",
+      "at": "2026-12-03T14:03:28.688724+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:35272937": {
+      "status": "pass",
+      "cardId": "APO_C7AFCAAEF0",
+      "at": "2026-12-03T14:03:28.706900+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:36090126": {
+      "status": "pass",
+      "cardId": "APO_6BC4D44026",
+      "at": "2026-12-03T14:03:28.963034+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:41683264": {
+      "status": "reject",
+      "reason": "结论为补剂无效，属于常识可猜的阴性结果，且与已收录酸樱桃补剂助恢复标题同向重复，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:29.003718+00:00"
+    },
+    "PMID:37777289": {
+      "status": "pass",
+      "cardId": "APO_3CF66B29C7",
+      "at": "2026-12-03T14:03:29.265297+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:15129407": {
+      "status": "reject",
+      "reason": "属于心理量表/问卷信效度验证论文，且为方法学测量属性研究，无日常可感知干预结局，按规则一票否决",
+      "at": "2026-12-03T14:03:29.626284+00:00"
+    },
+    "PMID:29534507": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:03:29.734526+00:00"
+    },
+    "PMID:37022965": {
+      "status": "reject",
+      "reason": "结局为波反射幅度等中心血流动力学指标，属生僻化验/机制指标，无日常可感知结局；且组间无差异，仅时间主效应微弱。",
+      "at": "2026-12-03T14:03:30.152349+00:00"
+    },
+    "PMID:38681143": {
+      "status": "reject",
+      "reason": "样本仅12名精英蹼泳运动员，跳跃高度差约0.9厘米、酸痛差8毫米，组间差值微弱，且结论方向与常识猜测一致，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:30.153667+00:00"
+    },
+    "PMID:35664117": {
+      "status": "reject",
+      "reason": "结论符合常识预期（写计划改善行为），且效应量微弱（SMD约0.24-0.25），未达最小临床重要差异，无反转或分离结构",
+      "at": "2026-12-03T14:03:30.400926+00:00"
+    },
+    "PMID:33845880": {
+      "status": "pass",
+      "cardId": "APO_1C2969316C",
+      "at": "2026-12-03T14:03:30.406054+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:29152256": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:03:30.457160+00:00"
+    },
+    "PMID:36087576": {
+      "status": "pass",
+      "cardId": "APO_6D84A8C327",
+      "at": "2026-12-03T14:03:30.521162+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:37037458": {
+      "status": "reject",
+      "reason": "结论为干预组各项主观状态均无显著变化，属常识可猜的“没变/没坏处”，且唯一显著差异是对照组疲劳下降，方向与干预预期相反却无实质增量，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:30.596587+00:00"
+    },
+    "PMID:35405931": {
+      "status": "pass",
+      "cardId": "APO_B3FAB3F148",
+      "at": "2026-12-03T14:03:30.651118+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "DOI:10.1136/bjsports-2014-093494.64": {
+      "status": "reject",
+      "reason": "结局是实验室跳落任务的关节力矩与角度等生物力学替代指标，无日常可感知结局（实际受伤），且组间差异幅度小、方向分散，属机制类替代终点研究",
+      "at": "2026-12-03T14:03:30.686710+00:00"
+    },
+    "PMID:43024191": {
+      "status": "reject",
+      "reason": "底层全为观察性患病率与危险因素汇总，无随机对照；结论基本是常识方向（用屏多、光线差、屏幕亮、不休息则眼疲劳多），且用屏时长与风险不呈单调关系属横断面混杂，不构成可定位的非平凡增量",
+      "at": "2026-12-03T14:03:30.778810+00:00"
+    },
+    "PMID:36997485": {
+      "status": "pass",
+      "cardId": "APO_A0AF732FE5",
+      "at": "2026-12-03T14:03:30.796963+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:28103638": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499179+00:00"
+    },
+    "PMID:41392266": {
+      "status": "reject",
+      "reason": "动物高脂模型机制研究，结局为血脂炎症等化验指标，无日常可感知结局；且改善幅度偏小（LDL降9.5%、ALP降3.4%），属常识可猜方向",
+      "at": "2026-12-03T14:03:31.486466+00:00"
+    },
+    "PMID:25049139": {
+      "status": "pass",
+      "cardId": "APO_F91A65085E",
+      "at": "2026-12-03T14:03:31.514845+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:42884730": {
+      "status": "pass",
+      "cardId": "APO_08CD5C93A1",
+      "at": "2026-12-03T14:03:31.687613+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:40335666": {
+      "status": "pass",
+      "cardId": "APO_76188B78C7",
+      "at": "2026-12-03T14:03:31.955063+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:42926218": {
+      "status": "pass",
+      "cardId": "APO_2F7DF6A54A",
+      "at": "2026-12-03T14:03:32.084046+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:25924708": {
+      "status": "reject",
+      "reason": "该文为已撤稿的Cochrane综述，无可采信结果；且主题与已收录多条补锌治感冒标题同问题重复",
+      "at": "2026-12-03T14:03:32.256423+00:00"
+    },
+    "PMID:35323077": {
+      "status": "reject",
+      "reason": "急性单次热水浸泡在2型糖尿病人群中所有心脏代谢结局均无变化，属阴性结果且组间差值微弱，无胜负换边或结局分离的非平凡结构",
+      "at": "2026-12-03T14:03:32.437291+00:00"
+    },
+    "PMID:34797439": {
+      "status": "pass",
+      "cardId": "APO_808DF8A1BF",
+      "at": "2026-12-03T14:03:32.534668+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:32646746": {
+      "status": "pass",
+      "cardId": "APO_E77B73B63D",
+      "at": "2026-12-03T14:03:32.609876+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:29535588": {
+      "status": "pass",
+      "cardId": "APO_BB97FCD838",
+      "at": "2026-12-03T14:03:32.612584+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:34013839": {
+      "status": "reject",
+      "reason": "样本仅10人，所有结局均无差异，属阴性小样本，无胜负换边、无感觉与实测分离、无可定位边界，不满足非平凡信息结构",
+      "at": "2026-12-03T14:03:32.624183+00:00"
+    },
+    "PMID:36740954": {
+      "status": "pass",
+      "cardId": "APO_A7BD51E5BD",
+      "at": "2026-12-03T14:03:32.688433+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:32101792": {
+      "status": "pass",
+      "cardId": "APO_A4D3B693AD",
+      "at": "2026-12-03T14:03:32.800129+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:25455115": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499182+00:00"
+    },
+    "PMID:34843301": {
+      "status": "pass",
+      "cardId": "APO_C3E942B6A7",
+      "at": "2026-12-03T14:03:33.094044+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:38999288": {
+      "status": "reject",
+      "reason": "结论符合常识预期（加湿缓解干眼），且样本量小、组间差值未达临床重要阈值，无显著非平凡信息结构",
+      "at": "2026-12-03T14:03:33.416669+00:00"
+    },
+    "PMID:29494476": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:03:33.450207+00:00"
+    },
+    "PMID:35115309": {
+      "status": "pass",
+      "cardId": "APO_8C4041BF54",
+      "at": "2026-12-03T14:03:33.928543+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:38089630": {
+      "status": "pass",
+      "cardId": "APO_4F9EDDE6B4",
+      "at": "2026-12-03T14:03:34.127979+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:28939263": {
+      "status": "pass",
+      "cardId": "APO_313662E403",
+      "at": "2026-12-03T14:03:34.207280+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:24139860": {
+      "status": "pass",
+      "cardId": "APO_C9D5885096",
+      "at": "2026-12-03T14:03:34.248575+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:40573107": {
+      "status": "pass",
+      "cardId": "APO_E975E3C412",
+      "at": "2026-12-03T14:03:34.410911+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:31484331": {
+      "status": "pass",
+      "cardId": "APO_6B023CB2E2",
+      "at": "2026-12-03T14:03:34.434903+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:35653966": {
+      "status": "pass",
+      "cardId": "APO_8D1F5CBB99",
+      "at": "2026-12-03T14:03:34.554656+00:00",
+      "source": "x21_collagen_cherry_curcumin_bicarb"
+    },
+    "PMID:32950645": {
+      "status": "reject",
+      "reason": "仅为试验方案与原理说明，无任何结果数据；且属儿童肥胖家庭行为治疗，涉及临床体重管理",
+      "at": "2026-12-03T14:03:34.639013+00:00"
+    },
+    "PMID:29520910": {
+      "status": "pass",
+      "cardId": "APO_050EFDA6D8",
+      "at": "2026-12-03T14:03:34.737434+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:25940230": {
+      "status": "pass",
+      "cardId": "APO_B01B571136",
+      "at": "2026-12-03T14:03:34.790267+00:00",
+      "source": "x16_fermented_microbiome_diet"
+    },
+    "PMID:38666339": {
+      "status": "reject",
+      "reason": "结论停留在“适量咖啡因可能有益、剂量和习惯会影响效果”的常识层面，没有可定位的胜负换边、感觉与实测背离或明确边界，且与已收录多条咖啡因耐力力量标题同向重复",
+      "at": "2026-12-03T14:03:34.796154+00:00"
+    },
+    "PMID:42582257": {
+      "status": "reject",
+      "reason": "结论是两种蛋白补剂效果相当，属于常识可猜的“差不多”，且样本仅9人、急性交叉试验、组间无实质差异，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:34.900917+00:00"
+    },
+    "PMID:31343276": {
+      "status": "pass",
+      "cardId": "APO_410DD1C0B4",
+      "at": "2026-12-03T14:03:35.180490+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:40490316": {
+      "status": "pass",
+      "cardId": "APO_9456D1EB4C",
+      "at": "2026-12-03T14:03:35.741040+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:35708700": {
+      "status": "reject",
+      "reason": "结局为血管剪切率这类无日常可感知的机制指标，且组间差异微弱（仅40分钟时略高），不符合可感知结局与差值门槛",
+      "at": "2026-12-03T14:03:35.780422+00:00"
+    },
+    "PMID:27653453": {
+      "status": "pass",
+      "cardId": "APO_6D90F30CB5",
+      "at": "2026-12-03T14:03:35.925524+00:00",
+      "source": "x28_downhill_descending_eccentric"
+    },
+    "PMID:28936703": {
+      "status": "pass",
+      "cardId": "APO_9374D7CA96",
+      "at": "2026-12-03T14:03:36.028060+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:35742582": {
+      "status": "pass",
+      "cardId": "APO_8F576A438E",
+      "at": "2026-12-03T14:03:36.123711+00:00",
+      "source": "x08_selftalk_ifthen_friction"
+    },
+    "PMID:26132895": {
+      "status": "reject",
+      "reason": "结论为阴性且与已收录糖水漱口系列同问题同向重复，属常识可猜的“没差别”，无非平凡信息结构",
+      "at": "2026-12-03T14:03:36.155446+00:00"
+    },
+    "PMID:30604111": {
+      "status": "reject",
+      "reason": "结论符合常识预期（电子书略差于纸质书），且组间差异微弱、仅个别症状显著，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:36.247626+00:00"
+    },
+    "PMID:24847666": {
+      "status": "pass",
+      "cardId": "APO_6D4FBE3C90",
+      "at": "2026-12-03T14:03:36.532489+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:42356348": {
+      "status": "pass",
+      "cardId": "APO_821920B6CF",
+      "at": "2026-12-03T14:03:36.537737+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:35391580": {
+      "status": "pass",
+      "cardId": "APO_D1B47AE3B9",
+      "at": "2026-12-03T14:03:36.585165+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:33900322": {
+      "status": "pass",
+      "cardId": "APO_E4068A52A2",
+      "at": "2026-12-03T14:03:36.712039+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:28733151": {
+      "status": "reject",
+      "reason": "结论方向符合常识预期（嚼口香糖压饿少吃），且午餐实际少吃仅68千卡、组间差值微弱，未构成非平凡信息结构",
+      "at": "2026-12-03T14:03:36.742706+00:00"
+    },
+    "PMID:26551924": {
+      "status": "pass",
+      "cardId": "APO_F211DC4034",
+      "at": "2026-12-03T14:03:36.945993+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:35128941": {
+      "status": "pass",
+      "cardId": "APO_78105AEA51",
+      "at": "2026-12-03T14:03:36.969180+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:24829485": {
+      "status": "reject",
+      "reason": "与已收录「两种地中海饮食心血管事件都少三成，加橄榄油组新发糖尿病少四成，加坚果组没降」同问题同向重复",
+      "at": "2026-12-03T14:03:37.155458+00:00"
+    },
+    "PMID:38485059": {
+      "status": "reject",
+      "reason": "结论是餐具大小对进食量无影响，属于常识可猜的零结果，且组间差值微弱（早餐差0.4千卡），无分离或换边等非平凡结构",
+      "at": "2026-12-03T14:03:37.730160+00:00"
+    },
+    "PMID:20215901": {
+      "status": "reject",
+      "reason": "validation_failed: enAbstract contains raw HTML/XML tags",
+      "at": "2026-12-03T14:03:37.976134+00:00"
+    },
+    "DOI:10.1249/01.mss.0001160264.25977.42": {
+      "status": "pass",
+      "cardId": "APO_55F474DA23",
+      "at": "2026-12-03T14:03:37.999162+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:37803106": {
+      "status": "pass",
+      "cardId": "APO_CA0BCB530A",
+      "at": "2026-12-03T14:03:38.006981+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:36643977": {
+      "status": "reject",
+      "reason": "pre_embed_dup(0.918)",
+      "at": "2026-12-03T14:03:38.036222+00:00"
+    },
+    "PMID:35394616": {
+      "status": "reject",
+      "reason": "结局指标为血乳酸等生化指标，无日常可感知结局；且表现指标均无显著差异，属于组间差值微弱",
+      "at": "2026-12-03T14:03:38.159367+00:00"
+    },
+    "PMID:38758503": {
+      "status": "reject",
+      "reason": "压力自评与安慰剂组几乎同幅下降（17.98% vs 17.88%），组间无差异，属常识可猜的放松补剂方向；仅浅睡与反应时的小幅差异且样本仅30人，差值微弱",
+      "at": "2026-12-03T14:03:38.168990+00:00"
+    },
+    "PMID:33866630": {
+      "status": "pass",
+      "cardId": "APO_146FE3F75A",
+      "at": "2026-12-03T14:03:38.273567+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:35014192": {
+      "status": "pass",
+      "cardId": "APO_A499B52304",
+      "at": "2026-12-03T14:03:38.354050+00:00",
+      "source": "x22_melatonin_zinc_oral_hygiene"
+    },
+    "PMID:26452206": {
+      "status": "pass",
+      "cardId": "APO_86DB239E74",
+      "at": "2026-12-03T14:03:38.459613+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:27379953": {
+      "status": "reject",
+      "reason": "结论是浓度无剂量反应且糖水漱口不优于安慰剂，属常识可猜的阴性结果，且与已收录多条糖水漱口耐力标题同问题同向重复，组间差异微弱",
+      "at": "2026-12-03T14:03:38.651054+00:00"
+    },
+    "PMID:39325719": {
+      "status": "pass",
+      "cardId": "APO_69AB253599",
+      "at": "2026-12-03T14:03:38.683478+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:29959448": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:03:38.717975+00:00"
+    },
+    "PMID:28719766": {
+      "status": "reject",
+      "reason": "结论符合常识预期方向但差值微弱且无日常可感知结局，站坐耗能差异可忽略，属常识废话门",
+      "at": "2026-12-03T14:03:38.765664+00:00"
+    },
+    "PMID:36394843": {
+      "status": "reject",
+      "reason": "一期健康人安全性/药代动力学研究，结局为耐受性与全身暴露，无日常可感知的疗效结局，且属处方药早期试验，按规则一票否决",
+      "at": "2026-12-03T14:03:39.105162+00:00"
+    },
+    "PMID:35799408": {
+      "status": "reject",
+      "reason": "两组仅26人，疼痛与失能无差异，仅颈椎两个方向活动度有差异，属微弱差异且与已有颈痛训练类标题同向重复，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:39.475497+00:00"
+    },
+    "PMID:33600287": {
+      "status": "reject",
+      "reason": "血管扩张差值仅1.10%属微弱，且核心机制（口腔硝酸盐转亚硝酸盐）与认知情绪结局均无变化，结论接近常识预期落空，缺乏可定位的非平凡信息结构",
+      "at": "2026-12-03T14:03:39.577435+00:00"
+    },
+    "PMID:41211687": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499185+00:00"
+    },
+    "PMID:36191669": {
+      "status": "pass",
+      "cardId": "APO_0B44BF9B18",
+      "at": "2026-12-03T14:03:39.807811+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:38031258": {
+      "status": "reject",
+      "reason": "住院患者防跌倒多干预属住院管理场景，且结论符合常识预期（多措施防跌倒→跌倒减少），无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:39.928134+00:00"
+    },
+    "PMID:35536449": {
+      "status": "pass",
+      "cardId": "APO_C6F5FD216D",
+      "at": "2026-12-03T14:03:40.026962+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "DOI:10.1249/01.mss.0001058124.88758.8e": {
+      "status": "pass",
+      "cardId": "APO_A5FBD65053",
+      "at": "2026-12-03T14:03:40.069829+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:37742826": {
+      "status": "reject",
+      "reason": "结论为常见做法在公平对照下无差异，属常识可猜的“没差”，且无胜负换边、感觉与实测背离等非平凡结构；组间无差异亦无日常可感知增量",
+      "at": "2026-12-03T14:03:40.107462+00:00"
+    },
+    "PMID:35805647": {
+      "status": "pass",
+      "cardId": "APO_F1D3F8BFE2",
+      "at": "2026-12-03T14:03:40.125846+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:23954409": {
+      "status": "pass",
+      "cardId": "APO_E59CB1D763",
+      "at": "2026-12-03T14:03:40.358928+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:40731803": {
+      "status": "pass",
+      "cardId": "APO_2E03090AAC",
+      "at": "2026-12-03T14:03:40.609587+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:27110224": {
+      "status": "reject",
+      "reason": "与已收录糖水漱口耐力计时赛多条同问题同向重复，且本篇漱口组与安慰剂无差异属阴性结果，无新的非平凡信息结构",
+      "at": "2026-12-03T14:03:40.632605+00:00"
+    },
+    "PMID:37611200": {
+      "status": "pass",
+      "cardId": "APO_A936AEEFBC",
+      "at": "2026-12-03T14:03:40.716777+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:35279020": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:03:40.748480+00:00"
+    },
+    "PMID:33090910": {
+      "status": "pass",
+      "cardId": "APO_D4FAAAA41A",
+      "at": "2026-12-03T14:03:41.046614+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:42713248": {
+      "status": "pass",
+      "cardId": "APO_A8320FD71F",
+      "at": "2026-12-03T14:03:41.164093+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:35264713": {
+      "status": "reject",
+      "reason": "结局为颈痛与头前倾，属常规康复干预，且真正差异仅落在呼吸模式类指标，颈痛与姿势无组间优势，接近常识预期且差值不突出",
+      "at": "2026-12-03T14:03:41.622204+00:00"
+    },
+    "PMID:25697893": {
+      "status": "pass",
+      "cardId": "APO_34DC5DAC0A",
+      "at": "2026-12-03T14:03:41.675779+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "PMID:42553572": {
+      "status": "pass",
+      "cardId": "APO_7043AAEC3F",
+      "at": "2026-12-03T14:03:41.754926+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:36641713": {
+      "status": "reject",
+      "reason": "结论为摆腿装置不影响认知测试成绩，属常识可猜的“无差别”结果，且主观指标均未显著、组间差值微弱，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:41.869502+00:00"
+    },
+    "PMID:41144975": {
+      "status": "pass",
+      "cardId": "APO_626BDAA7A0",
+      "at": "2026-12-03T14:03:41.875224+00:00",
+      "source": "x16_fermented_microbiome_diet"
+    },
+    "PMID:31321428": {
+      "status": "pass",
+      "cardId": "APO_92240D879C",
+      "at": "2026-12-03T14:03:41.913644+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:38198492": {
+      "status": "pass",
+      "cardId": "APO_BEE3420908",
+      "at": "2026-12-03T14:03:42.013027+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "DOI:10.1249/01.mss.0000680672.49913.c4": {
+      "status": "pass",
+      "cardId": "APO_EE0589D8A0",
+      "at": "2026-12-03T14:03:42.253535+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:25040672": {
+      "status": "reject",
+      "reason": "结论属于常识可猜方向且效应微弱（标准化差值仅-0.18、置信区间跨零），与已收录的餐具份量呈现类标题同问题同向重复，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:42.452794+00:00"
+    },
+    "PMID:38692130": {
+      "status": "pass",
+      "cardId": "APO_B59D7F6804",
+      "at": "2026-12-03T14:03:42.578677+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:42410082": {
+      "status": "pass",
+      "cardId": "APO_3517190333",
+      "at": "2026-12-03T14:03:42.671769+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:33657450": {
+      "status": "reject",
+      "reason": "健康人神经递质磁共振波谱指标，无日常可感知结局，且仅海马谷氨酸比值小幅下降，属生僻化验指标无实用结局",
+      "at": "2026-12-03T14:03:42.707848+00:00"
+    },
+    "PMID:33707989": {
+      "status": "reject",
+      "reason": "结局为阴性且无任何非平凡信息结构，属常识预期的降温无效；样本仅10人，认知成绩无差异，缺乏胜负换边、感觉与实测背离或结局分离等放行条件",
+      "at": "2026-12-03T14:03:42.799949+00:00"
+    },
+    "PMID:26635634": {
+      "status": "reject",
+      "reason": "结论为糖水漱口在高温下无提升，属阴性结果且与已有糖水漱口系列同向重复，无非平凡信息结构",
+      "at": "2026-12-03T14:03:43.311444+00:00"
+    },
+    "PMID:33543604": {
+      "status": "reject",
+      "reason": "观察性队列，自报爬楼层数，效应幅度小且作者明确提示易受残余混杂影响，结论接近常识且无日常可感知的硬结局分离",
+      "at": "2026-12-03T14:03:43.350209+00:00"
+    },
+    "PMID:35010348": {
+      "status": "pass",
+      "cardId": "APO_6AB6175EEC",
+      "at": "2026-12-03T14:03:43.476275+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:30971276": {
+      "status": "pass",
+      "cardId": "APO_A25C6AD78B",
+      "at": "2026-12-03T14:03:43.727758+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:31557874": {
+      "status": "pass",
+      "cardId": "APO_2B69F7B93B",
+      "at": "2026-12-03T14:03:43.796072+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:29233164": {
+      "status": "pass",
+      "cardId": "APO_F7C06BE402",
+      "at": "2026-12-03T14:03:43.814100+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:27538497": {
+      "status": "pass",
+      "cardId": "APO_91F3B5C516",
+      "at": "2026-12-03T14:03:43.859092+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "PMID:25819704": {
+      "status": "reject",
+      "reason": "结论方向符合常识预期（光脚/极简鞋更省氧），且效应量小、与已收录标题同问题同向重复（如厚底鞋省力但成绩没变、极简鞋省力但疲劳后无差别），缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:43.859755+00:00"
+    },
+    "PMID:35773354": {
+      "status": "pass",
+      "cardId": "APO_64B4C40B8E",
+      "at": "2026-12-03T14:03:43.944674+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:36235798": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:03:44.081230+00:00"
+    },
+    "PMID:28284879": {
+      "status": "pass",
+      "cardId": "APO_C101D3E9A7",
+      "at": "2026-12-03T14:03:44.300202+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:31080591": {
+      "status": "reject",
+      "reason": "post_offscope_clinical_or_psychometric_filter",
+      "at": "2026-12-03T14:03:44.410124+00:00"
+    },
+    "PMID:33521029": {
+      "status": "reject",
+      "reason": "纯算法/设备测量精度验证，无日常可感知健康结局，且属工具误差比较，不满足非平凡信息结构",
+      "at": "2026-12-03T14:03:44.640182+00:00"
+    },
+    "PMID:30997499": {
+      "status": "pass",
+      "cardId": "APO_3F996B55F2",
+      "at": "2026-12-03T14:03:44.656810+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:37801460": {
+      "status": "reject",
+      "reason": "结论属常识可猜（含适应原食物让人感觉更好），且主要结局为心理量表分数变化，组间差值小，无日常可感知硬结局",
+      "at": "2026-12-03T14:03:44.799320+00:00"
+    },
+    "PMID:36672947": {
+      "status": "reject",
+      "reason": "结论方向符合常识预期（抗氧化饮食改善氧化炎症指标），且样本仅24人、部分基因表达变化无日常可感知结局，组间差值微弱",
+      "at": "2026-12-03T14:03:44.928710+00:00"
+    },
+    "PMID:38130658": {
+      "status": "pass",
+      "cardId": "APO_FAB39EB8DC",
+      "at": "2026-12-03T14:03:45.326793+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:38846527": {
+      "status": "reject",
+      "reason": "结局为运动计时表现，组间无差异且降温幅度差异未转化为任何可感知表现结局，属常见预冷无效重复，与已收录冷水预冷耐力条目同向",
+      "at": "2026-12-03T14:03:45.500204+00:00"
+    },
+    "PMID:33462512": {
+      "status": "reject",
+      "reason": "结局是PET影像的棕色脂肪摄取指标，普通人日常无感知，且三项组间差值均无统计学意义，属于纯生僻化验/影像指标无日常可感知结局",
+      "at": "2026-12-03T14:03:45.823427+00:00"
+    },
+    "PMID:34959861": {
+      "status": "reject",
+      "reason": "组间计时赛成绩无显著差异，效应量微弱（d<0.25），且与已有糖水漱口耐力标题同向重复",
+      "at": "2026-12-03T14:03:45.832665+00:00"
+    },
+    "PMID:41469694": {
+      "status": "pass",
+      "cardId": "APO_C2755A0D2E",
+      "at": "2026-12-03T14:03:45.901544+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:37038062": {
+      "status": "reject",
+      "reason": "择期剖宫产手术患者属住院手术人群，且主结局焦虑量表评分两组几乎相同（19.2对19.1），仅麻醉穿刺痛次要结局有差异，按规则一票否决",
+      "at": "2026-12-03T14:03:46.108681+00:00"
+    },
+    "PMID:35333373": {
+      "status": "reject",
+      "reason": "核心结局是成本与成本效果的经济学评价，健康与行为结局差值微弱且未给出可感知的日常结局，属于成本核算类论文，不符合非平凡信息结构要求",
+      "at": "2026-12-03T14:03:46.134078+00:00"
+    },
+    "PMID:39686717": {
+      "status": "reject",
+      "reason": "与已收录的加压训练+前交叉韧带重建康复标题同问题同向重复，且组间无显著差异、差值微弱，属常见做法在公平对照中未翻车但无增量",
+      "at": "2026-12-03T14:03:46.142562+00:00"
+    },
+    "PMID:39670548": {
+      "status": "reject",
+      "reason": "症状改善两组相当，客观体征基本不变，仅传统组一项指标变差，属主观与客观分离但差值微弱且无明确临床幅度，接近常识预期",
+      "at": "2026-12-03T14:03:46.167577+00:00"
+    },
+    "PMID:39771019": {
+      "status": "pass",
+      "cardId": "APO_C82D148CB6",
+      "at": "2026-12-03T14:03:46.268876+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:34726119": {
+      "status": "reject",
+      "reason": "结论属常识方向（舒服鞋更省力），且底层为小样本弱质量研究的关联性汇总，耗氧差值幅度小、无日常可感知成绩结局，与已有跑鞋省力类标题同向重复",
+      "at": "2026-12-03T14:03:46.276502+00:00"
+    },
+    "PMID:34607347": {
+      "status": "pass",
+      "cardId": "APO_7B5ABC5779",
+      "at": "2026-12-03T14:03:46.393994+00:00",
+      "source": "x16_fermented_microbiome_diet"
+    },
+    "PMID:30777064": {
+      "status": "reject",
+      "reason": "结论符合常识预期（联合治疗略优于单一训练、训练优于居家），且组间差值微弱（效应量约0.43至0.57，属小到中等），无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:46.486834+00:00"
+    },
+    "PMID:28490511": {
+      "status": "pass",
+      "cardId": "APO_AF4FF78958",
+      "at": "2026-12-03T14:03:46.487527+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:36913446": {
+      "status": "pass",
+      "cardId": "APO_DA4F95676B",
+      "at": "2026-12-03T14:03:46.489280+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:26702122": {
+      "status": "pass",
+      "cardId": "APO_4EED6AEC42",
+      "at": "2026-12-03T14:03:47.077417+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:33632647": {
+      "status": "reject",
+      "reason": "遮住结果凭常识就能猜到“提示热量会少点”，且组间差异不显著、幅度仅5%-7%，属常识废话门与差值微弱双重否决。",
+      "at": "2026-12-03T14:03:47.306596+00:00"
+    },
+    "PMID:19356310": {
+      "status": "pass",
+      "cardId": "APO_5DF341B345",
+      "at": "2026-12-03T14:03:47.912650+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:38470997": {
+      "status": "pass",
+      "cardId": "APO_DA5D453B03",
+      "at": "2026-12-03T14:03:47.977201+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:40601012": {
+      "status": "pass",
+      "cardId": "APO_E2F1B0BAEB",
+      "at": "2026-12-03T14:03:47.979345+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:2674593": {
+      "status": "reject",
+      "reason": "底层机制指标为主，无日常可感知的运动表现结局；且与已收录咖啡因耐力类标题同问题同向重复，仅验证脂肪动员这一中间环节未转化为表现增益",
+      "at": "2026-12-03T14:03:47.984617+00:00"
+    },
+    "PMID:42698866": {
+      "status": "pass",
+      "cardId": "APO_9AFD708778",
+      "at": "2026-12-03T14:03:47.994855+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:19952819": {
+      "status": "pass",
+      "cardId": "APO_A74DCD49F6",
+      "at": "2026-12-03T14:03:48.110114+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:34532023": {
+      "status": "pass",
+      "cardId": "APO_8397D1228A",
+      "at": "2026-12-03T14:03:48.163437+00:00",
+      "source": "x20_creatine_cognition_vegetarian"
+    },
+    "PMID:37333595": {
+      "status": "pass",
+      "cardId": "APO_DA6D60EE7D",
+      "at": "2026-12-03T14:03:48.233167+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:30556590": {
+      "status": "pass",
+      "cardId": "APO_1E17518F02",
+      "at": "2026-12-03T14:03:48.236530+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:36649052": {
+      "status": "pass",
+      "cardId": "APO_1D3BB7E097",
+      "at": "2026-12-03T14:03:48.299217+00:00",
+      "source": "x09_blue_lens_blink_screen_eye"
+    },
+    "PMID:37394322": {
+      "status": "reject",
+      "reason": "横断面关联分析，无干预对照，结局为自报头痛变量且解释力弱，属常识可猜方向，无胜负换边或分离结构",
+      "at": "2026-12-03T14:03:48.457081+00:00"
+    },
+    "PMID:38645727": {
+      "status": "reject",
+      "reason": "结论为常见装备升级无益，属常识可猜方向；且全部结局无差异、仅舒适度主观变差，缺乏非平凡信息结构，组间差异微弱",
+      "at": "2026-12-03T14:03:48.513860+00:00"
+    },
+    "PMID:30204905": {
+      "status": "pass",
+      "cardId": "APO_6B519896E7",
+      "at": "2026-12-03T14:03:48.765285+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:40632797": {
+      "status": "pass",
+      "cardId": "APO_94E8CE409F",
+      "at": "2026-12-03T14:03:49.228239+00:00",
+      "source": "x15_cooled_starch_kiwi_fiber"
+    },
+    "PMID:26948161": {
+      "status": "reject",
+      "reason": "总零食摄入差异未达显著，仅高碳水零食亚组有差异，且自报饥饿下降与总摄入不变属常见分离，非强反常识结构；与已收录咀嚼/饱腹/摄入类标题同向重复",
+      "at": "2026-12-03T14:03:49.263892+00:00"
+    },
+    "PMID:40707809": {
+      "status": "pass",
+      "cardId": "APO_1DCC2F30D7",
+      "at": "2026-12-03T14:03:49.318823+00:00",
+      "source": "x16_fermented_microbiome_diet"
+    },
+    "PMID:39606579": {
+      "status": "pass",
+      "cardId": "APO_7CF2EA8728",
+      "at": "2026-12-03T14:03:49.654416+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:42176572": {
+      "status": "pass",
+      "cardId": "APO_E326A092A1",
+      "at": "2026-12-03T14:03:49.666409+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:31707732": {
+      "status": "pass",
+      "cardId": "APO_8E6FF02FA3",
+      "at": "2026-12-03T14:03:49.861287+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:33668012": {
+      "status": "pass",
+      "cardId": "APO_64626CB79F",
+      "at": "2026-12-03T14:03:50.011975+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:35627791": {
+      "status": "reject",
+      "reason": "结论属常识可猜（外焦点略优），且整体提升幅度微弱、亚组差异不显著，与已收录注意力焦点类标题同向重复",
+      "at": "2026-12-03T14:03:50.094926+00:00"
+    },
+    "PMID:41316141": {
+      "status": "reject",
+      "reason": "观察性队列，且核心结论仍是‘运动有益’的常识方向；周末集中练因样本小无显著差异，属阴性结果，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:03:50.143062+00:00"
+    },
+    "PMID:31105386": {
+      "status": "reject",
+      "reason": "整体无主效应，仅亚组交互且差值小、方向符合常识预期，属常识废话门与微弱差值",
+      "at": "2026-12-03T14:03:50.182955+00:00"
+    },
+    "PMID:34684650": {
+      "status": "pass",
+      "cardId": "APO_BE9C5B99D2",
+      "at": "2026-12-03T14:03:50.249443+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:40393849": {
+      "status": "reject",
+      "reason": "总成绩差值仅约8秒且区间跨零，属微弱无意义差异；且与已收录「高温下预冷对固定负荷运动提升大，自选节奏只提升一半」同问题同向重复，预冷在自选节奏中收益有限这一结论已被覆盖",
+      "at": "2026-12-03T14:03:50.541359+00:00"
+    },
+    "PMID:29926475": {
+      "status": "pass",
+      "cardId": "APO_3AE94C89C8",
+      "at": "2026-12-03T14:03:50.555241+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:41001734": {
+      "status": "pass",
+      "cardId": "APO_5CAD17ED53",
+      "at": "2026-12-03T14:03:50.558919+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:33829681": {
+      "status": "reject",
+      "reason": "属慢病门诊管理类压痛阈值测量，且核心结果是组间无显著差异、无日常可感知结局，仅提出参考值，不满足非平凡信息结构",
+      "at": "2026-12-03T14:03:50.686859+00:00"
+    },
+    "PMID:39881766": {
+      "status": "pass",
+      "cardId": "APO_7EAC28BA9A",
+      "at": "2026-12-03T14:03:50.926691+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:33088648": {
+      "status": "reject",
+      "reason": "样本仅16人预试验，血糖仅在0分钟单点显著、其余时间点无差异，属组间差值微弱且结局零散，未形成可定位的趋缓平台或代价边界，非平凡信息结构不足",
+      "at": "2026-12-03T14:03:51.187204+00:00"
+    },
+    "PMID:32101207": {
+      "status": "reject",
+      "reason": "结论就是加了没效果，普通人凭常识猜'抗性淀粉降血糖'方向一致，且无胜负换边、感觉与实测背离等非平凡结构；与已收录多条抗性淀粉血糖标题同问题重复",
+      "at": "2026-12-03T14:03:51.217658+00:00"
+    },
+    "PMID:38794742": {
+      "status": "reject",
+      "reason": "三臂同为地中海饮食，加补剂与不加补剂组间几乎无差异，属常见做法在公平对照中未翻车也无分离结局；且溃疡性结肠炎为慢病门诊管理，结局为疾病活动度与炎症指标，无日常可感知的非平凡增量",
+      "at": "2026-12-03T14:03:51.656777+00:00"
+    },
+    "PMID:39052627": {
+      "status": "pass",
+      "cardId": "APO_BA67B50D0B",
+      "at": "2026-12-03T14:03:51.680579+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:27956737": {
+      "status": "pass",
+      "cardId": "APO_0E5A2C48C9",
+      "at": "2026-12-03T14:03:51.790588+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:22492367": {
+      "status": "pass",
+      "cardId": "APO_2EAD6DA624",
+      "at": "2026-12-03T14:03:51.805335+00:00",
+      "source": "x18_plate_variety_menu_labeling"
+    },
+    "PMID:41498144": {
+      "status": "pass",
+      "cardId": "APO_BDD2155A27",
+      "at": "2026-12-03T14:03:52.255884+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:34901220": {
+      "status": "reject",
+      "reason": "仅为临床试验方案，无任何结果数据，无法判断结局差异；且主题为呼吸肌训练降压，与已收录吸气肌训练降血压条目同问题同向",
+      "at": "2026-12-03T14:03:52.335322+00:00"
+    },
+    "PMID:36825647": {
+      "status": "pass",
+      "cardId": "APO_8E65EA2C95",
+      "at": "2026-12-03T14:03:52.361442+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:37399240": {
+      "status": "reject",
+      "reason": "结论为降温无任何效果，属常识可猜的阴性结果，且无胜负换边、感觉与实测背离、结局分离等非平凡结构；样本仅11人交叉试验，结局全无差异",
+      "at": "2026-12-03T14:03:52.557073+00:00"
+    },
+    "PMID:36256688": {
+      "status": "reject",
+      "reason": "慢性腰痛门诊管理类人群，主结局为身体意象自评量表，疼痛与功能均无变化，仅一次性短暂自评提升且一周后消失，属主观量表短暂波动，无日常可感知结局差异",
+      "at": "2026-12-03T14:03:52.679612+00:00"
+    },
+    "PMID:23913268": {
+      "status": "pass",
+      "cardId": "APO_C93E586136",
+      "at": "2026-12-03T14:03:52.691150+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:32070847": {
+      "status": "reject",
+      "reason": "住院/妊娠糖尿病门诊管理人群，且结果为零效应，普通人凭常识猜“嚼口香糖可能帮助控糖”已说尽结论，无非平凡信息结构",
+      "at": "2026-12-03T14:03:52.809828+00:00"
+    },
+    "PMID:35057449": {
+      "status": "reject",
+      "reason": "结论方向符合常识（冷土豆抗性淀粉多→血糖更低），且为预测模型开发，非干预效果对比；组间差值未明确报告，无日常可感知结局的显著分离",
+      "at": "2026-12-03T14:03:52.931809+00:00"
+    },
+    "PMID:41060296": {
+      "status": "reject",
+      "reason": "结论为加休息对多数肌肉骨骼结局没差别，属常识可猜方向；且证据确定性极低、样本小、组间差值微弱，无稳定非平凡信息结构",
+      "at": "2026-12-03T14:03:52.933113+00:00"
+    },
+    "PMID:39251295": {
+      "status": "reject",
+      "reason": "结局全为无差异且组间差值微弱，核心信息是干预没改变行为、什么都没变，属于执行失败型阴性结果，缺乏可感知的非平凡结局分离",
+      "at": "2026-12-03T14:03:53.025166+00:00"
+    },
+    "PMID:29378040": {
+      "status": "reject",
+      "reason": "遮住结果凭常识即可猜到方向，且实测各结局组间几乎无差异，属于阴性无增量；同时与已收录早餐跳过系列同问题重复",
+      "at": "2026-12-03T14:03:53.397226+00:00"
+    },
+    "PMID:26708700": {
+      "status": "pass",
+      "cardId": "APO_4FF25E0F9F",
+      "at": "2026-12-03T14:03:53.430872+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:36935242": {
+      "status": "pass",
+      "cardId": "APO_E47013C16C",
+      "at": "2026-12-03T14:03:53.435108+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:39940408": {
+      "status": "reject",
+      "reason": "底层多为观察性研究且组间差值微弱、多项指标未达显著，与已收录地中海饮食炎症指标分离类标题同问题同向重复",
+      "at": "2026-12-03T14:03:53.585536+00:00"
+    },
+    "PMID:32777998": {
+      "status": "pass",
+      "cardId": "APO_32BFADD99E",
+      "at": "2026-12-03T14:03:53.688313+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:16360618": {
+      "status": "reject",
+      "reason": "结论符合常识预期（限制种类导致对该食物喜好下降），且减重结果两组无差异，缺乏非平凡信息结构；样本量小且为行为干预，结局主观喜好变化，未达显著临床意义",
+      "at": "2026-12-03T14:03:53.806856+00:00"
+    },
+    "PMID:37344017": {
+      "status": "pass",
+      "cardId": "APO_58CF0BBCA8",
+      "at": "2026-12-03T14:03:54.156375+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:42113470": {
+      "status": "pass",
+      "cardId": "APO_24E4EE17EC",
+      "at": "2026-12-03T14:03:54.418256+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:23835773": {
+      "status": "pass",
+      "cardId": "APO_C48A48D47B",
+      "at": "2026-12-03T14:03:54.554719+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:36270544": {
+      "status": "reject",
+      "reason": "底层为二次分析且多数结局组间响应者分布无差异，唯一差异是发力速率响应者比例，属生僻指标且无日常可感知结局，组间差异不构成可感知结局分离",
+      "at": "2026-12-03T14:03:54.592405+00:00"
+    },
+    "PMID:26455957": {
+      "status": "pass",
+      "cardId": "APO_11AB56DF37",
+      "at": "2026-12-03T14:03:54.733153+00:00",
+      "source": "x13_chewing_preload_solid_liquid"
+    },
+    "PMID:25620219": {
+      "status": "pass",
+      "cardId": "APO_844FC2F945",
+      "at": "2026-12-03T14:03:54.814704+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:40895718": {
+      "status": "pass",
+      "cardId": "APO_DDF7BCF841",
+      "at": "2026-12-03T14:03:54.889447+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:39316127": {
+      "status": "reject",
+      "reason": "结论为咖啡因口香糖对剧烈骑行后肌力下降无显著作用，属阴性结果且组间差值微弱，不满足非平凡信息结构放行条件",
+      "at": "2026-12-03T14:03:54.899818+00:00"
+    },
+    "PMID:26259551": {
+      "status": "pass",
+      "cardId": "APO_0D10547E1F",
+      "at": "2026-12-03T14:03:55.064719+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:40067324": {
+      "status": "pass",
+      "cardId": "APO_9F11D31108",
+      "at": "2026-12-03T14:03:55.274534+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:24647459": {
+      "status": "pass",
+      "cardId": "APO_18D0C5644A",
+      "at": "2026-12-03T14:03:55.395099+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:39605008": {
+      "status": "reject",
+      "reason": "主结局无显著组间差异，仅报告症状变化与菌群变化的相关性，且菌群丰度未变，属于无日常可感知结局的机制性二次分析",
+      "at": "2026-12-03T14:03:55.436267+00:00"
+    },
+    "PMID:41668720": {
+      "status": "pass",
+      "cardId": "APO_9363C1FF68",
+      "at": "2026-12-03T14:03:55.631900+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:41515213": {
+      "status": "reject",
+      "reason": "叙述性综述，无原始定量合成与统一效应估计；结论方向与常识一致（健康饮食护心理、垃圾食品伤心理、益生菌有益），属防常识废话门拦截；且与已收录地中海饮食炎症、益生菌肠易激等条目同向重复",
+      "at": "2026-12-03T14:03:55.645582+00:00"
+    },
+    "PMID:32449201": {
+      "status": "reject",
+      "reason": "底层结论为无差异且证据极低确定性，属常识可猜的‘没差别’，且与已收录无糖甜味剂血糖体重条目同向重复",
+      "at": "2026-12-03T14:03:55.719900+00:00"
+    },
+    "PMID:36820703": {
+      "status": "reject",
+      "reason": "结论为阴性且符合常识预期（降温没帮助），无胜负换边、感觉与表现背离等非平凡结构；组间无差异且样本小",
+      "at": "2026-12-03T14:03:55.723048+00:00"
+    },
+    "PMID:42200178": {
+      "status": "pass",
+      "cardId": "APO_64021C653B",
+      "at": "2026-12-03T14:03:56.086220+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:41926079": {
+      "status": "pass",
+      "cardId": "APO_6723966348",
+      "at": "2026-12-03T14:03:56.396423+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:39976278": {
+      "status": "pass",
+      "cardId": "APO_6314DE32F6",
+      "at": "2026-12-03T14:03:56.699559+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:35708887": {
+      "status": "pass",
+      "cardId": "APO_9DDF6DB29C",
+      "at": "2026-12-03T14:03:56.709515+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:38458950": {
+      "status": "pass",
+      "cardId": "APO_2619A3E961",
+      "at": "2026-12-03T14:03:56.765269+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:39390816": {
+      "status": "pass",
+      "cardId": "APO_C32A14A0A3",
+      "at": "2026-12-03T14:03:56.825260+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:28830875": {
+      "status": "pass",
+      "cardId": "APO_1C99E90999",
+      "at": "2026-12-03T14:03:57.015133+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:35139723": {
+      "status": "reject",
+      "reason": "两种干预各自优于不干预属常识可猜，组间无差异且无分离/换边/背离等非平凡结构，结局差值未达可感知门槛",
+      "at": "2026-12-03T14:03:57.023517+00:00"
+    },
+    "PMID:34579146": {
+      "status": "pass",
+      "cardId": "APO_B57C233A66",
+      "at": "2026-12-03T14:03:57.262468+00:00",
+      "source": "x16_fermented_microbiome_diet"
+    },
+    "PMID:20796216": {
+      "status": "pass",
+      "cardId": "APO_63F8CAA06B",
+      "at": "2026-12-03T14:03:57.356964+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:39032314": {
+      "status": "pass",
+      "cardId": "APO_8C6768D52B",
+      "at": "2026-12-03T14:03:57.672740+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:37955818": {
+      "status": "pass",
+      "cardId": "APO_4BE1F1ED3D",
+      "at": "2026-12-03T14:03:57.678443+00:00",
+      "source": "x27_exercise_snacks_weekend_warrior"
+    },
+    "PMID:37815006": {
+      "status": "pass",
+      "cardId": "APO_1D789C673E",
+      "at": "2026-12-03T14:03:57.681121+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:39366006": {
+      "status": "pass",
+      "cardId": "APO_F7A683DE76",
+      "at": "2026-12-03T14:03:57.770463+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:25144598": {
+      "status": "pass",
+      "cardId": "APO_54B3D44AE0",
+      "at": "2026-12-03T14:03:57.998731+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:42141765": {
+      "status": "pass",
+      "cardId": "APO_E8855C660B",
+      "at": "2026-12-03T14:03:58.030425+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:30082657": {
+      "status": "pass",
+      "cardId": "APO_76FDB1551F",
+      "at": "2026-12-03T14:03:58.759662+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:42167462": {
+      "status": "reject",
+      "reason": "底层以动物实验为主，唯一人体数据仅涉及急性疲劳恢复，无日常可感知的肌肉质量或功能结局，且属系统评价无独立新对照",
+      "at": "2026-12-03T14:03:58.841229+00:00"
+    },
+    "PMID:42184900": {
+      "status": "reject",
+      "reason": "这是试验设计与方案论文，没有结果数据，无法判断胜负、分离或边界，属于无结果可译",
+      "at": "2026-12-03T14:03:58.989772+00:00"
+    },
+    "PMID:42213969": {
+      "status": "reject",
+      "reason": "结果全为阴性且无组间差异，属常识可猜的“补了没效果”，无非平凡信息结构；且与已收录咖啡因习惯摄入系列同问题重复",
+      "at": "2026-12-03T14:03:59.141797+00:00"
+    },
+    "PMID:36334239": {
+      "status": "reject",
+      "reason": "属慢病门诊管理类（膝前痛）且组间差异多为小效应，结论接近常识预期（患者步态更保守），无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T14:03:59.157938+00:00"
+    },
+    "PMID:40729656": {
+      "status": "reject",
+      "reason": "validation_failed: headline too long (visual_cjk=39.2 > 38.5): 肩深40度泡热水手臂剪切涨最多，腰深42度腿部涨最多，体感最好却是升温最弱的腰深40度",
+      "at": "2026-12-03T14:03:59.425591+00:00"
+    },
+    "PMID:37332584": {
+      "status": "pass",
+      "cardId": "APO_38F95327F9",
+      "at": "2026-12-03T14:03:59.477466+00:00",
+      "source": "x29_carb_mouth_rinse_imt_nasal"
+    },
+    "PMID:33114364": {
+      "status": "pass",
+      "cardId": "APO_3DD9C3CC76",
+      "at": "2026-12-03T14:03:59.496483+00:00",
+      "source": "x07_hydration_gum_vigilance"
+    },
+    "PMID:33411640": {
+      "status": "pass",
+      "cardId": "APO_879D3C0B84",
+      "at": "2026-12-03T14:03:59.513546+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:41537250": {
+      "status": "reject",
+      "reason": "动物（断奶仔猪）实验，非日常可感知人群结局；且组间增重多为趋势性差异，与已有甜味剂代谢类标题同向重复，按规则一票否决",
+      "at": "2026-12-03T14:03:59.526552+00:00"
+    },
+    "PMID:39157881": {
+      "status": "reject",
+      "reason": "这是一篇GLP-1受体激动剂联合生活方式干预的叙述性综述/观点文章，没有原始干预对照结果，也没有可定位的非平凡量化增量，属于处方药与慢病管理范畴，且结论仅为待验证的设想",
+      "at": "2026-12-03T14:03:59.597021+00:00"
+    },
+    "PMID:35253686": {
+      "status": "pass",
+      "cardId": "APO_AFA3F61366",
+      "at": "2026-12-03T14:03:59.753123+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:20508537": {
+      "status": "pass",
+      "cardId": "APO_4DD80EAE83",
+      "at": "2026-12-03T14:03:59.764021+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:41222282": {
+      "status": "pass",
+      "cardId": "APO_3AE2C457A5",
+      "at": "2026-12-03T14:03:59.910798+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:41241867": {
+      "status": "pass",
+      "cardId": "APO_2F4750BAD4",
+      "at": "2026-12-03T14:04:00.130179+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:23672851": {
+      "status": "pass",
+      "cardId": "APO_BF111DB957",
+      "at": "2026-12-03T14:04:00.595217+00:00",
+      "source": "x14_breakfast_skipping_frontloading"
+    },
+    "PMID:24944060": {
+      "status": "pass",
+      "cardId": "APO_0A6BCF8095",
+      "at": "2026-12-03T14:04:00.841318+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:41240722": {
+      "status": "pass",
+      "cardId": "APO_5D9DFD66AC",
+      "at": "2026-12-03T14:04:00.848796+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:26102259": {
+      "status": "pass",
+      "cardId": "APO_291AF38D71",
+      "at": "2026-12-03T14:04:01.160617+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:38318415": {
+      "status": "pass",
+      "cardId": "APO_D7F2F4F254",
+      "at": "2026-12-03T14:04:01.183425+00:00",
+      "source": "x11_office_neck_posture_microexercise"
+    },
+    "PMID:26869148": {
+      "status": "pass",
+      "cardId": "APO_454B6499BF",
+      "at": "2026-12-03T14:04:01.355409+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:37440689": {
+      "status": "pass",
+      "cardId": "APO_73EC660552",
+      "at": "2026-12-03T14:04:01.425961+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:41049507": {
+      "status": "pass",
+      "cardId": "APO_D285CD7EF2",
+      "at": "2026-12-03T14:04:01.446833+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:28451784": {
+      "status": "pass",
+      "cardId": "APO_588E6B88A8",
+      "at": "2026-12-03T14:04:01.530439+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:39309462": {
+      "status": "pass",
+      "cardId": "APO_6868B425FB",
+      "at": "2026-12-03T14:04:01.546034+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:32740291": {
+      "status": "reject",
+      "reason": "结论为安慰剂效应，糖水漱口与安慰剂无差异，且与已有糖水漱口系列标题同向重复，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:04:01.597683+00:00"
+    },
+    "PMID:36862339": {
+      "status": "pass",
+      "cardId": "APO_7B172A1F01",
+      "at": "2026-12-03T14:04:01.653936+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:41316631": {
+      "status": "reject",
+      "reason": "validation_failed: headline too long (visual_cjk=40.7 > 38.5): 同样练颈4周，加膈肌松解组头前倾多回正1.5度、胸廓多扩0.8厘米，颈功能评分两组都降4分多",
+      "at": "2026-12-03T14:04:01.767116+00:00"
+    },
+    "PMID:29533686": {
+      "status": "pass",
+      "cardId": "APO_4A4D72DB29",
+      "at": "2026-12-03T14:04:01.868653+00:00",
+      "source": "x19_caffeine_habituation_theanine"
+    },
+    "PMID:42688491": {
+      "status": "pass",
+      "cardId": "APO_F23A6DB03B",
+      "at": "2026-12-03T14:04:02.254955+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:31293098": {
+      "status": "reject",
+      "reason": "遮住结果仅凭常识即可猜“桑拿促循环、血管更好”，且实测为无变化，属常识废话门；同时与已收录热疗血管功能条目同问题同向重复",
+      "at": "2026-12-03T14:04:02.295908+00:00"
+    },
+    "PMID:41331457": {
+      "status": "pass",
+      "cardId": "APO_861776BDD4",
+      "at": "2026-12-03T14:04:02.844924+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:33168917": {
+      "status": "pass",
+      "cardId": "APO_903CAEBA5C",
+      "at": "2026-12-03T14:04:03.103643+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:41032180": {
+      "status": "pass",
+      "cardId": "APO_854405A1E4",
+      "at": "2026-12-03T14:04:03.107259+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:30642528": {
+      "status": "pass",
+      "cardId": "APO_C76D976722",
+      "at": "2026-12-03T14:04:03.110110+00:00",
+      "source": "x10_sit_stand_desk_ratio"
+    },
+    "PMID:40330618": {
+      "status": "pass",
+      "cardId": "APO_FADDDCC84E",
+      "at": "2026-12-03T14:04:03.208257+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:27264884": {
+      "status": "pass",
+      "cardId": "APO_9E558A64D6",
+      "at": "2026-12-03T14:04:03.251839+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:39483836": {
+      "status": "reject",
+      "reason": "四项合并结果全部无差异，属组间差值微弱且结论为常识预期的“练了没坏处但也没多好”，无胜负换边、感觉与实测背离或平台边界等非平凡结构",
+      "at": "2026-12-03T14:04:03.312239+00:00"
+    },
+    "PMID:39480294": {
+      "status": "reject",
+      "reason": "该文为发表偏倚再分析，校正后各结局效应均微弱（g约0.01至0.15），属组间差值微弱，且核心结论为“原共识不成立”，缺乏可日常感知的明确结局反差",
+      "at": "2026-12-03T14:04:03.532024+00:00"
+    },
+    "PMID:41829961": {
+      "status": "reject",
+      "reason": "客观结局全无显著差异，仅主观用力感有变化，且效应量偏小，属于主观感觉与实测表现分离但实测端无增量，接近常识预期，不满足非平凡信息结构",
+      "at": "2026-12-03T14:04:03.783208+00:00"
+    },
+    "PMID:42266731": {
+      "status": "pass",
+      "cardId": "APO_CA64AF908E",
+      "at": "2026-12-03T14:04:03.889930+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:43090765": {
+      "status": "pass",
+      "cardId": "APO_639481FD1E",
+      "at": "2026-12-03T14:04:03.920336+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:42588165": {
+      "status": "reject",
+      "reason": "below_mcid ()",
+      "at": "2026-12-03T14:04:03.926335+00:00"
+    },
+    "PMID:41506470": {
+      "status": "reject",
+      "reason": "仅为随机对照试验设计与原理说明，无任何结局数据，无法给出可比较的结果反差；且升降桌减久坐主题与已收录多条同向重复",
+      "at": "2026-12-03T14:04:04.086289+00:00"
+    },
+    "PMID:23996137": {
+      "status": "reject",
+      "reason": "结论属常识可猜方向（光脚减少冲击），且原文明确所有研究质量低、缺乏习惯化评估，无法给出可靠边界或分离结局；与已收录跑姿生物力学条目同向重复",
+      "at": "2026-12-03T14:04:04.209608+00:00"
+    },
+    "PMID:41983634": {
+      "status": "pass",
+      "cardId": "APO_54DFC9E3A4",
+      "at": "2026-12-03T14:04:04.401195+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:24583541": {
+      "status": "pass",
+      "cardId": "APO_43EE639FB4",
+      "at": "2026-12-03T14:04:04.589985+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:33130286": {
+      "status": "pass",
+      "cardId": "APO_3C3F58942B",
+      "at": "2026-12-03T14:04:04.796415+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:37386617": {
+      "status": "pass",
+      "cardId": "APO_4410BA3F63",
+      "at": "2026-12-03T14:04:04.874883+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:41815847": {
+      "status": "reject",
+      "reason": "结论为‘结果矛盾、无法推荐’，缺乏可定位的非平凡信息结构；且与已收录的无糖甜味剂与血糖/体重系列标题同问题同向重复，未提供新的分离或边界信息",
+      "at": "2026-12-03T14:04:05.079325+00:00"
+    },
+    "PMID:23135368": {
+      "status": "pass",
+      "cardId": "APO_A4028FC019",
+      "at": "2026-12-03T14:04:05.097527+00:00",
+      "source": "x24_passive_heating_hotbath_sauna"
+    },
+    "PMID:40913681": {
+      "status": "pass",
+      "cardId": "APO_0AE8116DB7",
+      "at": "2026-12-03T14:04:05.101089+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:28243779": {
+      "status": "pass",
+      "cardId": "APO_43700948A0",
+      "at": "2026-12-03T14:04:05.104806+00:00",
+      "source": "x30_external_focus_imagery_immobilization"
+    },
+    "PMID:40350713": {
+      "status": "pass",
+      "cardId": "APO_B3162A1F4F",
+      "at": "2026-12-03T14:04:05.160959+00:00",
+      "source": "x12_footwear_cadence_joint_load"
+    },
+    "PMID:35329209": {
+      "status": "pass",
+      "cardId": "APO_2479FE53CA",
+      "at": "2026-12-03T14:04:05.499023+00:00",
+      "source": "x23_palm_cooling_menthol_ice"
+    },
+    "PMID:23547749": {
+      "status": "reject",
+      "reason": "animal_or_clinical_biomarker_outlier",
+      "at": "2026-12-03T14:18:23.499195+00:00"
+    },
+    "PMID:27061939": {
+      "status": "pass",
+      "cardId": "APO_7B288480C6",
+      "at": "2026-12-03T14:04:05.835548+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:28413905": {
+      "status": "reject",
+      "reason": "样本仅7人、结果与常识同向且无显著差异，属微弱阴性小试，无胜负换边或感觉与实测分离等非平凡结构",
+      "at": "2026-12-03T14:04:05.992611+00:00"
+    },
+    "PMID:32711855": {
+      "status": "reject",
+      "reason": "住院/慢病门诊管理人群（青少年2型糖尿病），且核心结局为无日常可感知的生化指标，组间差异微弱且无统计学显著关联",
+      "at": "2026-12-03T14:04:06.323246+00:00"
+    },
+    "PMID:23364015": {
+      "status": "pass",
+      "cardId": "APO_0D6D99D474",
+      "at": "2026-12-03T14:04:06.329920+00:00",
+      "source": "x17_water_preload_sweeteners"
+    },
+    "PMID:36849009": {
+      "status": "reject",
+      "reason": "结论基本是常识方向（无糖饮料降血糖胰岛素、进食量没差），且血脂变化仅2%至3%属微弱差值，主观食欲变化未落到实际摄入，缺乏非平凡信息结构",
+      "at": "2026-12-03T14:04:06.607429+00:00"
+    },
+    "PMID:33610071": {
+      "status": "pass",
+      "cardId": "APO_C4E8E8E36C",
+      "at": "2026-12-03T14:19:25.046550+00:00"
+    },
+    "PMID:26835463": {
+      "status": "pass",
+      "cardId": "APO_4F5197D037",
+      "at": "2026-12-03T14:19:25.047591+00:00"
+    },
+    "PMID:36620851": {
+      "status": "pass",
+      "cardId": "APO_C7F8B4D787",
+      "at": "2026-12-03T14:19:25.050608+00:00"
+    },
+    "PMID:41315996": {
+      "status": "pass",
+      "cardId": "APO_545B1741E6",
+      "at": "2026-12-03T14:19:25.053859+00:00"
+    },
+    "PMID:40704570": {
+      "status": "pass",
+      "cardId": "APO_DC55F2DCB6",
+      "at": "2026-12-03T14:19:25.057838+00:00"
+    },
+    "PMID:42246173": {
+      "status": "pass",
+      "cardId": "APO_9C36F96F78",
+      "at": "2026-12-03T14:19:25.058703+00:00"
+    },
+    "PMID:36599196": {
+      "status": "pass",
+      "cardId": "APO_BB456FBA7F",
+      "at": "2026-12-03T14:19:25.501911+00:00"
+    },
+    "PMID:42945713": {
+      "status": "pass",
+      "cardId": "APO_FC52735D7F",
+      "at": "2026-12-03T14:19:26.786327+00:00"
+    },
+    "PMID:35080060": {
+      "status": "pass",
+      "cardId": "APO_EF93E5A780",
+      "at": "2026-12-03T14:19:26.877718+00:00"
+    },
+    "PMID:40555416": {
+      "status": "pass",
+      "cardId": "APO_AA6D01C31D",
+      "at": "2026-12-03T14:19:26.992215+00:00"
+    },
+    "PMID:41357358": {
+      "status": "pass",
+      "cardId": "APO_E9F1BD3ADA",
+      "at": "2026-12-03T14:19:26.998051+00:00"
+    },
+    "PMID:30322272": {
+      "status": "pass",
+      "cardId": "APO_0FD346643E",
+      "at": "2026-12-03T14:19:27.004743+00:00"
+    },
+    "PMID:38888087": {
+      "status": "pass",
+      "cardId": "APO_0918617E2C",
+      "at": "2026-12-03T14:19:27.132620+00:00"
+    },
+    "PMID:33157425": {
+      "status": "pass",
+      "cardId": "APO_255BDAC70F",
+      "at": "2026-12-03T14:19:27.154020+00:00"
+    },
+    "PMID:33639484": {
+      "status": "pass",
+      "cardId": "APO_9F0D251239",
+      "at": "2026-12-03T14:19:27.231225+00:00"
+    },
+    "PMID:31880796": {
+      "status": "pass",
+      "cardId": "APO_5E60CEED55",
+      "at": "2026-12-03T14:19:27.499655+00:00"
+    },
+    "PMID:22464936": {
+      "status": "pass",
+      "cardId": "APO_68D87FEE0C",
+      "at": "2026-12-03T14:19:27.720317+00:00"
+    },
+    "PMID:24168929": {
+      "status": "pass",
+      "cardId": "APO_ABBA984820",
+      "at": "2026-12-03T14:19:28.932345+00:00"
     }
   }
 }
