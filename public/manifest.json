@@ -1,0 +1,19 @@
+{
+  "name": "实证微卡 · Apotheosis",
+  "short_name": "实证微卡",
+  "description": "移动端优先的实证论文微卡片阅读器与外部 AI 上下文编译器",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E1014",
+  "theme_color": "#0E1014",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

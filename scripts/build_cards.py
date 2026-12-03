@@ -1,0 +1,2448 @@
+#!/usr/bin/env python3
+"""Offline paper fetcher, DeepSeek card distiller, validator, and ledger manager.
+
+Usage:
+  python3 scripts/build_cards.py --check-env
+  python3 scripts/build_cards.py --fetch-cache
+  python3 scripts/build_cards.py --validate
+  python3 scripts/build_cards.py --pilot
+  python3 scripts/build_cards.py --full --target 320
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+ENV_PATH = ROOT_DIR / ".env"
+DATA_DIR = ROOT_DIR / "data"
+RAW_CACHE_DIR = DATA_DIR / "raw_cache"
+CANDIDATES_CACHE_PATH = RAW_CACHE_DIR / "candidates.json"
+EMBEDDINGS_CACHE_PATH = RAW_CACHE_DIR / "embeddings_cache.json"
+LEDGER_PATH = DATA_DIR / "processed_ledger.json"
+PUBLIC_DIR = ROOT_DIR / "public"
+CARDS_PACK_PATH = PUBLIC_DIR / "cards_pack.json"
+GAP_RESOLUTIONS_PATH = PUBLIC_DIR / "gap_resolutions.json"
+OLLAMA_EMBED_URL = "http://127.0.0.1:11434/api/embeddings"
+OLLAMA_EMBED_MODEL = "nomic-embed-text:latest"
+
+ALLOWED_TAGS = [
+    "#睡眠恢复",
+    "#力量抗阻",
+    "#心肺耐力",
+    "#饮食策略",
+    "#补剂摄入",
+    "#冷热暴露",
+    "#认知专注",
+]
+ALLOWED_TAG_SET = set(ALLOWED_TAGS)
+ALLOWED_TIERS = {"稳健", "激进"}
+
+EXCLUDED_TITLE_TERMS = (
+    "statistics",
+    "guideline",
+    "guidelines",
+    "guidance",
+    "consensus statement",
+    "position paper",
+    "cohort profile",
+    "standards of care",
+    "protocol for a",
+    "study protocol",
+    "erratum",
+    "correspondence",
+    "retracted",
+    "retraction",
+    "editorial",
+    "commentary on",
+    "letter to the editor",
+)
+
+CLINICAL_EXCLUDE_TERMS = (
+    "cancer",
+    "tumor",
+    "tumour",
+    "carcinoma",
+    "chemotherapy",
+    "radiotherapy",
+    "leukemia",
+    "lymphoma",
+    "alzheimer",
+    "parkinson",
+    "schizophrenia",
+    "bipolar",
+    "stroke",
+    "dialysis",
+    "hemodialysis",
+    "cirrhosis",
+    "heart failure",
+    "myocardial infarction",
+    "pregnancy",
+    "pregnant",
+    "pediatric",
+    "paediatric",
+    "children",
+    "adolescent",
+    "neonatal",
+    "infant",
+    "surgery",
+    "surgical",
+    "postoperative",
+    "intensive care",
+    "icu",
+    "inpatient",
+    "hospitalized",
+    "sepsis",
+    "covid-19",
+    "epilepsy",
+    "dementia",
+    "hiv",
+)
+
+DOMAINS: list[dict[str, Any]] = [
+    {
+        "id": "d1_resistance",
+        "name": "抗阻训练与极简有效容量",
+        "default_tags": ["#力量抗阻"],
+        "epmc_query": (
+            '("resistance training" OR "strength training" OR "minimal dose" '
+            'OR "training volume" OR "drop set" OR "eccentric training") '
+            'AND (hypertrophy OR "1RM" OR strength OR muscle)'
+        ),
+        "oa_searches": [
+            '(resistance training) AND (hypertrophy OR 1RM OR strength) AND (volume OR sets OR frequency OR load) AND (randomized OR meta-analysis)',
+            '("eccentric training" OR "drop set" OR "rest interval" OR "minimal dose" OR "training to failure") AND (muscle OR strength) AND (trial OR randomized OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "d2_cardio_bp",
+        "name": "有氧心肺、HIIT与静息血压(含等长收缩)",
+        "default_tags": ["#心肺耐力"],
+        "epmc_query": (
+            '("high-intensity interval" OR "HIIT" OR "isometric exercise" '
+            'OR "wall squat" OR "handgrip" OR "VO2max" OR "zone 2") '
+            'AND ("blood pressure" OR cardiorespiratory OR endurance OR aerobic)'
+        ),
+        "oa_searches": [
+            '("isometric exercise" OR "wall squat" OR "handgrip") AND ("blood pressure" OR hypertension) AND (randomized OR meta-analysis)',
+            '("high-intensity interval" OR "sprint interval" OR "endurance training") AND (VO2max OR cardiorespiratory OR aerobic) AND (adults OR healthy) AND (randomized OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "d3_sleep_circadian",
+        "name": "睡眠质量、温水浴/光照与昼夜节律",
+        "default_tags": ["#睡眠恢复"],
+        "epmc_query": (
+            '("sleep quality" OR "sleep latency" OR "circadian" OR "melatonin") '
+            'AND ("warm bath" OR "hot shower" OR "bright light" OR "blue light" '
+            'OR "morning light" OR "sleep restriction" OR "sleep extension")'
+        ),
+        "oa_searches": [
+            '("sleep quality" OR "sleep latency" OR "sleep duration") AND ("bright light" OR "blue light" OR "warm bath" OR "sleep extension" OR "bedtime") AND (healthy OR adults) AND (randomized OR crossover OR meta-analysis)',
+            '(circadian OR melatonin OR "sleep efficiency") AND ("light exposure" OR exercise OR timing OR temperature) AND (randomized OR crossover)',
+        ],
+    },
+    {
+        "id": "d4_supplements",
+        "name": "常见运动与神经补剂",
+        "default_tags": ["#补剂摄入"],
+        "epmc_query": (
+            '("creatine" OR "caffeine" OR "magnesium" OR "omega-3" '
+            'OR "collagen peptide" OR "beta-alanine" OR "ashwagandha" OR "theanine") '
+            'AND ("supplementation" OR "ergogenic" OR "performance" OR "sleep" OR "recovery")'
+        ),
+        "oa_searches": [
+            '(creatine OR caffeine OR "beta-alanine" OR citrulline OR nitrate OR beetroot) AND (supplementation) AND (exercise OR strength OR endurance) AND (randomized OR meta-analysis)',
+            '(magnesium OR "omega-3" OR "collagen" OR "l-theanine" OR ashwagandha OR melatonin) AND (supplementation) AND (sleep OR recovery OR blood pressure OR cognitive) AND (randomized OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "d5_diet_glycemic",
+        "name": "进食时间窗(eTRE)、餐后微运动与膳食纤维控糖",
+        "default_tags": ["#饮食策略"],
+        "epmc_query": (
+            '("time-restricted eating" OR "early time-restricted" OR "postprandial walking" '
+            'OR "psyllium" OR "apple cider vinegar" OR "glycemic response") '
+            'AND ("glucose" OR "insulin" OR "lipid" OR "postprandial")'
+        ),
+        "oa_searches": [
+            '("time-restricted eating" OR "time-restricted feeding" OR "meal timing") AND (glucose OR insulin OR "body composition") AND (randomized OR crossover OR meta-analysis)',
+            '("postprandial walking" OR "interrupting sitting" OR psyllium OR vinegar OR "dietary fiber") AND ("postprandial glucose" OR glycemic OR lipid) AND (randomized OR crossover OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "d6_thermal_exposure",
+        "name": "冷水浴、桑拿热暴露与自主神经恢复",
+        "default_tags": ["#冷热暴露"],
+        "epmc_query": (
+            '("cold water immersion" OR "cold shower" OR "sauna" '
+            'OR "heat acclimation" OR "contrast water therapy") '
+            'AND ("recovery" OR "hypertrophy" OR "autonomic" OR "heart rate variability" OR "illness")'
+        ),
+        "oa_searches": [
+            '("cold water immersion" OR "cold shower" OR "contrast water" OR cryotherapy) AND (recovery OR soreness OR hypertrophy OR strength OR inflammation) AND (randomized OR meta-analysis OR trial)',
+            '(sauna OR "heat acclimation" OR "passive heating" OR "hot water immersion") AND (cardiovascular OR "blood pressure" OR recovery OR endurance OR autonomic) AND (trial OR randomized OR cohort)',
+        ],
+    },
+    {
+        "id": "d7_cognitive_fatigue",
+        "name": "睡眠剥夺补救、急性运动促智与工作记忆抗疲劳",
+        "default_tags": ["#认知专注"],
+        "epmc_query": (
+            '("sleep deprivation" OR "working memory" OR "cognitive fatigue" OR "executive function") '
+            'AND ("acute exercise" OR "creatine" OR "nap" OR "caffeine" OR "walking")'
+        ),
+        "oa_searches": [
+            '("sleep deprivation" OR "mental fatigue" OR "daytime napping") AND ("working memory" OR "cognitive performance" OR alertness OR caffeine OR creatine) AND (randomized OR crossover OR meta-analysis)',
+            '("acute exercise" OR "acute aerobic" OR "walking break") AND ("executive function" OR "working memory" OR attention OR cognition) AND (healthy OR adults) AND (randomized OR meta-analysis)',
+        ],
+    },
+    {
+        "id": "d8_longevity_biohack",
+        "name": "前沿抗衰、细胞自噬、呼吸法与生物黑客探索",
+        "default_tags": ["#睡眠恢复", "#认知专注"],
+        "epmc_query": (
+            '("cyclic sighing" OR "breathwork" OR "autophagy" OR "intermittent fasting" '
+            'OR "spermidine" OR "NMN" OR "nicotinamide riboside" OR "red light") '
+            'AND ("human" OR "healthy" OR "mood" OR "stress" OR "longevity" OR "mice")'
+        ),
+        "oa_searches": [
+            '(breathwork OR "slow breathing" OR "cyclic sighing" OR "box breathing" OR "HRV biofeedback") AND (stress OR mood OR anxiety OR "heart rate variability" OR "blood pressure") AND (randomized OR trial OR meta-analysis)',
+            '("intermittent fasting" OR "nicotinamide riboside" OR NMN OR spermidine OR "photobiomodulation" OR "calorie restriction") AND (autophagy OR "NAD+" OR aging OR healthspan OR mitochondrial) AND (randomized OR trial OR mice)',
+        ],
+    },
+]
+
+# Classic conflict papers explicitly requested for pilot/test coverage (Section 6.3)
+CLASSIC_CONFLICT_SPECS = [
+    {
+        "domain_id": "d6_thermal_exposure",
+        "epmc_query": 'DOI:"10.1371/journal.pone.0161749"',
+        "oa_doi": "10.1371/journal.pone.0161749",
+        "oa_query": "The Effect of Cold Showering on Health and Work",
+        "role": "cold_shower_immunity",
+    },
+    {
+        "domain_id": "d6_thermal_exposure",
+        "epmc_query": 'DOI:"10.1113/JP270570"',
+        "oa_doi": "10.1113/JP270570",
+        "oa_query": "Post-exercise cold water immersion attenuates acute anabolic signalling",
+        "role": "cwi_blunts_hypertrophy",
+    },
+    {
+        "domain_id": "d3_sleep_circadian",
+        "epmc_query": 'DOI:"10.1093/sleep/zsae230"',
+        "oa_doi": "10.1093/sleep/zsae230",
+        "oa_query": "Dose and timing effects of caffeine on subsequent sleep",
+        "role": "caffeine_8_8h_sleep",
+    },
+    {
+        "domain_id": "d4_supplements",
+        "epmc_query": 'DOI:"10.1136/bjsports-2018-100278"',
+        "oa_doi": "10.1136/bjsports-2018-100278",
+        "oa_query": "Wake up and smell the coffee caffeine supplementation exercise performance",
+        "role": "caffeine_exercise_ergogenic",
+    },
+    {
+        "domain_id": "d5_diet_glycemic",
+        "epmc_query": 'TITLE:"psyllium" AND (glucose OR glycemic OR cholesterol) AND randomized',
+        "oa_doi": "10.1093/ajcn/nqy309",
+        "oa_query": "psyllium fiber glycemic control randomized controlled trial",
+        "role": "psyllium_gel_fiber",
+    },
+]
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def load_env(env_path: Path = ENV_PATH) -> dict[str, str]:
+    values: dict[str, str] = {}
+    if env_path.is_file():
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            values[k.strip()] = v.strip().strip("'\"")
+    return values
+
+
+def sanitize_api_key(raw: str) -> str:
+    key = (raw or "").strip().strip("'\"")
+    if not key:
+        return ""
+    if key.startswith("Sk-"):
+        key = "sk-" + key[3:]
+    elif re.fullmatch(r"[0-9a-fA-F]{32}", key):
+        key = "sk-" + key
+    return key
+
+
+def get_deepseek_key() -> str:
+    env_file = load_env()
+    raw = env_file.get("DEEPSEEK_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
+    return sanitize_api_key(raw)
+
+
+def http_get_json(
+    url: str,
+    headers: dict[str, str] | None = None,
+    timeout: int = 18,
+    retries: int = 1,
+    try_proxy_fallback: bool = False,
+) -> Any:
+    """Prefer direct connection (bypasses slow local proxy); optionally fallback to env proxy."""
+    req_headers = {"User-Agent": "PaperCardsPWA/1.0 (mailto:research@example.org)"}
+    if headers:
+        req_headers.update(headers)
+
+    openers = [urllib.request.build_opener(urllib.request.ProxyHandler({}))]
+    if try_proxy_fallback:
+        openers.append(urllib.request.build_opener())
+
+    last_err: Exception | None = None
+    for opener in openers:
+        for attempt in range(retries + 1):
+            try:
+                req = urllib.request.Request(url, headers=req_headers)
+                with opener.open(req, timeout=timeout) as resp:
+                    return json.loads(resp.read().decode("utf-8"))
+            except Exception as err:
+                last_err = err
+                if attempt < retries:
+                    time.sleep(0.4 * (attempt + 1))
+    raise RuntimeError(f"GET failed for {url}: {last_err}")
+
+
+def http_post_json(
+    url: str,
+    payload: dict[str, Any],
+    headers: dict[str, str] | None = None,
+    timeout: int = 45,
+) -> Any:
+    req_headers = {
+        "Content-Type": "application/json",
+        "User-Agent": "PaperCardsPWA/1.0",
+    }
+    if headers:
+        req_headers.update(headers)
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+    openers = [
+        urllib.request.build_opener(urllib.request.ProxyHandler({})),
+        urllib.request.build_opener(),
+    ]
+    last_err: Exception | None = None
+    for opener in openers:
+        try:
+            req = urllib.request.Request(url, data=body, headers=req_headers, method="POST")
+            with opener.open(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            err_body = err.read().decode("utf-8", errors="ignore")
+            raise RuntimeError(f"HTTP {err.code}: {err_body}") from err
+        except Exception as err:
+            last_err = err
+    raise RuntimeError(f"POST failed for {url}: {last_err}")
+
+
+def clean_text(raw: str) -> str:
+    if not raw:
+        return ""
+    text = html.unescape(raw)
+    # Strip actual HTML/XML tags only (avoid eating math comparisons like "p < 0.05 ... > 8h")
+    text = re.sub(r"</?[a-zA-Z][a-zA-Z0-9:-]*(?:\s+[^<>]*)?>", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
+def reconstruct_openalex_abstract(inverted_index: dict[str, list[int]] | None) -> str:
+    if not inverted_index or not isinstance(inverted_index, dict):
+        return ""
+    positions: dict[int, str] = {}
+    max_pos = -1
+    for word, idx_list in inverted_index.items():
+        if not isinstance(idx_list, list):
+            continue
+        for pos in idx_list:
+            positions[pos] = word
+            if pos > max_pos:
+                max_pos = pos
+    if max_pos < 0:
+        return ""
+    words = [positions[i] for i in range(max_pos + 1) if i in positions]
+    return clean_text(" ".join(words))
+
+
+def format_authors_epmc(item: dict[str, Any]) -> str:
+    author_str = (item.get("authorString") or "").strip()
+    if author_str:
+        first = author_str.split(",")[0].strip().rstrip(".")
+        return f"{first} et al." if "," in author_str else first
+    authors = item.get("authorList", {}).get("author", [])
+    if authors:
+        first_a = authors[0].get("fullName") or authors[0].get("lastName") or "Unknown"
+        return f"{first_a} et al." if len(authors) > 1 else first_a
+    return "Unknown"
+
+
+def format_authors_openalex(item: dict[str, Any]) -> str:
+    authorships = item.get("authorships") or []
+    if not authorships:
+        return "Unknown"
+    first = authorships[0].get("author", {}).get("display_name") or "Unknown"
+    return f"{first} et al." if len(authorships) > 1 else first
+
+
+def paper_fingerprint(paper: dict[str, Any]) -> str:
+    doi = (paper.get("doi") or "").strip().lower()
+    pmid = (paper.get("pmid") or "").strip()
+    if pmid:
+        return f"PMID:{pmid}"
+    if doi:
+        return f"DOI:{doi}"
+    title = (paper.get("enTitle") or "").strip().lower()
+    digest = hashlib.sha256(title.encode("utf-8")).hexdigest()[:12].upper()
+    return f"TITLE:{digest}"
+
+
+def make_card_id(paper: dict[str, Any]) -> str:
+    seed = (paper.get("pmid") or paper.get("doi") or paper.get("enTitle") or "").strip().lower()
+    digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:10].upper()
+    return f"APO_{digest}"
+
+
+def is_clinical_or_excluded_title(title_lower: str, abstract_lower: str = "") -> bool:
+    if any(term in title_lower for term in EXCLUDED_TITLE_TERMS):
+        return True
+    if any(term in title_lower for term in CLINICAL_EXCLUDE_TERMS):
+        return True
+    head_abs = abstract_lower[:220]
+    if any(term in head_abs for term in ("chemotherapy", "carcinoma", "intensive care", "hemodialysis", "myocardial infarction")):
+        return True
+    return False
+
+
+def normalize_epmc_record(item: dict[str, Any], domain_id: str) -> dict[str, Any] | None:
+    title = clean_text(item.get("title") or "")
+    abstract = clean_text(item.get("abstractText") or "")
+    if not title or len(abstract) < 140:
+        return None
+    if is_clinical_or_excluded_title(title.lower(), abstract.lower()):
+        return None
+
+    pmid = str(item.get("pmid") or "").strip()
+    doi = str(item.get("doi") or "").strip()
+    if doi.lower().startswith("https://doi.org/"):
+        doi = doi[16:]
+    if not doi and not pmid:
+        return None
+
+    doi_url = f"https://doi.org/{doi}" if doi else f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+    journal_title = (
+        (item.get("journalInfo") or {}).get("journal", {}).get("medlineAbbreviation")
+        or (item.get("journalInfo") or {}).get("journal", {}).get("title")
+        or item.get("journalTitle")
+        or "Journal"
+    )
+    pub_year = str(item.get("pubYear") or "").strip()
+    journal_str = f"{clean_text(journal_title)} · {pub_year}" if pub_year else clean_text(journal_title)
+
+    return {
+        "source": "europe_pmc",
+        "domain_id": domain_id,
+        "pmid": pmid,
+        "doi": doi,
+        "doiUrl": doi_url,
+        "journal": journal_str,
+        "citedCount": int(item.get("citedByCount") or 0),
+        "isOpenAccess": str(item.get("isOpenAccess") or "").upper() == "Y",
+        "enTitle": title,
+        "enAuthors": format_authors_epmc(item),
+        "enAbstract": abstract,
+    }
+
+
+def normalize_openalex_record(item: dict[str, Any], domain_id: str) -> dict[str, Any] | None:
+    title = clean_text(item.get("title") or item.get("display_name") or "")
+    abstract = reconstruct_openalex_abstract(item.get("abstract_inverted_index"))
+    if not title or len(abstract) < 140:
+        return None
+    if is_clinical_or_excluded_title(title.lower(), abstract.lower()):
+        return None
+
+    ids = item.get("ids") or {}
+    raw_doi = (ids.get("doi") or item.get("doi") or "").strip()
+    doi = raw_doi.replace("https://doi.org/", "").replace("http://doi.org/", "").strip()
+    raw_pmid = str(ids.get("pmid") or "").strip()
+    pmid = raw_pmid.rstrip("/").split("/")[-1] if raw_pmid else ""
+    if not doi and not pmid:
+        return None
+
+    doi_url = f"https://doi.org/{doi}" if doi else f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+    source_obj = (item.get("primary_location") or {}).get("source") or {}
+    journal_title = source_obj.get("display_name") or "Journal"
+    pub_year = str(item.get("publication_year") or "").strip()
+    journal_str = f"{clean_text(journal_title)} · {pub_year}" if pub_year else clean_text(journal_title)
+    is_oa = bool((item.get("open_access") or {}).get("is_oa"))
+
+    return {
+        "source": "openalex",
+        "domain_id": domain_id,
+        "pmid": pmid,
+        "doi": doi,
+        "doiUrl": doi_url,
+        "journal": journal_str,
+        "citedCount": int(item.get("cited_by_count") or 0),
+        "isOpenAccess": is_oa,
+        "enTitle": title,
+        "enAuthors": format_authors_openalex(item),
+        "enAbstract": abstract,
+    }
+
+
+def fetch_europe_pmc(query: str, page_size: int = 40, wrap_filter: bool = True) -> list[dict[str, Any]]:
+    if wrap_filter:
+        full_q = (
+            f"({query}) AND HAS_ABSTRACT:y AND PUB_YEAR:[2014 TO 2026] "
+            'AND (randomized OR trial OR "meta-analysis" OR crossover OR intervention)'
+        )
+    else:
+        full_q = f"({query}) AND HAS_ABSTRACT:y"
+    params = urllib.parse.urlencode(
+        {
+            "query": full_q,
+            "resultType": "core",
+            "pageSize": str(page_size),
+            "sort": "CITED desc",
+            "format": "json",
+        }
+    )
+    url = f"https://www.ebi.ac.uk/europepmc/webservices/rest/search?{params}"
+    data = http_get_json(url, timeout=8, retries=0, try_proxy_fallback=False)
+    return data.get("resultList", {}).get("result", []) or []
+
+
+def fetch_openalex(
+    search_term: str,
+    per_page: int = 50,
+    use_title_abs: bool = True,
+    page: int = 1,
+    from_date: str = "2014-01-01",
+) -> list[dict[str, Any]]:
+    flt = f"has_abstract:true,from_publication_date:{from_date}"
+    query_params: dict[str, str] = {
+        "sort": "cited_by_count:desc",
+        "per-page": str(per_page),
+        "page": str(page),
+        "select": "id,doi,ids,title,publication_year,cited_by_count,open_access,primary_location,authorships,abstract_inverted_index",
+    }
+    if use_title_abs:
+        query_params["filter"] = f"{flt},title_and_abstract.search:{search_term}"
+    else:
+        query_params["filter"] = flt
+        query_params["search"] = search_term
+    params = urllib.parse.urlencode(query_params)
+    url = f"https://api.openalex.org/works?{params}"
+    data = http_get_json(url, timeout=22, retries=1, try_proxy_fallback=False)
+    return data.get("results", []) or []
+
+
+def fetch_openalex_by_doi(doi: str) -> dict[str, Any] | None:
+    if not doi:
+        return None
+    url = f"https://api.openalex.org/works/https://doi.org/{urllib.parse.quote(doi)}"
+    try:
+        return http_get_json(url, timeout=15, retries=1, try_proxy_fallback=False)
+    except Exception:
+        return None
+
+
+def fetch_all_candidates(target_per_domain: int = 60) -> list[dict[str, Any]]:
+    import concurrent.futures
+
+    seen_fps: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+    epmc_timeouts = 0
+    epmc_enabled = True
+
+    def add_record(rec: dict[str, Any] | None, role: str = "") -> bool:
+        if not rec:
+            return False
+        fp = paper_fingerprint(rec)
+        if fp in seen_fps:
+            return False
+        seen_fps.add(fp)
+        if role:
+            rec["classic_role"] = role
+        candidates.append(rec)
+        return True
+
+    # 1. Fetch classic conflict papers first (with OpenAlex fast fallback)
+    for spec in CLASSIC_CONFLICT_SPECS:
+        fetched = False
+        if epmc_enabled:
+            try:
+                items = fetch_europe_pmc(spec["epmc_query"], page_size=5, wrap_filter=False)
+                for item in items:
+                    rec = normalize_epmc_record(item, spec["domain_id"])
+                    if add_record(rec, role=spec["role"]):
+                        fetched = True
+                        break
+            except Exception as exc:
+                epmc_timeouts += 1
+                print(f"[warn] classic EPMC {spec['role']} fallback to OpenAlex: {exc}", file=sys.stderr, flush=True)
+                if epmc_timeouts >= 2:
+                    epmc_enabled = False
+                    print("[warn] Europe PMC timed out repeatedly; switching primary fetch to OpenAlex fallback", file=sys.stderr, flush=True)
+
+        if not fetched and spec.get("oa_doi"):
+            oa_item = fetch_openalex_by_doi(spec["oa_doi"])
+            if oa_item:
+                rec = normalize_openalex_record(oa_item, spec["domain_id"])
+                fetched = add_record(rec, role=spec["role"])
+
+        if not fetched and spec.get("oa_query"):
+            try:
+                oa_items = fetch_openalex(spec["oa_query"], per_page=10, use_title_abs=False)
+                for oa_item in oa_items:
+                    rec = normalize_openalex_record(oa_item, spec["domain_id"])
+                    if add_record(rec, role=spec["role"]):
+                        break
+            except Exception as exc:
+                print(f"[warn] OpenAlex {spec['role']} fallback failed: {exc}", file=sys.stderr, flush=True)
+
+    # 2. Fetch balanced 8 domains from Europe PMC (if healthy) + OpenAlex fallback in parallel
+    def fetch_domain(dom: dict[str, Any]) -> list[dict[str, Any]]:
+        dom_recs: list[dict[str, Any]] = []
+        if epmc_enabled:
+            try:
+                epmc_items = fetch_europe_pmc(dom["epmc_query"], page_size=50, wrap_filter=True)
+                for item in epmc_items:
+                    rec = normalize_epmc_record(item, dom["id"])
+                    if rec:
+                        dom_recs.append(rec)
+            except Exception as exc:
+                print(f"[warn] EPMC {dom['id']} failed: {exc}", file=sys.stderr, flush=True)
+
+        if len(dom_recs) < target_per_domain:
+            for oa_q in dom.get("oa_searches", []):
+                if len(dom_recs) >= target_per_domain:
+                    break
+                try:
+                    oa_items = fetch_openalex(oa_q, per_page=35, use_title_abs=True, page=1)
+                    for item in oa_items:
+                        rec = normalize_openalex_record(item, dom["id"])
+                        if rec:
+                            dom_recs.append(rec)
+                except Exception as exc:
+                    print(f"[warn] OpenAlex {dom['id']} ({oa_q[:25]}) failed: {exc}", file=sys.stderr, flush=True)
+        return dom_recs
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+        future_map = {executor.submit(fetch_domain, dom): dom for dom in DOMAINS}
+        for fut in concurrent.futures.as_completed(future_map):
+            dom = future_map[fut]
+            recs = fut.result()
+            added = 0
+            for rec in recs:
+                if add_record(rec):
+                    added += 1
+                    if added >= target_per_domain:
+                        break
+            print(f"[fetch] {dom['id']} ({dom['name']}): +{added} unique candidates", flush=True)
+
+    RAW_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    atomic_write_json(CANDIDATES_CACHE_PATH, candidates)
+    print(f"[fetch] Saved {len(candidates)} unique candidates -> {CANDIDATES_CACHE_PATH}", flush=True)
+    return candidates
+
+
+def count_hanzi(text: str) -> int:
+    return len(re.findall(r"[\u4e00-\u9fff]", text or ""))
+
+
+def validate_card(card: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    required_keys = [
+        "id", "pmid", "doi", "tier", "sampleBadge", "headline", "subject",
+        "protocol", "boundary", "tags", "journal", "citedCount", "isOpenAccess",
+        "doiUrl", "enTitle", "enAuthors", "enAbstract", "comments",
+    ]
+    for k in required_keys:
+        if k not in card:
+            errors.append(f"missing field: {k}")
+    if errors:
+        return errors
+
+    if not str(card.get("id") or "").startswith("APO_"):
+        errors.append(f"id must start with APO_: {card.get('id')}")
+
+    if card["tier"] not in ALLOWED_TIERS:
+        errors.append(f"invalid tier: {card['tier']}")
+
+    headline = str(card["headline"]).strip()
+    if not headline:
+        errors.append("headline empty")
+    if headline.endswith(("。", ".")):
+        errors.append("headline must not end with period")
+    if len(headline) > 32 or count_hanzi(headline) > 32:
+        errors.append(f"headline too long ({len(headline)} chars / {count_hanzi(headline)} hanzi > 32): {headline}")
+
+    badge = str(card["sampleBadge"]).strip()
+    if not badge:
+        errors.append("sampleBadge empty")
+    if len(badge) > 20:
+        errors.append(f"sampleBadge too long ({len(badge)} > 20): {badge}")
+
+    subject = str(card["subject"]).strip()
+    if not subject:
+        errors.append("subject empty")
+    if len(subject) > 28 or count_hanzi(subject) > 28:
+        errors.append(f"subject too long ({len(subject)} > 28): {subject}")
+
+    protocol = str(card["protocol"]).strip()
+    if not protocol:
+        errors.append("protocol empty")
+    if len(protocol) > 38 or count_hanzi(protocol) > 38:
+        errors.append(f"protocol too long ({len(protocol)} > 38): {protocol}")
+
+    boundary = str(card["boundary"]).strip()
+    if not boundary:
+        errors.append("boundary empty")
+    if len(boundary) > 38 or count_hanzi(boundary) > 38:
+        errors.append(f"boundary too long ({len(boundary)} > 38): {boundary}")
+
+    tags = card.get("tags")
+    if not isinstance(tags, list) or not (1 <= len(tags) <= 2):
+        errors.append(f"tags must have 1-2 items: {tags}")
+    elif any(t not in ALLOWED_TAG_SET for t in tags):
+        errors.append(f"tags outside enum: {tags}")
+
+    abstract = str(card.get("enAbstract") or "")
+    if len(abstract) < 140:
+        errors.append(f"enAbstract too short ({len(abstract)} < 140)")
+    if re.search(r"<[a-zA-Z/][^>]*>", abstract):
+        errors.append("enAbstract contains raw HTML/XML tags")
+
+    doi_url = str(card.get("doiUrl") or "")
+    if not re.match(r"^https?://\S+$", doi_url) or "](" in doi_url:
+        errors.append(f"invalid doiUrl: {doi_url}")
+
+    return errors
+
+
+def atomic_write_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        os.chmod(tmp_name, 0o644)
+        os.replace(tmp_name, path)
+    finally:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+
+
+def load_ledger() -> dict[str, Any]:
+    if LEDGER_PATH.is_file():
+        try:
+            data = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and "entries" in data:
+                return data
+        except Exception:
+            pass
+    return {"schemaVersion": 1, "updatedAt": now_iso(), "entries": {}}
+
+
+def save_ledger(ledger: dict[str, Any]) -> None:
+    ledger["updatedAt"] = now_iso()
+    atomic_write_json(LEDGER_PATH, ledger)
+
+
+def load_cards_pack() -> list[dict[str, Any]]:
+    if CARDS_PACK_PATH.is_file():
+        try:
+            data = json.loads(CARDS_PACK_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data
+        except Exception:
+            pass
+    return []
+
+
+def build_deepseek_prompt(paper: dict[str, Any], recent_headlines: list[str]) -> str:
+    recent_block = "\n".join(f"- {h}" for h in recent_headlines[-25:]) or "(暂无)"
+    return f"""你是实证健康与运动科学论文审核与微卡片提炼专家。请基于下方论文信息，判断是否值得提炼为面向健康成年人的日常行动微卡片，并严格输出 JSON 对象。
+
+【一票否决（pass: false）】
+1. 住院重症/ICU/外科手术/处方药临床试验、癌症或特定器质性病变治疗、纯分子/基因通路且无日常行为抓手；
+2. 实验组与对照组无统计学显著差异（Null result）或效应微弱到日常毫无体感的平庸结果；
+3. 结论级语义防撞车：若核心干预动作与收益方向与下方「同标签近25条已生成 headline」高度重合，且未提供相反结论、拮抗边界或新剂量阈值，直接判 pass: false。
+
+【证据分档（tier）】
+- "稳健"：大样本人体随机对照试验（RCT）、系统评价、荟萃分析（Meta-analysis）。
+- "激进"：小样本人体初探（N < 25）、单次极限剂量干预、动物模型外推或尚存争议前沿策略（在 sampleBadge 如实标明）。
+- 若为纯流行病学观察队列，强制 tier="激进"，sampleBadge 标明 "观察队列·仅相关性"，headline 严禁写成强因果指令。
+- 若原摘要使用相对百分比变化，必须在 protocol 或 boundary 中补充绝对变化量或基线背景。
+
+【严格字数与枚举约束（超限将被拒）】
+- tags: 1-2个，只能从以下7项选取：{json.dumps(ALLOWED_TAGS, ensure_ascii=False)}
+- headline: <= 32个字符（必含具体动作+量化变化，不带句号，无翻译腔）
+- sampleBadge: <= 20个字符（单行展示对象、样本量N与设计，如 "健康成人(N=64)·RCT"）
+- subject: <= 28个字符
+- protocol: <= 38个字符（含精确剂量/温度/时长/组数/时间窗）
+- boundary: <= 38个字符（注明生理拮抗冲突、副作用、排除人群或相关性局限）
+
+【同标签近25条已生成 headline】
+{recent_block}
+
+【待审核论文】
+Title: {paper['enTitle']}
+Journal: {paper['journal']} | Cited: {paper['citedCount']}
+Abstract: {paper['enAbstract']}
+
+输出 JSON 格式：
+{{
+  "pass": true/false,
+  "reject_reason": "若pass=false则简述原因，否则留空",
+  "tier": "稳健" 或 "激进",
+  "sampleBadge": "...",
+  "headline": "...",
+  "subject": "...",
+  "protocol": "...",
+  "boundary": "...",
+  "tags": ["#..."]
+}}"""
+
+
+def parse_json_content(raw_content: str) -> dict[str, Any]:
+    cleaned = re.sub(r"<[|｜][^|｜>]+[|｜]>", "", raw_content or "")
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned.strip(), flags=re.I)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(cleaned[start : end + 1])
+        raise
+
+
+def call_deepseek(api_key: str, messages: list[dict[str, str]]) -> dict[str, Any]:
+    last_err: Exception | None = None
+    for attempt in range(4):
+        try:
+            resp = http_post_json(
+                "https://api.deepseek.com/chat/completions",
+                {
+                    "model": "deepseek-chat",
+                    "messages": messages,
+                    "response_format": {"type": "json_object"},
+                    "temperature": 0.2,
+                },
+                headers={"Authorization": f"Bearer {api_key}"},
+                timeout=45,
+            )
+            content = resp["choices"][0]["message"]["content"]
+            return parse_json_content(content)
+        except Exception as exc:
+            last_err = exc
+            msg = str(exc)
+            if "401" in msg or "Authentication Fails" in msg or "402" in msg or "Insufficient Balance" in msg:
+                raise
+            if attempt < 3:
+                time.sleep(2 ** (attempt + 1))
+    raise RuntimeError(f"DeepSeek call failed after retries: {last_err}")
+
+
+def select_similar_cards(
+    paper: dict[str, Any],
+    all_cards: list[dict[str, Any]],
+    dom_tags: list[str],
+    limit: int = 25,
+) -> list[str]:
+    """Recall most similar existing cards via local nomic-embed-text cosine similarity (keyword fallback)."""
+    if not all_cards:
+        return []
+    try:
+        import numpy as np
+
+        query_text = f"{paper.get('enTitle', '')}\n{paper.get('enAbstract', '')[:360]}"
+        q_vec = fetch_ollama_embedding(query_text)
+        emb_cache = load_embeddings_cache()
+        if q_vec is not None and len(emb_cache) >= min(len(all_cards), 5):
+            q_arr = np.asarray(q_vec, dtype=np.float32)
+            scored_vec: list[tuple[float, str]] = []
+            for c in all_cards:
+                c_vec = emb_cache.get(c["id"])
+                if not c_vec:
+                    continue
+                sim = float(np.dot(q_arr, np.asarray(c_vec, dtype=np.float32)))
+                summary = f"[{c.get('tier')}] {c.get('headline')} (方案:{c.get('protocol')})"
+                scored_vec.append((sim, summary))
+            if scored_vec:
+                scored_vec.sort(key=lambda x: x[0], reverse=True)
+                return [item[1] for item in scored_vec[:limit]]
+    except Exception:
+        pass
+
+    stop = {
+        "the", "and", "for", "with", "from", "into", "that", "this", "study",
+        "trial", "randomized", "controlled", "effect", "effects", "systematic",
+        "review", "meta", "analysis", "adults", "healthy", "human", "humans",
+    }
+    query_words = {
+        w for w in re.findall(r"[a-z0-9]{3,}", (paper.get("enTitle", "") + " " + paper.get("enAbstract", "")[:240]).lower())
+        if w not in stop
+    }
+    dom_tag_set = set(dom_tags)
+    scored: list[tuple[float, int, str]] = []
+    for idx, c in enumerate(all_cards):
+        c_tags = set(c.get("tags") or [])
+        tag_bonus = 2.0 if (c_tags & dom_tag_set) else 0.0
+        title_words = {w for w in re.findall(r"[a-z0-9]{3,}", (c.get("enTitle", "")).lower()) if w not in stop}
+        overlap = len(query_words & title_words)
+        if tag_bonus == 0.0 and overlap == 0:
+            continue
+        score = tag_bonus + overlap * 1.5 + (idx / max(len(all_cards), 1)) * 0.5
+        summary = f"[{c.get('tier')}] {c.get('headline')} (方案:{c.get('protocol')})"
+        scored.append((score, idx, summary))
+
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    return [item[2] for item in scored[:limit]]
+
+
+def load_embeddings_cache() -> dict[str, list[float]]:
+    if EMBEDDINGS_CACHE_PATH.is_file():
+        try:
+            data = json.loads(EMBEDDINGS_CACHE_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return {}
+
+
+def fetch_ollama_embedding(text: str) -> list[float] | None:
+    import numpy as np
+
+    payload = {"model": OLLAMA_EMBED_MODEL, "prompt": text[:1500]}
+    for attempt in range(2):
+        try:
+            resp = http_post_json(OLLAMA_EMBED_URL, payload, timeout=15)
+            vec = resp.get("embedding")
+            if isinstance(vec, list) and len(vec) > 0:
+                arr = np.asarray(vec, dtype=np.float32)
+                norm = float(np.linalg.norm(arr))
+                if norm > 0:
+                    arr = arr / norm
+                return [round(float(x), 6) for x in arr.tolist()]
+        except Exception:
+            if attempt == 0:
+                time.sleep(0.3)
+    return None
+
+
+def get_card_embeddings(cards: list[dict[str, Any]]) -> dict[str, list[float]]:
+    cache = load_embeddings_cache()
+    missing = [c for c in cards if c.get("id") and c["id"] not in cache]
+    if missing:
+        print(f"[embed] Computing nomic-embed-text embeddings for {len(missing)} card(s)...", flush=True)
+
+        def worker(c: dict[str, Any]) -> tuple[str, list[float] | None]:
+            txt = f"{c.get('enTitle', '')}\n{c.get('headline', '')}\n{c.get('protocol', '')}\n{c.get('enAbstract', '')[:360]}"
+            return c["id"], fetch_ollama_embedding(txt)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+            for cid, vec in executor.map(worker, missing):
+                if vec is not None:
+                    cache[cid] = vec
+        RAW_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        atomic_write_json(EMBEDDINGS_CACHE_PATH, cache)
+    return cache
+
+
+CONFLICT_AXIS_PAIRS = [
+    (
+        "cold_vs_hypertrophy",
+        lambda txt, tags: ("cold water immersion" in txt or "ice" in txt or "cryotherapy" in txt or "冷水浸泡" in txt or "冷暴露" in txt or "冷水" in txt) and ("#冷热暴露" in tags) and ("sauna" not in txt or "cold" in txt),
+        lambda txt, tags: ("#力量抗阻" in tags) and ("hypertrophy" in txt or "肌肥大" in txt or "增肌" in txt or "muscle mass" in txt or "1rm" in txt),
+        "冷水浴与抗阻增肌可能拮抗：练后立即全身冰水浸泡会钝化卫星细胞与肌肥大信号，建议改在晨起或非力量日进行",
+    ),
+    (
+        "caffeine_vs_sleep",
+        lambda txt, tags: ("caffeine" in txt or "咖啡因" in txt) and ("sleep" not in txt or "ergogenic" in txt or "endurance" in txt or "补剂" in "".join(tags)),
+        lambda txt, tags: ("#睡眠恢复" in tags) and ("sleep" in txt or "入睡" in txt or "深睡" in txt or "睡眠" in txt),
+        "咖啡因半衰期干扰睡眠：高剂量咖啡因在睡前 8-12h 内可能延迟入睡并碎裂睡眠结构，请严格设置下午停用截止线",
+    ),
+    (
+        "fiber_gel_vs_supplements",
+        lambda txt, tags: ("psyllium" in txt or "洋车前子" in txt or "viscous" in txt or "凝胶纤维" in txt),
+        lambda txt, tags: ("#补剂摄入" in tags) and ("creatine" in txt or "magnesium" in txt or "omega" in txt or "肌酸" in txt or "镁" in txt or "蛋白" in txt or "胶原" in txt),
+        "凝胶纤维延缓补剂吸收：洋车前子壳等粘性膳食纤维会增稠肠道食糜，口服补剂或药物需与其至少错峰间隔 2 小时",
+    ),
+    (
+        "high_dose_gi_tolerance",
+        lambda txt, tags: ("0.35 g/kg" in txt or "0.35g/kg" in txt or "20 g/d" in txt or "20g/d" in txt or "冲击期" in txt),
+        lambda txt, tags: ("magnesium" in txt or "镁" in txt or "psyllium" in txt or "洋车前子" in txt),
+        "单次大剂量胃肠叠加负荷：高剂量肌酸冲击期与高剂量镁或纤维同服易引发腹胀或渗透性腹泻，建议分次并错峰补水",
+    ),
+    (
+        "fasting_vs_heavy_rt",
+        lambda txt, tags: ("time-restricted" in txt or "fasting" in txt or "限时进食" in txt or "断食" in txt),
+        lambda txt, tags: ("#力量抗阻" in tags) and ("volume" in txt or "1rm" in txt or "力量" in txt or "增肌" in txt),
+        "窄进食窗与高容量力量训练冲突：长期 16/8 或早断食可能降低睾酮/IGF-1 或训练期供能，增肌日需保障训练前后蛋白与碳水",
+    ),
+]
+
+
+def enrich_pack_graph() -> int:
+    """Compute Top-5 Item-KNN semantic neighbors and offline conflict graph edges for all cards."""
+    import numpy as np
+
+    cards = load_cards_pack()
+    if not cards:
+        print(f"[enrich-graph] No cards found at {CARDS_PACK_PATH}")
+        return 1
+
+    emb_cache = get_card_embeddings(cards)
+    valid_indices = [i for i, c in enumerate(cards) if c.get("id") in emb_cache]
+    if len(valid_indices) >= 2:
+        mat = np.asarray([emb_cache[cards[i]["id"]] for i in valid_indices], dtype=np.float32)
+        sim_mat = mat @ mat.T
+        for row_idx, card_idx in enumerate(valid_indices):
+            sims = sim_mat[row_idx].copy()
+            sims[row_idx] = -2.0
+            top_k = np.argsort(sims)[::-1][:5]
+            cards[card_idx]["similarIds"] = [cards[valid_indices[j]]["id"] for j in top_k]
+    else:
+        for c in cards:
+            c.setdefault("similarIds", [])
+
+    # Build offline pairwise conflict graph on core intervention text (headline + protocol + enTitle)
+    card_texts = [
+        (
+            c,
+            f"{c.get('headline', '')} {c.get('protocol', '')} {c.get('enTitle', '')}".lower(),
+            set(c.get("tags") or []),
+        )
+        for c in cards
+    ]
+
+    conflicts_by_id: dict[str, dict[str, dict[str, str]]] = {c["id"]: {} for c in cards}
+    for axis, pred_a, pred_b, reason in CONFLICT_AXIS_PAIRS:
+        group_a = [c for c, txt, tags in card_texts if pred_a(txt, tags)]
+        group_b = [c for c, txt, tags in card_texts if pred_b(txt, tags)]
+        for ca in group_a:
+            for cb in group_b:
+                if ca["id"] == cb["id"]:
+                    continue
+                conflicts_by_id[ca["id"]][cb["id"]] = {"withId": cb["id"], "axis": axis}
+                conflicts_by_id[cb["id"]][ca["id"]] = {"withId": ca["id"], "axis": axis}
+
+    total_edges = 0
+    for c in cards:
+        edge_list = list(conflicts_by_id[c["id"]].values())
+        c["conflicts"] = edge_list
+        total_edges += len(edge_list)
+
+    atomic_write_json(CARDS_PACK_PATH, cards)
+    print(
+        f"[enrich-graph] Enriched {len(cards)} cards with Top-5 Item-KNN similarIds "
+        f"and {total_edges // 2} undirected conflict graph edges -> {CARDS_PACK_PATH}",
+        flush=True,
+    )
+    return 0
+
+
+def distill_with_deepseek(
+    api_key: str,
+    paper: dict[str, Any],
+    similar_headlines: list[str],
+    dom_tags: list[str],
+) -> tuple[bool, dict[str, Any] | str]:
+    messages = [{"role": "user", "content": build_deepseek_prompt(paper, similar_headlines)}]
+    result = call_deepseek(api_key, messages)
+    if not result.get("pass"):
+        return False, str(result.get("reject_reason") or "rejected_by_model")
+
+    def assemble_card(obj: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": make_card_id(paper),
+            "pmid": paper["pmid"],
+            "doi": paper["doi"],
+            "tier": str(obj.get("tier") or "激进").strip(),
+            "sampleBadge": str(obj.get("sampleBadge") or "").strip(),
+            "headline": str(obj.get("headline") or "").strip().rstrip("。."),
+            "subject": str(obj.get("subject") or "").strip(),
+            "protocol": str(obj.get("protocol") or "").strip(),
+            "boundary": str(obj.get("boundary") or "").strip(),
+            "tags": [t for t in (obj.get("tags") or []) if t in ALLOWED_TAG_SET][:2] or dom_tags[:1],
+            "journal": paper["journal"],
+            "citedCount": paper["citedCount"],
+            "isOpenAccess": paper["isOpenAccess"],
+            "doiUrl": paper["doiUrl"],
+            "enTitle": paper["enTitle"],
+            "enAuthors": paper["enAuthors"],
+            "enAbstract": paper["enAbstract"],
+            "comments": [],
+        }
+
+    card = assemble_card(result)
+    errs = validate_card(card)
+    for _ in range(2):
+        if not errs:
+            return True, card
+        messages.append({"role": "assistant", "content": json.dumps(result, ensure_ascii=False)})
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    "以下字段校验失败，请严格压缩字数与修正格式后重新输出完整 JSON：\n"
+                    + "\n".join(f"- {e}" for e in errs)
+                ),
+            }
+        )
+        result = call_deepseek(api_key, messages)
+        if not result.get("pass", True):
+            return False, str(result.get("reject_reason") or "rejected_after_retry")
+        card = assemble_card(result)
+        errs = validate_card(card)
+
+    if errs:
+        return False, f"validation_failed: {'; '.join(errs)}"
+    return True, card
+
+
+def infer_card_domain(card: dict[str, Any]) -> str:
+    tags = set(card.get("tags") or [])
+    if "#力量抗阻" in tags:
+        return "d1_resistance"
+    if "#心肺耐力" in tags:
+        return "d2_cardio_bp"
+    if "#冷热暴露" in tags:
+        return "d6_thermal_exposure"
+    if "#饮食策略" in tags:
+        return "d5_diet_glycemic"
+    if "#认知专注" in tags:
+        return "d7_cognitive_fatigue"
+    if "#补剂摄入" in tags:
+        return "d4_supplements"
+    if "#睡眠恢复" in tags:
+        return "d3_sleep_circadian"
+    return "d8_longevity_biohack"
+
+
+def run_build(target_total: int) -> None:
+    api_key = get_deepseek_key()
+    if not api_key:
+        raise SystemExit("ERROR: DEEPSEEK_API_KEY missing in .env or environment")
+
+    if not CANDIDATES_CACHE_PATH.is_file():
+        candidates = fetch_all_candidates(target_per_domain=60)
+    else:
+        candidates = json.loads(CANDIDATES_CACHE_PATH.read_text(encoding="utf-8"))
+
+    cards = load_cards_pack()
+    ledger = load_ledger()
+    existing_ids = {c["id"] for c in cards}
+
+    # Build initial per-domain counts from existing cards
+    domain_counts: dict[str, int] = {d["id"]: 0 for d in DOMAINS}
+    doi_to_domain = {}
+    for cand in candidates:
+        if cand.get("doi"):
+            doi_to_domain[cand["doi"].lower()] = cand.get("domain_id", "")
+    for c in cards:
+        dom = doi_to_domain.get((c.get("doi") or "").lower()) or infer_card_domain(c)
+        domain_counts[dom] = domain_counts.get(dom, 0) + 1
+
+    # Group initial cached candidates by domain
+    cands_by_domain: dict[str, list[dict[str, Any]]] = {d["id"]: [] for d in DOMAINS}
+    for cand in candidates:
+        did = cand.get("domain_id")
+        if did in cands_by_domain:
+            cands_by_domain[did].append(cand)
+
+    per_domain_target = max(4, (target_total + len(DOMAINS) - 1) // len(DOMAINS))
+    lock = threading.Lock()
+    state_meta = {"new_since_flush": 0, "fatal_error": None}
+
+    def process_domain(dom: dict[str, Any], allow_over_quota: bool = False) -> None:
+        dom_id = dom["id"]
+        dom_tags = dom["default_tags"]
+        local_queue = list(cands_by_domain.get(dom_id, []))
+        local_seen_fps = {paper_fingerprint(x) for x in local_queue}
+        oa_search_idx = 0
+        oa_page = 1
+        max_pages = 8
+
+        while True:
+            with lock:
+                if state_meta["fatal_error"] is not None:
+                    return
+                if len(cards) >= target_total:
+                    return
+                if not allow_over_quota and domain_counts.get(dom_id, 0) >= per_domain_target:
+                    return
+
+            # Pick next unprocessed candidate from local queue
+            cand = None
+            while local_queue:
+                item = local_queue.pop(0)
+                if is_clinical_or_excluded_title((item.get("enTitle") or "").lower(), (item.get("enAbstract") or "").lower()):
+                    continue
+                fp = paper_fingerprint(item)
+                cid = make_card_id(item)
+                with lock:
+                    if fp in ledger["entries"] or cid in existing_ids:
+                        continue
+                cand = item
+                break
+
+            # Auto-paginate OpenAlex when local queue exhausted
+            if cand is None:
+                oa_queries = dom.get("oa_searches", [])
+                if oa_search_idx >= len(oa_queries):
+                    return
+                q = oa_queries[oa_search_idx]
+                try:
+                    raw_items = fetch_openalex(q, per_page=50, use_title_abs=True, page=oa_page)
+                    added_new = 0
+                    for raw in raw_items:
+                        rec = normalize_openalex_record(raw, dom_id)
+                        if not rec:
+                            continue
+                        fp = paper_fingerprint(rec)
+                        if fp in local_seen_fps:
+                            continue
+                        local_seen_fps.add(fp)
+                        local_queue.append(rec)
+                        added_new += 1
+                    print(f"[paginate] {dom_id} query#{oa_search_idx+1} page={oa_page} -> +{added_new} clean", flush=True)
+                except Exception as exc:
+                    print(f"[warn] paginate {dom_id} page={oa_page} err: {exc}", file=sys.stderr, flush=True)
+                    raw_items = []
+
+                oa_page += 1
+                if oa_page > max_pages or not raw_items:
+                    oa_search_idx += 1
+                    oa_page = 1
+                continue
+
+            fp = paper_fingerprint(cand)
+            with lock:
+                similar_headlines = select_similar_cards(cand, cards, dom_tags, limit=25)
+
+            try:
+                ok, payload = distill_with_deepseek(api_key, cand, similar_headlines, dom_tags)
+            except Exception as exc:
+                msg = str(exc)
+                print(f"[error] {dom_id} {fp}: {msg}", file=sys.stderr, flush=True)
+                if "401" in msg or "Authentication Fails" in msg or "402" in msg or "Insufficient Balance" in msg:
+                    with lock:
+                        state_meta["fatal_error"] = msg
+                    return
+                continue
+
+            with lock:
+                if state_meta["fatal_error"] is not None or len(cards) >= target_total:
+                    return
+                if fp in ledger["entries"]:
+                    continue
+                if ok and isinstance(payload, dict):
+                    if payload["id"] in existing_ids:
+                        ledger["entries"][fp] = {"status": "reject", "reason": "duplicate_id", "at": now_iso()}
+                    else:
+                        cards.append(payload)
+                        existing_ids.add(payload["id"])
+                        domain_counts[dom_id] = domain_counts.get(dom_id, 0) + 1
+                        ledger["entries"][fp] = {"status": "pass", "cardId": payload["id"], "at": now_iso()}
+                        state_meta["new_since_flush"] += 1
+                        print(
+                            f"[pass {len(cards)}/{target_total} | {dom_id}:{domain_counts[dom_id]}] "
+                            f"{payload['id']} | {payload['tier']} | {payload['headline']}",
+                            flush=True,
+                        )
+                else:
+                    ledger["entries"][fp] = {"status": "reject", "reason": str(payload), "at": now_iso()}
+                    print(f"[reject {dom_id}] {fp}: {payload}", flush=True)
+
+                if state_meta["new_since_flush"] >= 5:
+                    atomic_write_json(CARDS_PACK_PATH, cards)
+                    save_ledger(ledger)
+                    state_meta["new_since_flush"] = 0
+                    print(f"[flush] Atomic write {len(cards)} cards -> {CARDS_PACK_PATH}", flush=True)
+
+    # Pass 1: Parallel 8 domains up to per_domain_target (40 each)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+        futures = [executor.submit(process_domain, dom, False) for dom in DOMAINS]
+        for fut in concurrent.futures.as_completed(futures):
+            fut.result()
+
+    # Pass 2: If total < target_total and no fatal error, top up from remaining domains
+    if state_meta["fatal_error"] is None and len(cards) < target_total:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+            futures = [executor.submit(process_domain, dom, True) for dom in DOMAINS]
+            for fut in concurrent.futures.as_completed(futures):
+                fut.result()
+
+    with lock:
+        atomic_write_json(CARDS_PACK_PATH, cards)
+        save_ledger(ledger)
+
+    if state_meta["fatal_error"]:
+        raise SystemExit(f"STOPPED cleanly after flush ({len(cards)} cards saved): {state_meta['fatal_error']}")
+    print(f"[done] Total cards in {CARDS_PACK_PATH}: {len(cards)}", flush=True)
+    enrich_pack_graph()
+
+
+def check_env() -> int:
+    key = get_deepseek_key()
+    masked = f"{key[:6]}...{key[-4:]}" if len(key) > 10 else "(empty)"
+    print(f"DEEPSEEK_API_KEY sanitized: {masked} (len={len(key)})")
+
+    exit_code = 0
+    try:
+        epmc = fetch_europe_pmc('("cold shower" OR "resistance training")', page_size=1)
+        print(f"Europe PMC OK: fetched {len(epmc)} sample record(s)")
+    except Exception as exc:
+        print(f"Europe PMC FAIL: {exc}")
+        exit_code = 1
+
+    try:
+        oa = fetch_openalex("resistance training randomized trial", per_page=1, use_title_abs=False)
+        print(f"OpenAlex OK: fetched {len(oa)} sample record(s)")
+    except Exception as exc:
+        print(f"OpenAlex FAIL: {exc}")
+        exit_code = 1
+
+    if key:
+        try:
+            res = call_deepseek(key, [{"role": "user", "content": 'Return JSON {"ok": true}'}])
+            print(f"DeepSeek API OK: {res}")
+        except Exception as exc:
+            print(f"DeepSeek API FAIL: {exc}")
+            exit_code = 2
+    else:
+        print("DeepSeek API FAIL: key is empty")
+        exit_code = 2
+
+    return exit_code
+
+
+def validate_pack() -> int:
+    cards = load_cards_pack()
+    if not cards:
+        print(f"FAIL: {CARDS_PACK_PATH} is empty or missing")
+        return 1
+    bad = 0
+    tag_counts: dict[str, int] = {t: 0 for t in ALLOWED_TAGS}
+    tier_counts: dict[str, int] = {"稳健": 0, "激进": 0}
+    seen_ids: set[str] = set()
+    for i, card in enumerate(cards):
+        errs = validate_card(card)
+        cid = card.get("id", f"idx_{i}")
+        if cid in seen_ids:
+            errs.append(f"duplicate id: {cid}")
+        seen_ids.add(cid)
+        if errs:
+            bad += 1
+            print(f"[INVALID] {cid}: {errs}")
+        else:
+            tier_counts[card["tier"]] = tier_counts.get(card["tier"], 0) + 1
+            for t in card["tags"]:
+                tag_counts[t] = tag_counts.get(t, 0) + 1
+
+    print(f"Validated {len(cards)} cards | Invalid: {bad} | Tiers: {tier_counts}")
+    print(f"Tags distribution: {tag_counts}")
+    if bad != 0:
+        return 1
+
+    if GAP_RESOLUTIONS_PATH.is_file():
+        gap_err = validate_gap_resolutions(seen_ids)
+        if gap_err != 0:
+            return gap_err
+    return 0
+
+
+def validate_gap_resolutions(card_id_set: set[str]) -> int:
+    try:
+        items = json.loads(GAP_RESOLUTIONS_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"FAIL: could not parse {GAP_RESOLUTIONS_PATH}: {exc}")
+        return 1
+    if not isinstance(items, list) or len(items) == 0:
+        print(f"FAIL: {GAP_RESOLUTIONS_PATH} must be a non-empty list")
+        return 1
+
+    bad = 0
+    resolved_cnt = 0
+    confirmed_cnt = 0
+    for idx, entry in enumerate(items):
+        errs: list[str] = []
+        if not isinstance(entry, dict):
+            print(f"[INVALID GAP #{idx}] not a dict")
+            bad += 1
+            continue
+        gid = str(entry.get("id") or f"idx_{idx}")
+        if not str(entry.get("id") or "").strip():
+            errs.append("missing id")
+        if not str(entry.get("question") or "").strip():
+            errs.append("missing question")
+        status = entry.get("status")
+        if status not in {"resolved", "confirmed_gap"}:
+            errs.append(f"invalid status: {status}")
+        if not str(entry.get("resolutionNote") or "").strip():
+            errs.append("missing resolutionNote")
+
+        anchors = entry.get("anchorCardIds")
+        if not isinstance(anchors, list) or len(anchors) == 0:
+            errs.append("anchorCardIds must be non-empty list")
+        else:
+            for aid in anchors:
+                if not str(aid).startswith("APO_") or aid not in card_id_set:
+                    errs.append(f"unknown anchorCardId: {aid}")
+
+        resolved_ids = entry.get("resolvedCardIds") or []
+        if not isinstance(resolved_ids, list):
+            errs.append("resolvedCardIds must be list")
+        else:
+            for rid in resolved_ids:
+                if not str(rid).startswith("APO_") or rid not in card_id_set:
+                    errs.append(f"unknown resolvedCardId: {rid}")
+        if status == "resolved" and len(resolved_ids) == 0:
+            errs.append("status=resolved requires non-empty resolvedCardIds")
+
+        pico = entry.get("pico")
+        if not isinstance(pico, dict):
+            errs.append("missing pico dict")
+        else:
+            for k in ("title", "population", "intervention", "comparison", "outcome"):
+                if not str(pico.get(k) or "").strip():
+                    errs.append(f"missing pico.{k}")
+
+        if errs:
+            bad += 1
+            print(f"[INVALID GAP] {gid}: {errs}")
+        elif status == "resolved":
+            resolved_cnt += 1
+        else:
+            confirmed_cnt += 1
+
+    print(
+        f"Validated {len(items)} gap resolutions | Invalid: {bad} "
+        f"(resolved: {resolved_cnt}, confirmed_gap: {confirmed_cnt})"
+    )
+    return 0 if bad == 0 else 1
+
+
+def _match_card_id(cards: list[dict[str, Any]], doi_substr: str = "", pattern: str = "") -> str | None:
+    doi_lower = doi_substr.lower()
+    for c in cards:
+        if doi_lower and doi_lower in (c.get("doi") or "").lower():
+            return c["id"]
+    if pattern:
+        rx = re.compile(pattern)
+        for c in cards:
+            blob = f"{c.get('headline', '')} {c.get('protocol', '')} {c.get('boundary', '')} {c.get('enTitle', '')}"
+            if rx.search(blob):
+                return c["id"]
+    return None
+
+
+def default_seed_gap_questions(cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    cold_shower_id = _match_card_id(cards, "10.1371/journal.pone.0161749", r"冷水.*缺勤|冷淋浴")
+    cwi_hyp_id = _match_card_id(cards, "10.1113/jp270570", r"冷水浸泡.*肌肥大|抑制.*肌肥大|卫星细胞")
+    caf_sleep_id = _match_card_id(cards, "10.1093/sleep/zsae230", r"睡前.*咖啡因|咖啡因.*睡眠")
+    caf_sport_id = _match_card_id(cards, "10.1136/bjsports-2018-100278", r"运动前.*咖啡因|咖啡因.*耐力")
+    psyllium_id = _match_card_id(cards, "10.1097/jxx.0000000000000882", r"洋车前子|psyllium")
+    supp_id = (
+        _match_card_id(cards, "10.3390/nu13061912", r"肌酸")
+        or _match_card_id(cards, "10.1161/hypertensionaha.116.07664", r"口服.*镁")
+    )
+
+    seeds: list[dict[str, Any]] = []
+    anchors_1 = [x for x in (cold_shower_id, cwi_hyp_id) if x]
+    if len(anchors_1) >= 2:
+        seeds.append(
+            {
+                "id": "GAP_SEED_01",
+                "anchorCardIds": anchors_1,
+                "question": "力量训练后隔多久冲冷水，既能保留免疫收益又不抑制增肌？",
+                "createdAt": int(time.time() * 1000),
+            }
+        )
+
+    anchors_2 = [x for x in (caf_sleep_id, caf_sport_id) if x]
+    if len(anchors_2) >= 2:
+        seeds.append(
+            {
+                "id": "GAP_SEED_02",
+                "anchorCardIds": anchors_2,
+                "question": "日常喝咖啡（约100mg）与服用运动前咖啡因补剂（约200mg），分别至少要在睡前多少小时停用才不缩短总睡眠与深睡？",
+                "createdAt": int(time.time() * 1000),
+            }
+        )
+
+    anchors_3 = [x for x in (psyllium_id, supp_id) if x]
+    if len(anchors_3) >= 2:
+        seeds.append(
+            {
+                "id": "GAP_SEED_03",
+                "anchorCardIds": anchors_3,
+                "question": "随餐服用10g洋车前子壳粉凝胶纤维时，与口服一水肌酸或镁补剂至少错峰多久才能避免肠道吸收率下降？",
+                "createdAt": int(time.time() * 1000),
+            }
+        )
+    return seeds
+
+
+def _load_gap_inputs(input_path: str | None, cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not input_path or input_path == "SEED":
+        return default_seed_gap_questions(cards)
+    p = Path(input_path).expanduser().resolve()
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    if isinstance(raw, list):
+        items = raw
+    elif isinstance(raw, dict):
+        items = (raw.get("userState") or {}).get("gapQuestions") or raw.get("gapQuestions") or []
+    else:
+        items = []
+
+    card_ids = {c["id"] for c in cards}
+    cleaned: list[dict[str, Any]] = []
+    for idx, g in enumerate(items):
+        if not isinstance(g, dict):
+            continue
+        q = str(g.get("question") or "").strip()
+        anchors = []
+        for aid in g.get("anchorCardIds") or []:
+            norm_aid = "APO_" + aid[4:] if isinstance(aid, str) and aid.startswith("PUB_") else str(aid)
+            if norm_aid in card_ids and norm_aid not in anchors:
+                anchors.append(norm_aid)
+        if q and anchors:
+            cleaned.append(
+                {
+                    "id": str(g.get("id") or f"GAP_{idx+1:02d}"),
+                    "anchorCardIds": anchors,
+                    "question": q,
+                    "createdAt": int(g.get("createdAt") or time.time() * 1000),
+                }
+            )
+    return cleaned or default_seed_gap_questions(cards)
+
+
+def fetch_crossref_cited_count(doi: str) -> int:
+    if not doi:
+        return 0
+    url = f"https://api.crossref.org/works/{urllib.parse.quote(doi)}"
+    try:
+        data = http_get_json(url, timeout=8, retries=0, try_proxy_fallback=False)
+        msg = data.get("message") or {}
+        return int(msg.get("is-referenced-by-count") or 0)
+    except Exception:
+        return 0
+
+
+def fetch_pubmed_candidates(query: str, retmax: int = 8, domain_id: str = "gap_resolution") -> list[dict[str, Any]]:
+    """Fetch real PubMed articles via NCBI E-utilities (esearch + efetch XML)."""
+    if not query or not query.strip():
+        return []
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    search_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode(
+        {
+            "db": "pubmed",
+            "term": query.strip(),
+            "retmax": str(retmax),
+            "sort": "relevance",
+            "retmode": "json",
+        }
+    )
+    req = urllib.request.Request(search_url, headers={"User-Agent": "PaperCardsPWA/1.0"})
+    with opener.open(req, timeout=12) as resp:
+        sdata = json.loads(resp.read().decode("utf-8"))
+    pmids = (sdata.get("esearchresult") or {}).get("idlist") or []
+    if not pmids:
+        return []
+
+    fetch_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + urllib.parse.urlencode(
+        {"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"}
+    )
+    freq = urllib.request.Request(fetch_url, headers={"User-Agent": "PaperCardsPWA/1.0"})
+    with opener.open(freq, timeout=15) as fresp:
+        root = ET.fromstring(fresp.read())
+
+    out: list[dict[str, Any]] = []
+    for art in root.findall(".//PubmedArticle"):
+        pmid = str(art.findtext("./MedlineCitation/PMID") or "").strip()
+        title_el = art.find("./MedlineCitation/Article/ArticleTitle")
+        title = clean_text("".join(title_el.itertext())) if title_el is not None else ""
+        abs_parts = [clean_text("".join(a.itertext())) for a in art.findall("./MedlineCitation/Article/Abstract/AbstractText")]
+        abstract = clean_text(" ".join(p for p in abs_parts if p))
+        if not title or len(abstract) < 140:
+            continue
+        if is_clinical_or_excluded_title(title.lower(), abstract.lower()):
+            continue
+
+        doi = ""
+        for aid in art.findall("./PubmedData/ArticleIdList/ArticleId"):
+            if aid.attrib.get("IdType") == "doi" and aid.text:
+                doi = aid.text.strip()
+                break
+        if not doi and not pmid:
+            continue
+
+        authors = []
+        for au in art.findall("./MedlineCitation/Article/AuthorList/Author"):
+            last = (au.findtext("LastName") or "").strip()
+            fore = (au.findtext("ForeName") or "").strip()
+            name = f"{fore} {last}".strip() or (au.findtext("CollectiveName") or "").strip()
+            if name:
+                authors.append(name)
+        author_str = f"{authors[0]} et al." if len(authors) > 1 else (authors[0] if authors else "Unknown")
+
+        j_title = (
+            art.findtext("./MedlineCitation/Article/Journal/ISOAbbreviation")
+            or art.findtext("./MedlineCitation/Article/Journal/Title")
+            or "Journal"
+        )
+        pub_year = (
+            art.findtext("./MedlineCitation/Article/Journal/JournalIssue/PubDate/Year")
+            or art.findtext("./MedlineCitation/Article/Journal/JournalIssue/PubDate/MedlineDate")
+            or ""
+        ).strip()[:4]
+        journal_str = f"{clean_text(j_title)} · {pub_year}" if pub_year else clean_text(j_title)
+        doi_url = f"https://doi.org/{doi}" if doi else f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+
+        out.append(
+            {
+                "source": "pubmed",
+                "domain_id": domain_id,
+                "pmid": pmid,
+                "doi": doi,
+                "doiUrl": doi_url,
+                "journal": journal_str,
+                "citedCount": 0,
+                "isOpenAccess": False,
+                "enTitle": title,
+                "enAuthors": author_str,
+                "enAbstract": abstract,
+            }
+        )
+    return out
+
+
+def build_gap_analysis_prompt(gap_item: dict[str, Any], anchor_cards: list[dict[str, Any]]) -> str:
+    anchor_text = "\n".join(
+        f"- [#{c['id']}] ({c.get('doi','')}) {c.get('headline','')} | 方案:{c.get('protocol','')} | 边界:{c.get('boundary','')}"
+        for c in anchor_cards
+    )
+    return f"""你是运动生理与循证医学文献检索专家。用户针对以下相互关联或存在冲突的实证卡片，提出了一个具体的“中间参数/时间窗空白疑问”。
+请为其生成：
+1. 2-3条精准的英文学术检索式：其中包含 PubMed 检索式（至少1条仅由当前主题最核心的2-3个英文概念词组成的高召回检索式，避免过多限定词漏检高引Meta分析，以及1条精准限定检索式）、OpenAlex 关键词与 Europe PMC 布尔式（严禁照搬与当前问题无关的示例词）；
+2. 一个可直接交给科研课题组立项评估的 PICO 微型试验草案。
+
+【用户跨卡疑问】
+{gap_item['question']}
+
+【锚定卡片上下文】
+{anchor_text}
+
+严格输出 JSON 格式：
+{{
+  "pubmed_queries": ["concise core terms PubMed query 1", "precise PubMed boolean query 2"],
+  "oa_queries": ["short English keyword query 1", "short English keyword query 2"],
+  "epmc_query": "Europe PMC boolean query",
+  "pico": {{
+    "title": "简明中文科研立项题目(18-36字)",
+    "population": "P: 受试人群、年龄与训练/健康基线",
+    "intervention": "I: 具体干预梯度/时间窗对比组设计",
+    "comparison": "C: 对照组或基准条件",
+    "outcome": "O: 核心量化结局指标与测量周期"
+  }}
+}}"""
+
+
+def build_gap_verdict_prompt(
+    gap_item: dict[str, Any],
+    anchor_cards: list[dict[str, Any]],
+    existing_matches: list[dict[str, Any]],
+    ext_candidates: list[dict[str, Any]],
+) -> str:
+    anchor_text = "\n".join(
+        f"- [#{c['id']}] {c.get('headline','')} | 方案:{c.get('protocol','')} | 边界:{c.get('boundary','')}\n  Abstract: {c.get('enAbstract','')[:420]}"
+        for c in anchor_cards
+    )
+    existing_text = "\n".join(
+        f"- [#{c['id']}] ({c.get('doi','')}) {c.get('headline','')} | 方案:{c.get('protocol','')} | 边界:{c.get('boundary','')}\n  Abstract: {c.get('enAbstract','')[:1400]}"
+        for c in existing_matches
+    ) or "(无其他高相关库存卡)"
+    ext_text = "\n".join(
+        f"[{i}] DOI:{cand.get('doi','')} | PMID:{cand.get('pmid','')} | Cited:{cand.get('citedCount',0)} | {cand.get('enTitle','')}\n    Abstract: {cand.get('enAbstract','')[:1400]}"
+        for i, cand in enumerate(ext_candidates)
+    ) or "(外部检索未返回新候选)"
+
+    return f"""你是循证医学与运动科学证据空白鉴真专家。请严谨判断下方的外部新检索文献或已有非锚定库存卡，是否**直接或实质性给出**了用户跨卡疑问所需的“中间参数/时间窗/剂量阈值实证数据”。
+
+【判别准则（务必诚实、兼顾科研现实与实用门槛）】
+1. **何时判为 `"resolved"`**：某篇真实实验论文（RCT/人体交叉试验/药代吸收/系统评价 Meta 分析）**明确给出了回答该冲突所需的剂量-时间窗截止阈值或中间剂量量化结论**（例如：高水平 Meta 分析明确量化不同剂量与运动前补剂对应距睡前的停用截止小时数及深睡变化，或明确测定了隔开几小时/延迟几小时后的实证结果），且该论文不是用户已勾选的原锚定卡本身（可优先从 `ext_candidates` 选出该高价值文献回填为新实证卡，或关联相近非锚定库存卡）。
+2. **何时判为 `"confirmed_gap"`**：若检索到的文献与库内非锚定卡仅各自孤立讨论单一因素，**完全缺乏可落地的中间时间窗、剂量阈值或双结局桥接数据**（例如：没有任何试验同时评估“抗阻后延迟冷暴露对免疫缺勤率与12周肌肥大的影响”，或未实测“洋车前子壳与肌酸/镁错峰几小时后的吸收率AUC变化”），请如实判为 `"confirmed_gap"` 并完善中文结论与 PICO 开题草案！
+
+【跨卡疑问】
+{gap_item['question']}
+
+【用户锚定的原卡片（不应简单重复锚定卡本身来敷衍回答）】
+{anchor_text}
+
+【库内相近非锚定实证卡】
+{existing_text}
+
+【本次外部靶向检索到的候选论文】
+{ext_text}
+
+严格输出 JSON 格式：
+{{
+  "status": "resolved" 或 "confirmed_gap",
+  "source_type": "external" 或 "existing" 或 "none",
+  "selected_external_index": 0或-1,
+  "selected_existing_card_id": "APO_...或空字符串",
+  "resolutionNote": "1-2句简明中文鉴真结论（若resolved，写清该文献给出什么具体时间窗/剂量数据；若confirmed_gap，写清现有文献到底缺在哪一环）",
+  "pico": {{
+    "title": "完善的中文PICO开题题目",
+    "population": "P: ...",
+    "intervention": "I: ...",
+    "comparison": "C: ...",
+    "outcome": "O: ..."
+  }}
+}}"""
+
+
+def _norm_gap_q(text: str) -> str:
+    return re.sub(r"[\s？?。.,，！!]", "", (text or "")).lower()
+
+
+def load_existing_gap_resolutions() -> list[dict[str, Any]]:
+    if GAP_RESOLUTIONS_PATH.is_file():
+        try:
+            data = json.loads(GAP_RESOLUTIONS_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return [x for x in data if isinstance(x, dict) and x.get("id") and x.get("question")]
+        except Exception:
+            pass
+    return []
+
+
+def resolve_gaps(input_path: str | None = None, force_refresh: bool = False) -> int:
+    """Target-search PubMed / OpenAlex / EPMC for cross-card gapQuestions, backfill APO_ cards or confirm PICO gaps."""
+    api_key = get_deepseek_key()
+    if not api_key:
+        print("ERROR: DEEPSEEK_API_KEY missing in .env or environment")
+        return 1
+
+    cards = load_cards_pack()
+    if not cards:
+        print(f"ERROR: {CARDS_PACK_PATH} is empty")
+        return 1
+
+    ledger = load_ledger()
+    card_map: dict[str, dict[str, Any]] = {c["id"]: c for c in cards}
+    fp_to_card_id: dict[str, str] = {paper_fingerprint(c): c["id"] for c in cards}
+    emb_cache = get_card_embeddings(cards)
+
+    gap_items = _load_gap_inputs(input_path, cards)
+    if not gap_items:
+        print("[resolve-gaps] No valid gap questions found.")
+        return 1
+
+    prior_list = [] if force_refresh else load_existing_gap_resolutions()
+    prior_by_id: dict[str, dict[str, Any]] = {str(r["id"]): r for r in prior_list}
+    prior_by_q: dict[str, dict[str, Any]] = {_norm_gap_q(str(r["question"])): r for r in prior_list}
+
+    resolutions: list[dict[str, Any]] = []
+    processed_keys: set[str] = set()
+    added_new_cards = False
+
+    for g_idx, g in enumerate(gap_items, start=1):
+        anchor_ids = [aid for aid in g["anchorCardIds"] if aid in card_map]
+        anchor_cards = [card_map[aid] for aid in anchor_ids]
+        if not anchor_cards:
+            continue
+
+        q_key = _norm_gap_q(g["question"])
+        cached = prior_by_id.get(g["id"]) or prior_by_q.get(q_key)
+        if cached and not force_refresh:
+            cached_anchors_ok = all(aid in card_map for aid in (cached.get("anchorCardIds") or []))
+            cached_res_ok = all(rid in card_map for rid in (cached.get("resolvedCardIds") or []))
+            if cached_anchors_ok and cached_res_ok and cached.get("status") in {"resolved", "confirmed_gap"}:
+                merged_cached = {**cached, "id": g["id"], "anchorCardIds": anchor_ids, "question": g["question"]}
+                resolutions.append(merged_cached)
+                processed_keys.add(q_key)
+                processed_keys.add(str(cached.get("id")))
+                processed_keys.add(g["id"])
+                print(
+                    f"[resolve-gaps {g_idx}/{len(gap_items)} cached] {g['id']}: status={merged_cached['status']} | {g['question'][:40]}",
+                    flush=True,
+                )
+                continue
+
+        processed_keys.add(q_key)
+        processed_keys.add(g["id"])
+        print(f"\n[resolve-gaps {g_idx}/{len(gap_items)}] {g['id']}: {g['question']}", flush=True)
+
+        # 1. Ask DeepSeek for targeted search queries & initial PICO draft
+        analysis = call_deepseek(
+            api_key,
+            [{"role": "user", "content": build_gap_analysis_prompt(g, anchor_cards)}],
+        )
+        pm_queries = [str(q).strip() for q in (analysis.get("pubmed_queries") or []) if str(q).strip()][:3]
+        oa_queries = [str(q).strip() for q in (analysis.get("oa_queries") or []) if str(q).strip()][:2]
+        epmc_query = str(analysis.get("epmc_query") or "").strip()
+        base_pico = analysis.get("pico") if isinstance(analysis.get("pico"), dict) else {}
+
+        # 2. Fetch external candidate papers: PubMed E-utilities primary + OpenAlex/EPMC fallback
+        seen_fps = {paper_fingerprint(c) for c in anchor_cards}
+        ext_candidates: list[dict[str, Any]] = []
+        ext_fp_seen: set[str] = set()
+        executed_queries: list[str] = []
+
+        for pmq in pm_queries:
+            executed_queries.append(pmq)
+            try:
+                pm_recs = fetch_pubmed_candidates(pmq, retmax=6, domain_id="gap_resolution")
+                for rec in pm_recs:
+                    fp = paper_fingerprint(rec)
+                    if fp in seen_fps or fp in ext_fp_seen:
+                        continue
+                    ext_fp_seen.add(fp)
+                    ext_candidates.append(rec)
+                time.sleep(0.35)
+            except Exception as exc:
+                print(f"[warn] gap PubMed query failed ({pmq[:35]}): {exc}", file=sys.stderr, flush=True)
+
+        if len(ext_candidates) < 6:
+            for oaq in oa_queries:
+                executed_queries.append(oaq)
+                try:
+                    oa_items = fetch_openalex(oaq, per_page=6, use_title_abs=True, page=1, from_date="2010-01-01")
+                    for raw in oa_items:
+                        rec = normalize_openalex_record(raw, "gap_resolution")
+                        if not rec:
+                            continue
+                        fp = paper_fingerprint(rec)
+                        if fp in seen_fps or fp in ext_fp_seen:
+                            continue
+                        ext_fp_seen.add(fp)
+                        ext_candidates.append(rec)
+                    time.sleep(0.4)
+                except Exception as exc:
+                    print(f"[warn] gap OpenAlex query skipped ({oaq[:35]}): {exc}", file=sys.stderr, flush=True)
+                    break
+
+        if epmc_query and len(ext_candidates) < 5:
+            executed_queries.append(epmc_query)
+            try:
+                epmc_items = fetch_europe_pmc(epmc_query, page_size=6, wrap_filter=True)
+                for raw in epmc_items:
+                    rec = normalize_epmc_record(raw, "gap_resolution")
+                    if not rec:
+                        continue
+                    fp = paper_fingerprint(rec)
+                    if fp in seen_fps or fp in ext_fp_seen:
+                        continue
+                    ext_fp_seen.add(fp)
+                    ext_candidates.append(rec)
+            except Exception as exc:
+                print(f"[warn] gap EPMC fallback skipped: {exc}", file=sys.stderr, flush=True)
+
+        ext_candidates = ext_candidates[:8]
+
+        # 3. Also recall top semantic neighbors from existing non-anchor cards
+        existing_matches: list[dict[str, Any]] = []
+        anchor_set = set(anchor_ids)
+        try:
+            import numpy as np
+
+            q_vec = fetch_ollama_embedding(g["question"] + "\n" + " ".join(c.get("enTitle", "") for c in anchor_cards))
+            if q_vec is not None and emb_cache:
+                q_arr = np.asarray(q_vec, dtype=np.float32)
+                scored_ex: list[tuple[float, dict[str, Any]]] = []
+                for c in cards:
+                    if c["id"] in anchor_set or c["id"] not in emb_cache:
+                        continue
+                    sim = float(np.dot(q_arr, np.asarray(emb_cache[c["id"]], dtype=np.float32)))
+                    scored_ex.append((sim, c))
+                scored_ex.sort(key=lambda x: x[0], reverse=True)
+                existing_matches = [c for _, c in scored_ex[:4]]
+        except Exception:
+            pass
+
+        # 4. Ask DeepSeek for strict gap verdict
+        verdict = call_deepseek(
+            api_key,
+            [{"role": "user", "content": build_gap_verdict_prompt(g, anchor_cards, existing_matches, ext_candidates)}],
+        )
+
+        status = verdict.get("status")
+        source_type = verdict.get("source_type")
+        resolved_ids: list[str] = []
+
+        if status == "resolved":
+            sel_cid = str(verdict.get("selected_existing_card_id") or "").strip().lstrip("#")
+            idx_raw = verdict.get("selected_external_index")
+
+            if (source_type == "existing" or not isinstance(idx_raw, int) or idx_raw < 0) and sel_cid in card_map and sel_cid not in anchor_set:
+                resolved_ids.append(sel_cid)
+            elif source_type == "external" or (isinstance(idx_raw, int) and 0 <= idx_raw < len(ext_candidates)):
+                cand_order: list[int] = []
+                if isinstance(idx_raw, int) and 0 <= idx_raw < len(ext_candidates):
+                    cand_order.append(idx_raw)
+                for j in range(len(ext_candidates)):
+                    if j not in cand_order:
+                        cand_order.append(j)
+
+                if cand_order:
+                    chosen = ext_candidates[cand_order[0]]
+                    chosen_fp = paper_fingerprint(chosen)
+                    if chosen_fp in fp_to_card_id:
+                        existing_id = fp_to_card_id[chosen_fp]
+                        if existing_id not in anchor_set:
+                            resolved_ids.append(existing_id)
+                        elif sel_cid in card_map and sel_cid not in anchor_set:
+                            resolved_ids.append(sel_cid)
+                    else:
+                        if int(chosen.get("citedCount") or 0) == 0 and chosen.get("doi"):
+                            chosen["citedCount"] = fetch_crossref_cited_count(chosen["doi"])
+                        dom_tags = []
+                        for ac in anchor_cards:
+                            for t in ac.get("tags") or []:
+                                if t in ALLOWED_TAG_SET and t not in dom_tags:
+                                    dom_tags.append(t)
+                        dom_tags = dom_tags[:2] or ["#认知专注"]
+                        sim_headlines = select_similar_cards(chosen, cards, dom_tags, limit=25)
+                        ok, payload = distill_with_deepseek(api_key, chosen, sim_headlines, dom_tags)
+                        if ok and isinstance(payload, dict):
+                            new_cid = payload["id"]
+                            if new_cid not in card_map:
+                                cards.append(payload)
+                                card_map[new_cid] = payload
+                                fp_to_card_id[chosen_fp] = new_cid
+                                ledger["entries"][chosen_fp] = {
+                                    "status": "pass",
+                                    "cardId": new_cid,
+                                    "at": now_iso(),
+                                    "source": "gap_resolution",
+                                }
+                                added_new_cards = True
+                            resolved_ids.append(new_cid)
+                        else:
+                            print(f"[resolve-gaps] Distill failed/rejected for candidate: {payload}", flush=True)
+
+            if not resolved_ids and sel_cid in card_map and sel_cid not in anchor_set:
+                resolved_ids.append(sel_cid)
+
+            if not resolved_ids:
+                status = "confirmed_gap"
+        else:
+            status = "confirmed_gap"
+
+        pico_raw = verdict.get("pico") if isinstance(verdict.get("pico"), dict) else {}
+        pico = {
+            "title": str(pico_raw.get("title") or base_pico.get("title") or f"{g['question'][:24]} 前瞻性对照研究").strip(),
+            "population": str(pico_raw.get("population") or base_pico.get("population") or "健康成年人群").strip(),
+            "intervention": str(pico_raw.get("intervention") or base_pico.get("intervention") or "多梯度时间窗/剂量干预组").strip(),
+            "comparison": str(pico_raw.get("comparison") or base_pico.get("comparison") or "常规基准对照组").strip(),
+            "outcome": str(pico_raw.get("outcome") or base_pico.get("outcome") or "主要功效指标与拮抗安全性监测").strip(),
+        }
+
+        res_entry = {
+            "id": g["id"],
+            "anchorCardIds": anchor_ids,
+            "question": g["question"],
+            "status": status,
+            "resolutionNote": str(verdict.get("resolutionNote") or "").strip() or (
+                "已检索并匹配到直接实证研究卡，可点击跳转核对具体参数。"
+                if status == "resolved"
+                else "经跨库靶向检索，尚未发现直接覆盖该交叉参数/时间窗的人体对照试验，已生成 PICO 开题草案。"
+            ),
+            "resolvedCardIds": resolved_ids,
+            "searchedQueries": executed_queries or (oa_queries + ([epmc_query] if epmc_query else [])),
+            "pico": pico,
+            "updatedAt": now_iso(),
+        }
+        resolutions.append(res_entry)
+        print(
+            f"  -> status={res_entry['status']} | resolvedCardIds={resolved_ids} | {res_entry['resolutionNote'][:60]}",
+            flush=True,
+        )
+
+    if added_new_cards:
+        atomic_write_json(CARDS_PACK_PATH, cards)
+        save_ledger(ledger)
+        enrich_pack_graph()
+
+    # Non-destructively preserve previously adjudicated entries when resolving incremental user backups
+    if input_path and input_path != "SEED" and not force_refresh:
+        for old_r in prior_list:
+            old_id = str(old_r.get("id") or "")
+            old_qk = _norm_gap_q(str(old_r.get("question") or ""))
+            if old_id not in processed_keys and old_qk not in processed_keys:
+                resolutions.append(old_r)
+
+    atomic_write_json(GAP_RESOLUTIONS_PATH, resolutions)
+    print(f"[resolve-gaps] Wrote {len(resolutions)} gap resolution(s) -> {GAP_RESOLUTIONS_PATH}", flush=True)
+    return 0
+
+
+PILOT_SOURCES_PATH = RAW_CACHE_DIR / "pilot_sources.json"
+
+PILOT_CURATED_SPECS: list[dict[str, Any]] = [
+    # Classic 5 conflict cards + Domain 6 (Cold/Heat) & Domain 3/4/5
+    {
+        "doi": "10.1371/journal.pone.0161749",
+        "tier": "稳健",
+        "sampleBadge": "健康成人(N=3018)·RCT",
+        "headline": "热水澡结束前冲30秒冷水，日常因病缺勤率下降29%",
+        "subject": "18-65岁无严重慢性病的健康上班族",
+        "protocol": "正常淋浴结束前连续冲30-90秒冷水，持续至少30天",
+        "boundary": "实际生病天数未显著减少，且增肌训练后忌立刻全身冰水浸泡",
+        "tags": ["#冷热暴露", "#睡眠恢复"],
+    },
+    {
+        "doi": "10.1113/jp270570",
+        "tier": "激进",
+        "sampleBadge": "活跃男性(N=21)·对照试验",
+        "headline": "力量练后冷水浸泡10分钟，削弱卫星细胞激活与12周增肌",
+        "subject": "进行规律抗阻力量训练的体能活跃男性",
+        "protocol": "每周2次抗阻训练后立即进行10分钟冷水浸泡并持续12周",
+        "boundary": "主动恢复组II型肌纤维增17%而冷水组受阻，增肌期练后禁用",
+        "tags": ["#冷热暴露", "#力量抗阻"],
+    },
+    {
+        "doi": "10.1093/sleep/zsae230",
+        "tier": "激进",
+        "sampleBadge": "健康青年(N=23)·双盲交叉",
+        "headline": "睡前12小时内单次摄入400mg咖啡因，显著延迟入睡并碎裂睡眠",
+        "subject": "习惯每日摄取<300mg咖啡因的青年男性",
+        "protocol": "睡前4/8/12h分别对比100mg与400mg咖啡因对睡眠影响",
+        "boundary": "400mg在睡前4h主观睡眠降34%，100mg距睡前4h内无显著影响",
+        "tags": ["#睡眠恢复", "#补剂摄入"],
+    },
+    {
+        "doi": "10.1136/bjsports-2018-100278",
+        "tier": "稳健",
+        "sampleBadge": "21项Meta分析·伞状综述",
+        "headline": "运动前补充咖啡因可提升有氧耐力、肌力与爆发速度",
+        "subject": "以青年男性为主的健身与耐力运动人群",
+        "protocol": "中高强度有氧或抗阻训练前摄入咖啡因，有氧耐力增幅更显著",
+        "boundary": "下午或晚间服用将与睡前12h咖啡因代谢冲突，女性老年研究较少",
+        "tags": ["#补剂摄入", "#心肺耐力"],
+    },
+    {
+        "doi": "10.1097/jxx.0000000000000882",
+        "tier": "稳健",
+        "sampleBadge": "超重成人(N=354)·Meta",
+        "headline": "餐前摄10.8g洋车前子壳粉，体重降2.1kg腰围减2.2cm",
+        "subject": "超重或肥胖且需控体重与代谢指标的成人",
+        "protocol": "紧邻餐前冲服非发酵凝胶纤维洋车前子壳均量10.8g/天达4.8月",
+        "boundary": "小肠内增稠食糜会延缓同期营养与补剂吸收，须与药物补剂错峰",
+        "tags": ["#饮食策略"],
+    },
+    # Domain 1: Resistance training & minimal effective volume (4)
+    {
+        "doi": "10.1080/02640414.2016.1210197",
+        "tier": "稳健",
+        "sampleBadge": "15项研究34组·Meta分析",
+        "headline": "每周抗阻每多做1组，肌肉量效应值增0.023约提速0.37%",
+        "subject": "进行规律抗阻训练的成年人",
+        "protocol": "单肌群每周总组数分<5、5-9及10+组，高容量比低容量多增3.9%",
+        "boundary": "存在剂量递减边界，须匹配恢复能力并防过度训练",
+        "tags": ["#力量抗阻"],
+    },
+    {
+        "doi": "10.1519/jsc.0000000000002200",
+        "tier": "稳健",
+        "sampleBadge": "21项试验≥6周·Meta分析",
+        "headline": "轻重负荷练至力竭增肌等效，但大重量提升1RM最大力量更优",
+        "subject": "无训练损伤的健康成年人",
+        "protocol": "对比≤60% 1RM轻负荷与>60% 1RM大重量均练至力竭≥6周",
+        "boundary": "轻负荷必须严格练至力竭才能等效增肌，极限力量仍须大重量",
+        "tags": ["#力量抗阻"],
+    },
+    {
+        "doi": "10.1007/s40279-017-0762-7",
+        "tier": "稳健",
+        "sampleBadge": "9项研究61组·Meta分析",
+        "headline": "单动作周中等或高组数比低组数显著多增肌力效应值0.18",
+        "subject": "初阶、中阶及有经验的男性力量训练者",
+        "protocol": "单动作周低组数(ES 0.82)对比中高组数(ES 1.01)",
+        "boundary": "初学者易获收益，中阶需中高周组数推进，单组难最大化最大力量",
+        "tags": ["#力量抗阻"],
+    },
+    {
+        "doi": "10.1136/bjsports-2017-097608",
+        "tier": "稳健",
+        "sampleBadge": "49项RCT(N=1863)·Meta",
+        "headline": "抗阻配合蛋白补剂1RM多增2.49kg，日均1.6g/kg封顶",
+        "subject": "进行6周以上抗阻训练的健康成年人",
+        "protocol": "≥6周抗阻训练叠加膳食蛋白使瘦体重多增0.3kg、1RM多2.49kg",
+        "boundary": "总蛋白超1.62g/kg/天不再带来额外增肌，增龄会削弱收益",
+        "tags": ["#力量抗阻", "#补剂摄入"],
+    },
+    # Domain 2: Cardio, HIIT & Resting BP / Isometric (4)
+    {
+        "doi": "10.1136/bjsports-2022-106503",
+        "tier": "稳健",
+        "sampleBadge": "270项RCT(N=15827)网状",
+        "headline": "等长抗阻收缩降静息血压最优，收缩压平均降8.24mmHg",
+        "subject": "血压正常或偏高且坚持≥2周训练的成人",
+        "protocol": "等长靠墙静蹲降收缩压排第一(SUCRA 90.4%)，跑步降舒张压最优",
+        "boundary": "等长憋气发力会致一过性血压飙升，高血压患者须严守呼吸与负荷",
+        "tags": ["#心肺耐力", "#力量抗阻"],
+    },
+    {
+        "doi": "10.1038/hr.2015.111",
+        "tier": "稳健",
+        "sampleBadge": "11项RCT(N=302)·Meta",
+        "headline": "坚持8周以上等长握力训练，静息收缩压降幅达7.26mmHg",
+        "subject": "18岁以上成人（≥45岁及男性降幅更大）",
+        "protocol": "持续≥2周单侧上肢等长抗阻训练，满8周整体收缩压降5.20-7.26",
+        "boundary": "高血压人群降幅显著高于正常血压人群，需坚持满8周才获最大收益",
+        "tags": ["#心肺耐力"],
+    },
+    {
+        "doi": "10.1136/bjsports-2015-095841",
+        "tier": "稳健",
+        "sampleBadge": "65项干预·Meta分析",
+        "headline": "坚持12周以上HIIT显著拉升最大摄氧量效应值至1.20",
+        "subject": "正常体重及超重/肥胖成年人",
+        "protocol": "短程(<12周)与长程(≥12周)HIIT均升VO2max，后者兼降血压",
+        "boundary": "正常体重组除VO2max外脂代谢变化不显，对胰岛素和血脂无明显改变",
+        "tags": ["#心肺耐力"],
+    },
+    {
+        "doi": "10.1139/apnm-2023-0329",
+        "tier": "稳健",
+        "sampleBadge": "21项研究(N=849)·Meta",
+        "headline": "15分钟内极简低容量HIIT增心肺效能与传统长有氧无异",
+        "subject": "缺乏运动或追求省时的成年人",
+        "protocol": "单次总时长≤15分(含≤5分高强度冲刺)，耗时仅MICT的14%-47%",
+        "boundary": "盲目堆叠冲刺组数反降CRF收益，核心在于达标高强度而非拉长时长",
+        "tags": ["#心肺耐力"],
+    },
+    # Domain 3: Sleep, Bathing, Light & Circadian (3 more, + zsae230 = 4)
+    {
+        "doi": "10.1186/s40101-023-00337-0",
+        "tier": "激进",
+        "sampleBadge": "健康成人(N=23)·居家交叉",
+        "headline": "睡前1.5-2小时充分泡澡使舌温升0.9°C，显著缩短入睡潜伏期",
+        "subject": "20-50岁健康男女上班族",
+        "protocol": "睡前1.5-2h长时泡澡使核心体温先升后大幅回落，优于仅淋浴",
+        "boundary": "短时浅泡仅升0.3°C效果不佳，且体位低血压或心血管隐患者慎泡",
+        "tags": ["#睡眠恢复", "#冷热暴露"],
+    },
+    {
+        "doi": "10.1038/s41598-020-77192-x",
+        "tier": "激进",
+        "sampleBadge": "健康成人(N=18)·随机对照",
+        "headline": "睡前眼周热敷30分钟促远端散热，加速入睡并加深慢波深睡",
+        "subject": "18名健康成年受试者",
+        "protocol": "睡眠前30分钟佩戴眼周温热眼罩提升手脚远端与核心温差梯度",
+        "boundary": "小样本短睡实验室验证，摘除后温差效应消退，需配合暗光环境",
+        "tags": ["#睡眠恢复", "#冷热暴露"],
+    },
+    {
+        "doi": "10.1249/mss.0000000000002071",
+        "tier": "激进",
+        "sampleBadge": "耐力选手(N=9)·随机交叉",
+        "headline": "连续3晚将睡眠延至>8小时，耐力计时成绩比常规睡眠快近2分钟",
+        "subject": "耐力自行车及铁人三项运动员",
+        "protocol": "连3晚卧床增30%(实睡8.2-8.6h)，D4计时56.8vs58.7分",
+        "boundary": "睡少30%(仅4.8h)则D3计时慢至60.4分且警觉性恶化，样本仅9人",
+        "tags": ["#睡眠恢复", "#心肺耐力"],
+    },
+    # Domain 4: Supplements (3 more, + bjsports-2018-100278 = 4)
+    {
+        "doi": "10.3390/nu13061912",
+        "tier": "稳健",
+        "sampleBadge": "老年抗阻人群·Meta分析",
+        "headline": "肌酸冲击期配抗阻显著提升上下肢力量与瘦体重，停冲击期则削弱",
+        "subject": "配合规律抗阻训练的中老年健康人群",
+        "protocol": "先5-7天≥20g/d冲击后改≤5g或>5g/d，或仅训练日服肌酸",
+        "boundary": "剔除冲击期后部分力量增益不再显著，单日>5g需确保充足饮水",
+        "tags": ["#补剂摄入", "#力量抗阻"],
+    },
+    {
+        "doi": "10.1161/hypertensionaha.116.07664",
+        "tier": "稳健",
+        "sampleBadge": "34项RCT(N=2028)·Meta",
+        "headline": "每日口服约368mg镁达3个月，收缩压平均降2.0mmHg",
+        "subject": "血压正常或轻度偏高的成年人",
+        "protocol": "中位剂量368mg/天持续3个月；最低300mg/天×1个月即可起效",
+        "boundary": "降压绝对值有限不可替代降压药，高剂量易致渗透性腹泻，肾病者禁用",
+        "tags": ["#补剂摄入", "#心肺耐力"],
+    },
+    {
+        "doi": "10.1007/s00726-021-03072-x",
+        "tier": "稳健",
+        "sampleBadge": "15项RCT·系统评价",
+        "headline": "每日15g胶原蛋白肽联合运动可提升胶原合成率并缓解关节痛",
+        "subject": "娱乐运动爱好者及关节承压人群",
+        "protocol": "运动配合每日15g胶原蛋白肽补充，改善关节功能并促进结缔组织合成",
+        "boundary": "促肌肉蛋白合成(MPS)不及等氮乳清蛋白，不宜替代日常优质蛋白",
+        "tags": ["#补剂摄入", "#力量抗阻"],
+    },
+    # Domain 5: Diet timing, postprandial breaks (3 more, + psyllium = 4)
+    {
+        "doi": "10.1038/s41467-022-28662-5",
+        "tier": "稳健",
+        "sampleBadge": "健康非肥胖(N=90)·RCT",
+        "headline": "5周早时段限时进食(eTRF)改善胰岛素敏感性并降空腹血糖",
+        "subject": "无肥胖的健康成年志愿者",
+        "protocol": "进食集中在白天早段(eTRF)，效果优于午间窗口(mTRF)及对照组",
+        "boundary": "晚间社交聚餐易破戒，低体重或有进食障碍史人群不宜过度压缩进食窗",
+        "tags": ["#饮食策略"],
+    },
+    {
+        "doi": "10.3390/nu11061234",
+        "tier": "激进",
+        "sampleBadge": "超重成人(N=11)·交叉试验",
+        "headline": "早8至14点进食4天，24h均糖降4mg/dL且升自噬基因",
+        "subject": "超重成年人",
+        "protocol": "8-14点进食对比8-20点，血糖波动降12mg/dL并升SIRT1",
+        "boundary": "仅11人4天短期交叉且空腹胆固醇微升，14点后断食极难长期坚持",
+        "tags": ["#饮食策略", "#睡眠恢复"],
+    },
+    {
+        "doi": "10.1007/s40279-022-01649-4",
+        "tier": "稳健",
+        "sampleBadge": "7项交叉RCT·Meta分析",
+        "headline": "久坐间歇穿插短时慢走，餐后血糖与胰岛素反应均降效应量>0.7",
+        "subject": "18岁以上超重或久坐办公成年人",
+        "protocol": "用高频短时轻度步行打断久坐，降糖(Δ=-0.72)与胰岛素优于干站",
+        "boundary": "仅站立虽微降餐后血糖(Δ=-0.31)但无降胰岛素效果，且均不降收缩压",
+        "tags": ["#饮食策略", "#心肺耐力"],
+    },
+    # Domain 6: Cold/Heat exposure (2 more, + Buijze & Roberts = 4)
+    {
+        "doi": "10.1007/s40279-015-0431-7",
+        "tier": "稳健",
+        "sampleBadge": "9项RCT·Meta分析",
+        "headline": "练后11-15°C冷水泡11-15分，最有效降延迟性肌酸痛",
+        "subject": "需快速缓解肌肉酸痛的竞技或耐力人群",
+        "protocol": "非增肌日用11-15°C冷水泡11-15分钟，酸痛MD降0.31",
+        "boundary": "长期用于力量增肌训练后可能钝化肌肥大信号，仅建议赛期或减痛用",
+        "tags": ["#冷热暴露"],
+    },
+    {
+        "doi": "10.1001/jamainternmed.2014.8187",
+        "tier": "激进",
+        "sampleBadge": "观察队列·仅相关性(N=2315)",
+        "headline": "每周4-7次或单次>19分钟桑拿浴，与心源性猝死风险降低相关",
+        "subject": "42-60岁芬兰中年男性前瞻队列(随访20.7年)",
+        "protocol": "对比1次/周，4-7次/周组猝死HR 0.37(10.1%降至5.0%)",
+        "boundary": "观察队列仅相关性非因果；脱水低血压或不稳定心脑血管者严禁高温桑拿",
+        "tags": ["#冷热暴露", "#心肺耐力"],
+    },
+    # Domain 7: Sleep deprivation rescue, acute exercise cognition & fatigue (4)
+    {
+        "doi": "10.1038/s41598-024-54249-9",
+        "tier": "激进",
+        "sampleBadge": "21h睡眠剥夺·单次极限试探",
+        "headline": "通宵单服0.35g/kg肌酸，逆转脑能量跌落并提处理速度",
+        "subject": "经历21小时急性睡眠剥夺的成年人",
+        "protocol": "缺觉夜单次口服0.35g/kg一水肌酸，3-7.5h内测脑磷酸肌酸与认知",
+        "boundary": "约25g超大单次剂量易引肠胃腹胀不适，仅为急救补救不可替代睡觉",
+        "tags": ["#认知专注", "#补剂摄入"],
+    },
+    {
+        "doi": "10.1523/jneurosci.3113-14.2015",
+        "tier": "激进",
+        "sampleBadge": "健康青年(N=15)·低氧试验",
+        "headline": "连服7天肌酸升脑肌酸9.2%，抵消低氧下注意力滑坡",
+        "subject": "处于急性低氧或高脑力耗竭的青年成人",
+        "protocol": "连续7天口服一水肌酸后暴露10%氧浓度环境90分钟测注意力与皮层兴奋",
+        "boundary": "仅15人模拟10%严重低氧实验，日常高原反应或熬夜不可替代供氧睡眠",
+        "tags": ["#认知专注", "#补剂摄入"],
+    },
+    {
+        "doi": "10.1136/bjsports-2022-106355",
+        "tier": "稳健",
+        "sampleBadge": "22项RCT(N=291)·Meta",
+        "headline": "午后小睡30至60分钟，认知表现升0.69体能升0.99并解乏",
+        "subject": "18-35岁正常睡或欠睡活跃男性",
+        "protocol": "12:30-16:50(14点最佳)小睡30-<60分钟，醒后间隔>1h测试",
+        "boundary": "醒后1h内存在睡眠惰性易拖累表现，超60分钟易干扰夜间入睡",
+        "tags": ["#认知专注", "#睡眠恢复"],
+    },
+    {
+        "doi": "10.1111/psyp.12736",
+        "tier": "稳健",
+        "sampleBadge": "40项实验研究·Meta分析",
+        "headline": "单次中等强度有氧运动即刻提升执行反应时(g=0.35)与准确率",
+        "subject": "各年龄与体能水平人群(老人收益g=0.67)",
+        "protocol": "在需要高专注任务前完成单次中等强度有氧运动，准确率提升g=0.22",
+        "boundary": "收益属急性短暂窗口，切勿力竭冲刺以免过度疲劳反降后续工作记忆",
+        "tags": ["#认知专注", "#心肺耐力"],
+    },
+    # Domain 8: Breathwork, Autophagy, NAD+ Biohacking (4)
+    {
+        "doi": "10.1016/j.xcrm.2022.100895",
+        "tier": "稳健",
+        "sampleBadge": "1个月远程RCT·对照试验",
+        "headline": "每天5分钟循环叹气长呼气，改善情绪与降呼吸率胜过正念",
+        "subject": "日常有压力管理需求的健康成年人",
+        "protocol": "每日练5分钟循环叹气(两吸一长呼)，连续1个月对比方块呼吸与冥想",
+        "boundary": "高通气屏息组部分人或觉头晕；需每天坚持，单次不可替代专业心理干预",
+        "tags": ["#睡眠恢复", "#认知专注"],
+    },
+    {
+        "doi": "10.1080/10615806.2026.2659809",
+        "tier": "激进",
+        "sampleBadge": "高校人群(N=47)·即时试探",
+        "headline": "突发焦虑时做1分钟方块呼吸降焦虑并少出错，但会放慢反应时",
+        "subject": "处于急性压力情境下的高特质焦虑青年",
+        "protocol": "压力触发即刻做1分钟4-4-4-4方块呼吸或循环叹气，5分钟后复测",
+        "boundary": "呼吸练习虽降焦虑与抑制失误，但5分钟内反应速度变慢，竞速前勿用",
+        "tags": ["#认知专注", "#睡眠恢复"],
+    },
+    {
+        "doi": "10.1038/s41467-018-03421-7",
+        "tier": "激进",
+        "sampleBadge": "健康中老年·2×6周交叉RCT",
+        "headline": "连续6周服烟酰胺核糖(NR)安全推升中老年人血NAD+水平",
+        "subject": "健康中老年人（拟探索抗衰代谢人群）",
+        "protocol": "2×6周随机双盲交叉口服NAD+前体烟酰胺核糖(NR)，观察生理指标",
+        "boundary": "人体虽见降血压/动脉僵硬趋势，但抗衰延长寿命尚未在人体最终证实",
+        "tags": ["#补剂摄入"],
+    },
+    {
+        "doi": "10.1126/science.aaf2693",
+        "tier": "激进",
+        "sampleBadge": "小鼠模型·机制外推",
+        "headline": "补充NAD+前体NR可逆转衰老小鼠干细胞线粒体衰老并延长寿命",
+        "subject": "自然衰老及肌营养不良模型小鼠",
+        "protocol": "使用NAD+前体NR激活线粒体未折叠蛋白反应并延缓神经/肌干细胞老化",
+        "boundary": "属小鼠动物实验机制外推，人体等效延寿证据尚缺，切勿盲目大剂量服用",
+        "tags": ["#补剂摄入"],
+    },
+]
+
+
+def seed_pilot_pack() -> int:
+    sources: dict[str, Any] = {}
+    if PILOT_SOURCES_PATH.is_file():
+        sources = json.loads(PILOT_SOURCES_PATH.read_text(encoding="utf-8"))
+
+    ledger = load_ledger()
+    cards: list[dict[str, Any]] = []
+    for spec in PILOT_CURATED_SPECS:
+        doi = spec["doi"]
+        src = sources.get(doi)
+        if not src:
+            oa_item = fetch_openalex_by_doi(doi)
+            if not oa_item:
+                print(f"[FAIL] Could not load OpenAlex record for {doi}")
+                return 1
+            src = normalize_openalex_record(oa_item, "pilot")
+        if not src:
+            print(f"[FAIL] Missing source for {doi}")
+            return 1
+
+        cid = make_card_id(src)
+        card = {
+            "id": cid,
+            "pmid": src.get("pmid", ""),
+            "doi": src.get("doi", doi),
+            "tier": spec["tier"],
+            "sampleBadge": spec["sampleBadge"],
+            "headline": spec["headline"],
+            "subject": spec["subject"],
+            "protocol": spec["protocol"],
+            "boundary": spec["boundary"],
+            "tags": spec["tags"],
+            "journal": src["journal"],
+            "citedCount": src["citedCount"],
+            "isOpenAccess": src["isOpenAccess"],
+            "doiUrl": src["doiUrl"],
+            "enTitle": src["enTitle"],
+            "enAuthors": src["enAuthors"],
+            "enAbstract": src["enAbstract"],
+            "comments": [],
+        }
+        errs = validate_card(card)
+        if errs:
+            print(f"[INVALID PILOT CARD] {doi} ({cid}): {errs}")
+            return 1
+        cards.append(card)
+        fp = paper_fingerprint(card)
+        ledger["entries"][fp] = {"status": "pass", "cardId": cid, "at": now_iso(), "source": "pilot_seed"}
+
+    atomic_write_json(CARDS_PACK_PATH, cards)
+    save_ledger(ledger)
+    print(f"[seed-pilot] Generated {len(cards)} validated pilot cards -> {CARDS_PACK_PATH}")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build evidence micro-cards from Europe PMC / OpenAlex + DeepSeek")
+    parser.add_argument("--check-env", action="store_true", help="Test API connectivity and key sanitization")
+    parser.add_argument("--fetch-cache", action="store_true", help="Fetch and pre-screen candidates into data/raw_cache/candidates.json")
+    parser.add_argument("--seed-pilot", action="store_true", help="Generate validated 32-card pilot pack from real OpenAlex/EuropePMC records")
+    parser.add_argument("--enrich-graph", action="store_true", help="Compute Item-KNN similarIds and offline conflict graph edges")
+    parser.add_argument("--resolve-gaps", nargs="?", const="SEED", metavar="INPUT_JSON", help="Target-search PubMed/OpenAlex/EPMC for cross-card gapQuestions, backfill APO_ cards or confirm PICO gaps")
+    parser.add_argument("--force-refresh", action="store_true", help="Re-adjudicate gapQuestions ignoring cached gap_resolutions.json")
+    parser.add_argument("--pilot", action="store_true", help="Distill ~32 pilot cards via DeepSeek")
+    parser.add_argument("--full", action="store_true", help="Distill full target cards via DeepSeek")
+    parser.add_argument("--target", type=int, default=320, help="Target number of cards (default 320)")
+    parser.add_argument("--validate", action="store_true", help="Validate public/cards_pack.json against strict schema")
+    args = parser.parse_args()
+
+    if args.check_env:
+        return check_env()
+    if args.fetch_cache:
+        fetch_all_candidates(target_per_domain=60)
+        return 0
+    if args.seed_pilot:
+        return seed_pilot_pack()
+    if args.enrich_graph:
+        return enrich_pack_graph()
+    if args.resolve_gaps is not None:
+        return resolve_gaps(args.resolve_gaps, force_refresh=args.force_refresh)
+    if args.validate:
+        return validate_pack()
+    if args.pilot:
+        run_build(target_total=32)
+        return 0
+    if args.full:
+        run_build(target_total=args.target)
+        return 0
+
+    parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

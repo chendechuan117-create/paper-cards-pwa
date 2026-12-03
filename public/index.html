@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0E1014" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>实证微卡 · Apotheosis</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 主卡片流视图 (100vw × 100dvh, 严禁内部纵向滚动) -->
+    <main id="feed-view" aria-label="实证微卡片阅读流">
+      <!-- 顶栏 -->
+      <header id="top-bar">
+        <div class="tier-pills" role="tablist" aria-label="证据档位筛选">
+          <button class="tier-pill active" data-tier="全部" role="tab" aria-selected="true">全部</button>
+          <button class="tier-pill" data-tier="稳健" role="tab" aria-selected="false">稳健</button>
+          <button class="tier-pill" data-tier="激进" role="tab" aria-selected="false">激进</button>
+        </div>
+        <div class="top-actions">
+          <button id="btn-open-pool" class="pool-pill" type="button" aria-label="打开便签池">
+            便签 · <span id="pool-count">0</span>
+          </button>
+          <div class="menu-wrap">
+            <button id="btn-more-menu" class="icon-btn" type="button" aria-label="更多设置与备份" aria-expanded="false">
+              ⋯
+              <span id="backup-dot" class="backup-dot hidden" title="建议备份便签数据"></span>
+            </button>
+            <div id="more-menu" class="popover-menu hidden" role="menu">
+              <button id="btn-toggle-theme" class="menu-item" type="button" role="menuitem">切换日/夜主题</button>
+              <button id="btn-export-backup" class="menu-item" type="button" role="menuitem">导出全量备份 (.json)</button>
+              <label class="menu-item menu-file-label" role="menuitem">
+                导入全量备份 (.json)
+                <input id="input-import-backup" type="file" accept=".json,application/json" hidden>
+              </label>
+              <button id="btn-reset-read" class="menu-item danger" type="button" role="menuitem">重置已读进度</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 卡片舞台：仅执行 80ms 原地透明度瞬切 -->
+      <section id="card-stage" class="card-stage" aria-live="polite">
+        <!-- 单行防坑标签槽 -->
+        <div id="card-meta-slot" class="meta-slot">
+          <span id="card-tier-badge" class="badge badge-robust">稳健</span>
+          <span id="card-sample-badge" class="sample-badge">加载中...</span>
+          <span class="meta-right">
+            <span id="card-status-flag" class="status-flag">未读</span>
+            <span id="card-index-flag" class="index-flag">0/0</span>
+          </span>
+        </div>
+
+        <!-- 首句黄金锚点：绝对锁定 top: 88px -->
+        <h1 id="card-headline" class="headline-anchor">正在载入实证题库...</h1>
+
+        <!-- 三要素与出处区 -->
+        <div id="card-facts-zone" class="facts-zone">
+          <div class="fact-row">
+            <span class="fact-label">研究对象</span>
+            <p id="card-subject" class="fact-value">—</p>
+          </div>
+          <div class="fact-row">
+            <span class="fact-label">执行细节</span>
+            <p id="card-protocol" class="fact-value">—</p>
+          </div>
+          <div class="fact-row fact-boundary">
+            <span class="fact-label">适用边界</span>
+            <p id="card-boundary" class="fact-value">—</p>
+          </div>
+          <div class="tags-citation-row">
+            <div id="card-tags" class="card-tags"></div>
+            <div id="card-citation" class="card-citation"></div>
+          </div>
+        </div>
+
+        <!-- 下半屏冷启动评论预留窗与个人批注槽 -->
+        <div id="card-lower-zone" class="lower-zone">
+          <div id="card-comments-box" class="comments-box hidden"></div>
+          <div id="card-note-box" class="note-box">
+            <div id="card-note-preview" class="note-preview empty">暂无个人批注或体感记录</div>
+            <div class="note-actions">
+              <button id="btn-edit-note" class="mini-btn" type="button">+ 写批注/体感</button>
+              <button id="btn-toggle-taboo" class="mini-btn taboo-btn" type="button">🚫 标为禁忌</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部固定四键栏 -->
+      <nav id="bottom-bar" class="bottom-bar" aria-label="卡片导航与操作">
+        <button id="btn-prev" class="nav-btn" type="button">↑ 上一篇</button>
+        <button id="btn-pool-toggle" class="nav-btn pool-toggle-btn" type="button">☆ 入池</button>
+        <button id="btn-open-abstract" class="nav-btn" type="button">原摘要</button>
+        <button id="btn-next" class="nav-btn" type="button">↓ 下一篇</button>
+      </nav>
+    </main>
+
+    <!-- 原始摘要防伪抽屉 (左滑呼出 / 右滑关闭) -->
+    <aside id="abstract-drawer" class="abstract-drawer" aria-hidden="true" aria-label="英文原始摘要防伪抽屉">
+      <div class="drawer-header">
+        <button id="btn-close-abstract" class="drawer-close" type="button">← 返回卡片</button>
+        <span class="drawer-stamp">原始实验摘要 · 防伪钢印</span>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-meta-pills">
+          <span id="abs-oa-badge" class="abs-badge">Open Access</span>
+          <span id="abs-id-badge" class="abs-badge subtle">ID</span>
+        </div>
+        <h2 id="abs-en-title" class="abs-title"></h2>
+        <p id="abs-en-authors" class="abs-authors"></p>
+        <p id="abs-journal-cite" class="abs-journal"></p>
+        <div class="abs-divider"></div>
+        <div id="abs-en-text" class="abs-text"></div>
+      </div>
+      <div class="drawer-footer">
+        <a id="abs-doi-link" class="ext-link primary" href="#" target="_blank" rel="noopener noreferrer">打开 DOI 原文 ↗</a>
+        <a id="abs-pmid-link" class="ext-link hidden" href="#" target="_blank" rel="noopener noreferrer">PubMed ↗</a>
+      </div>
+    </aside>
+
+    <!-- 便签池与外部 AI 上下文编译器 (底部上拉层) -->
+    <section id="pool-sheet" class="pool-sheet" aria-hidden="true" aria-label="便签池与外部 AI 编译器">
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <h2>便签池 &amp; AI 编译器</h2>
+          <span id="pool-stats" class="pool-stats">已选 0 条 · 约 0 tokens</span>
+        </div>
+        <div class="sheet-header-actions">
+          <button id="btn-toggle-search" class="filter-util-btn search-toggle-btn" type="button" aria-expanded="false">🔍 搜全库</button>
+          <button id="btn-close-pool" class="sheet-close" type="button" aria-label="关闭便签池">✕</button>
+        </div>
+      </div>
+
+      <!-- 可折叠全库关键词秒搜面板（默认隐藏，零高度占用） -->
+      <div id="global-search-panel" class="global-search-panel hidden">
+        <div class="profile-add-row">
+          <input id="input-global-search" class="profile-input" type="search" maxlength="60" placeholder="搜全库卡片：输入 肌酸 / 桑拿 / HIIT / 咖啡 / PMID / DOI...">
+          <button id="btn-clear-search" class="filter-util-btn" type="button">清空</button>
+        </div>
+        <div id="global-search-meta" class="global-search-meta">输入中英文关键词毫秒级检索全部实证卡，可一键入池或跳转阅读</div>
+        <div id="global-search-results" class="global-search-results"></div>
+      </div>
+
+      <!-- 档位 + 7大标签多选并集筛选 -->
+      <div class="sheet-filters">
+        <div class="sheet-tier-row">
+          <span class="filter-label">档位：</span>
+          <button class="sheet-tier-pill active" data-pool-tier="全部" type="button">全部</button>
+          <button class="sheet-tier-pill" data-pool-tier="稳健" type="button">稳健</button>
+          <button class="sheet-tier-pill" data-pool-tier="激进" type="button">激进</button>
+          <button id="btn-toggle-gap-input" class="filter-util-btn gap-trigger-btn hidden" type="button">? 记下跨卡疑问</button>
+          <button id="btn-select-all-visible" class="filter-util-btn" type="button">全选可见</button>
+        </div>
+        <div id="pool-tag-chips" class="tag-chips" role="group" aria-label="标签多选并集筛选"></div>
+      </div>
+
+      <!-- 埋点 B：随手记下双阶碰撞/跨卡疑问（仅点击 ? 记下跨卡疑问 时展开） -->
+      <div id="gap-input-bar" class="gap-input-bar hidden">
+        <div id="gap-anchor-hint" class="gap-anchor-hint"></div>
+        <div id="gap-suggestions" class="gap-suggestions"></div>
+        <div class="profile-add-row">
+          <input id="input-gap-question" class="profile-input" type="text" maxlength="100" placeholder="记下这两张卡之间的中间值或边界疑问...">
+          <button id="btn-save-gap-question" class="filter-util-btn" type="button">保存疑问</button>
+        </div>
+      </div>
+
+      <!-- 自由个人状态贴纸/标签池 -->
+      <div id="profile-tags-section" class="profile-tags-section">
+        <div class="profile-tags-head">
+          <span class="filter-label">个人状态标签（自由贴，随数据包导出）：</span>
+        </div>
+        <div class="profile-add-row">
+          <input id="input-profile-tag" class="profile-input" type="text" maxlength="36" placeholder="自由添加：如 近视450度散光100 / 咖啡因敏感 / 70kg">
+          <button id="btn-add-profile-tag" class="filter-util-btn" type="button">+ 添加</button>
+        </div>
+        <div id="profile-tag-list" class="profile-tag-list"></div>
+      </div>
+
+      <!-- 池内容区 -->
+      <div id="pool-list-wrap" class="pool-list-wrap">
+        <div id="pool-empty-state" class="pool-empty hidden">
+          <p class="empty-title">便签池还是空的</p>
+          <p class="empty-desc">刷卡时点按「☆ 入池」或双击卡片即可无压力收拢灵感。也可以直接载入经典冲突组合测试外部 AI 拮抗排雷能力：</p>
+          <button id="btn-load-conflict-seed" class="seed-btn" type="button">一键载入 5 张经典冲突测试卡</button>
+        </div>
+        <div id="pool-list" class="pool-list"></div>
+        <details id="gap-questions-fold" class="gap-questions-fold hidden">
+          <summary id="gap-questions-summary">已记录的跨卡疑问 (0)</summary>
+          <div class="gap-fold-actions">
+            <button id="btn-copy-gap-brief" class="filter-util-btn gap-brief-btn" type="button">复制空白开题简报</button>
+          </div>
+          <div id="gap-questions-list" class="gap-questions-list"></div>
+        </details>
+      </div>
+
+      <!-- 编译控制底栏 -->
+      <div class="sheet-footer">
+        <div class="footer-meta-row">
+          <label class="include-abs-toggle">
+            <input id="chk-include-abstracts" type="checkbox" checked>
+            <span>附带底层英文原摘要（推荐）</span>
+          </label>
+          <button id="btn-open-receipt" class="filter-util-btn receipt-trigger-btn" type="button">⇄ 粘贴 AI 回执</button>
+        </div>
+        <div class="compiler-actions">
+          <button id="btn-preview-md" class="sec-btn" type="button">预览文本</button>
+          <button id="btn-copy-md" class="pri-btn" type="button">一键复制 AI 数据包</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 外部 AI 排表回执反哺弹窗 -->
+    <div id="receipt-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="粘贴外部 AI 排表回执">
+      <div class="modal-card modal-card-lg">
+        <div class="modal-header">
+          <h3>粘贴 AI 排表回执 → 自动写回批注</h3>
+          <button id="btn-close-receipt-modal" class="modal-close" type="button">✕</button>
+        </div>
+        <p class="modal-sub">可直接把 ChatGPT / Claude / Gemini 的<strong>整篇回复全文</strong>（或末尾 JSON 代码块）粘贴到下方，系统将自动提取每张卡的执行时间窗写回本地批注：</p>
+        <textarea id="receipt-textarea" class="receipt-textarea" rows="6" placeholder='直接粘贴 AI 回复全文，或形如 {"notes":[{"id":"APO_...","note":"07:30晨起执行"}]} 的回执内容'></textarea>
+        <div class="modal-actions">
+          <button id="btn-read-clipboard-receipt" class="sec-btn" type="button">读取剪贴板</button>
+          <button id="btn-apply-receipt" class="pri-btn" type="button">解析并写回批注</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 批注编辑弹窗 -->
+    <div id="note-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="编辑个人批注">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>个人批注 / 体感记录</h3>
+          <button id="btn-close-note-modal" class="modal-close" type="button">✕</button>
+        </div>
+        <p id="note-modal-headline" class="modal-sub"></p>
+        <textarea id="note-textarea" rows="4" placeholder="记录体感、适用时间窗或个人限制（如：晨起冲30秒清醒，练腿日跳过）"></textarea>
+        <div class="modal-actions">
+          <button id="btn-clear-note" class="sec-btn" type="button">清空</button>
+          <button id="btn-save-note" class="pri-btn" type="button">保存批注</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Markdown 预览弹窗 -->
+    <div id="preview-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="AI 数据包预览">
+      <div class="modal-card modal-card-lg">
+        <div class="modal-header">
+          <h3>AI 数据包 Markdown 预览</h3>
+          <button id="btn-close-preview-modal" class="modal-close" type="button">✕</button>
+        </div>
+        <pre id="preview-md-content" class="preview-code"></pre>
+        <div class="modal-actions">
+          <button id="btn-copy-from-preview" class="pri-btn" type="button">复制全部文本</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 轻提示 Toast -->
+    <div id="toast" class="toast hidden" role="status"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

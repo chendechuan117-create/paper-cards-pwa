@@ -1,0 +1,75 @@
+[
+  {
+    "id": "GAP_SEED_01",
+    "anchorCardIds": [
+      "APO_E618744D61",
+      "APO_72212D79D5"
+    ],
+    "question": "力量训练后隔多久冲冷水，既能保留免疫收益又不抑制增肌？",
+    "status": "confirmed_gap",
+    "resolutionNote": "现有文献（含候选[0]-[4]）仅分别证实练后即刻10-15°C冷水浸泡10-20分钟会削弱II型纤维肥大与mTOR信号、或证实冷水淋浴降低缺勤率，但没有任何试验设置“抗阻训练后延迟X小时再冷暴露”的中间时间窗梯度，也未同时测量免疫/缺勤结局与12周肌肥大结局，故无法给出可落地的延迟截止阈值。",
+    "resolvedCardIds": [],
+    "searchedQueries": [
+      "cold water immersion resistance training hypertrophy",
+      "(\"cold water immersion\"[MeSH] OR \"cold temperature\"[MeSH]) AND (\"resistance training\"[MeSH] OR \"strength training\") AND (\"hypertrophy\"[MeSH] OR \"muscle satellite cells\"[MeSH] OR \"immune function\") AND (\"time factors\"[MeSH] OR \"post-exercise\")"
+    ],
+    "pico": {
+      "title": "抗阻训练后不同延迟时间窗（0h/1h/3h/6h）冷水浸泡对12周肌肥大与上呼吸道感染/因病缺勤率的双结局影响：随机对照试验",
+      "population": "P: 18-40岁、无严重共病、规律抗阻训练≥6个月的男性与女性健康成人（每组≥20人，共约120-160人）",
+      "intervention": "I: 每周2-3次力量训练后，分别在即刻（0h）、1h、3h、6h后进行10-15°C、10分钟局部/全身冷水浸泡，持续12周",
+      "comparison": "C: 同等训练后被动恢复（23°C室温静坐15分钟），并设30-90秒热水淋浴末冷水冲淋的日常免疫对照亚组",
+      "outcome": "O: 主要结局为12周II型肌纤维横截面积与瘦体重变化（双能X线/活检）；次要结局为12周内因病缺勤天数与上呼吸道感染发生率、mTOR/p70S6K磷酸化、唾液皮质醇与IL-6时间曲线，用以确定保留免疫收益且不抑制增肌的最小延迟时间窗"
+    },
+    "updatedAt": "2026-12-02T16:52:45.131196+00:00"
+  },
+  {
+    "id": "GAP_SEED_02",
+    "anchorCardIds": [
+      "APO_9D4E43206A",
+      "APO_EB1B209F22"
+    ],
+    "question": "日常喝咖啡（约100mg）与服用运动前咖啡因补剂（约200mg），分别至少要在睡前多少小时停用才不缩短总睡眠与深睡？",
+    "status": "resolved",
+    "resolutionNote": "库内非锚定Meta分析（10.1016/j.smrv.2023.101764）直接给出剂量-时间窗阈值：咖啡107mg需睡前≥8.8h，运动前补剂217.5mg需≥13.2h，且量化了总睡眠减少45分钟、深睡减少11.4分钟，恰好回答100mg与200mg咖啡因的停用截止时间。",
+    "resolvedCardIds": [
+      "APO_97727885A3"
+    ],
+    "searchedQueries": [
+      "caffeine sleep timing dose",
+      "caffeine[Title/Abstract] AND (sleep[Title/Abstract] OR polysomnography[Title/Abstract]) AND (dose[Title/Abstract] OR timing[Title/Abstract] OR \"time before bed\"[Title/Abstract]) AND (randomized controlled trial[Publication Type] OR meta-analysis[Publication Type])"
+    ],
+    "pico": {
+      "title": "不同剂量咖啡因（咖啡100mg vs 运动前补剂200mg）对睡眠总时长与深睡的影响：停用时间窗的剂量-反应Meta分析",
+      "population": "P: 健康成年咖啡因消费者（习惯摄入<300mg/天）",
+      "intervention": "I: 睡前不同时间点（如4、6、8、10、12、13.2小时）单次摄入100mg咖啡因（咖啡）或200mg咖啡因（运动前补剂）",
+      "comparison": "C: 安慰剂或不同停用时间窗之间的交叉比较",
+      "outcome": "O: 总睡眠时间、深睡（N3/N4）时长与比例、睡眠效率、入睡潜伏期"
+    },
+    "updatedAt": "2026-12-02T16:53:02.172570+00:00"
+  },
+  {
+    "id": "GAP_SEED_03",
+    "anchorCardIds": [
+      "APO_064B7EAE91",
+      "APO_470A85FCE4"
+    ],
+    "question": "随餐服用10g洋车前子壳粉凝胶纤维时，与口服一水肌酸或镁补剂至少错峰多久才能避免肠道吸收率下降？",
+    "status": "confirmed_gap",
+    "resolutionNote": "外部检索未返回任何新候选文献；库内非锚定卡（地中海饮食、隔日禁食、热量限制+运动、蛋白补剂）均与洋车前子壳纤维-肌酸/镁吸收无关，锚定卡仅定性提示'须错峰'，无任何实测的错峰小时数、剂量阈值或AUC/吸收率桥接数据，故为确证空白。",
+    "resolvedCardIds": [],
+    "searchedQueries": [
+      "psyllium creatine absorption",
+      "psyllium AND (creatine OR magnesium) AND (absorption OR bioavailability OR pharmacokinetics) AND (timing OR co-ingestion OR interval)",
+      "psyllium creatine timing absorption",
+      "(psyllium OR \"psyllium husk\" OR \"Plantago ovata\") AND (creatine OR magnesium) AND (absorption OR bioavailability OR pharmacokinetics) AND (timing OR interval OR co-ingestion OR \"co-administration\")"
+    ],
+    "pico": {
+      "title": "随餐10g洋车前子壳粉凝胶纤维与一水肌酸或镁补剂错峰服用对肠道吸收率影响的剂量-时间窗随机交叉试验",
+      "population": "P: 健康成年志愿者（男女各半，18-45岁，无胃肠疾病、非孕期、近1月未服纤维/肌酸/镁补剂）",
+      "intervention": "I: 随餐摄入10g洋车前子壳粉凝胶纤维后，分别于0（同服）、0.5、1、2、4小时错峰口服一水肌酸5g或镁补剂（如氧化镁/甘氨酸镁含元素镁200-300mg）",
+      "comparison": "C: 相同剂量肌酸/镁补剂单独服用（无纤维、空腹或随餐无纤维）作为对照；各错峰时间点互为对照",
+      "outcome": "O: 主要—血清/血浆肌酸或镁的AUC(0-8h)、Cmax、Tmax及相对生物利用度变化；次要—粪便/尿排泄回收率、胃肠耐受性评分，并据AUC恢复至对照90%以上的最短错峰小时数确定推荐时间窗阈值"
+    },
+    "updatedAt": "2026-12-02T16:53:23.138855+00:00"
+  }
+]
