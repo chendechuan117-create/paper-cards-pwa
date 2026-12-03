@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T09:41:29.317199+00:00",
+  "updatedAt": "2026-12-03T13:24:48.591613+00:00",
   "entries": {
     "PMID:27631616": {
       "status": "pass",
@@ -7292,6 +7292,586 @@
       "status": "pass",
       "cardId": "APO_7BFB71C98F",
       "at": "2026-12-03T09:41:29.300305+00:00"
+    },
+    "PMID:16507066": {
+      "status": "pass",
+      "cardId": "APO_8225BB2361",
+      "at": "2026-12-03T13:19:56.485423+00:00",
+      "source": "v1_learning_memory"
+    },
+    "PMID:26502459": {
+      "status": "pass",
+      "cardId": "APO_07B1412A4B",
+      "at": "2026-12-03T13:19:56.787776+00:00",
+      "source": "v3_indoor_air_co2"
+    },
+    "PMID:35610265": {
+      "status": "pass",
+      "cardId": "APO_7995721EA3",
+      "at": "2026-12-03T13:19:56.892362+00:00",
+      "source": "v4_melanopic_light_spectrum"
+    },
+    "PMID:30168609": {
+      "status": "reject",
+      "reason": "结局为自评动机无差异加考试成绩略高，属常识可猜方向；且无随机对照、无日常可感知结局，成绩提升幅度与带教依赖混杂，不满足非平凡信息结构",
+      "at": "2026-12-03T13:19:56.956994+00:00"
+    },
+    "PMID:23446890": {
+      "status": "pass",
+      "cardId": "APO_E49DD5DF37",
+      "at": "2026-12-03T13:19:57.040616+00:00",
+      "source": "v6_portion_intake_memory"
+    },
+    "PMID:31105044": {
+      "status": "pass",
+      "cardId": "APO_31DD6083F4",
+      "at": "2026-12-03T13:19:57.130727+00:00",
+      "source": "v7_food_texture_eating_rate"
+    },
+    "PMID:39773095": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240612+00:00"
+    },
+    "PMID:16796222": {
+      "status": "pass",
+      "cardId": "APO_8DC571DDF6",
+      "at": "2026-12-03T13:19:57.257468+00:00",
+      "source": "v9_nap_length_inertia"
+    },
+    "PMID:24749966": {
+      "status": "pass",
+      "cardId": "APO_C8541742E7",
+      "at": "2026-12-03T13:19:57.346162+00:00",
+      "source": "v8_walking_creativity_dissociation"
+    },
+    "PMID:24493822": {
+      "status": "reject",
+      "reason": "纯生僻化验指标（T细胞亚群流式标志物、相关系数），无日常可感知结局；且属HIV专科实验室预测指标，不符合日常健康行为干预范畴",
+      "at": "2026-12-03T13:19:57.408959+00:00"
+    },
+    "PMID:12683469": {
+      "status": "pass",
+      "cardId": "APO_468EBEC6DD",
+      "at": "2026-12-03T13:19:57.486641+00:00",
+      "source": "v10_sleep_debt_subjective_blindness"
+    },
+    "PMID:26120906": {
+      "status": "reject",
+      "reason": "属临床影像检查对诊疗决策影响的观察性研究，无日常可感知结局，且结论方向符合常识预期（加做影像检查会改变部分诊断决策），不满足非平凡信息结构要求",
+      "at": "2026-12-03T13:19:57.591455+00:00"
+    },
+    "PMID:33683913": {
+      "status": "reject",
+      "reason": "结论属常识废话门：普通人凭常识即可猜出测验优于重读，且与已有记忆类标题同向重复，无非平凡信息结构",
+      "at": "2026-12-03T13:19:58.528689+00:00"
+    },
+    "PMID:23008272": {
+      "status": "pass",
+      "cardId": "APO_0C4019C538",
+      "at": "2026-12-03T13:19:58.781041+00:00",
+      "source": "v3_indoor_air_co2"
+    },
+    "PMID:34869902": {
+      "status": "reject",
+      "reason": "纯教师自评问卷、无干预对照、无日常可感知结局，且属主观自报与认知错位的描述性调查，不满足非平凡信息结构要求",
+      "at": "2026-12-03T13:19:58.969201+00:00"
+    },
+    "PMID:39303826": {
+      "status": "pass",
+      "cardId": "APO_8CD09EFE74",
+      "at": "2026-12-03T13:19:59.080937+00:00",
+      "source": "v6_portion_intake_memory"
+    },
+    "PMID:38084298": {
+      "status": "pass",
+      "cardId": "APO_9676A8856E",
+      "at": "2026-12-03T13:19:59.158931+00:00",
+      "source": "v4_melanopic_light_spectrum"
+    },
+    "PMID:42127076": {
+      "status": "pass",
+      "cardId": "APO_34872D6192",
+      "at": "2026-12-03T13:19:59.224516+00:00",
+      "source": "v8_walking_creativity_dissociation"
+    },
+    "PMID:32819191": {
+      "status": "pass",
+      "cardId": "APO_12432F525C",
+      "at": "2026-12-03T13:19:59.285807+00:00",
+      "source": "v9_nap_length_inertia"
+    },
+    "PMID:35963776": {
+      "status": "pass",
+      "cardId": "APO_0158DE24DB",
+      "at": "2026-12-03T13:19:59.468837+00:00",
+      "source": "v12_phone_notification_presence"
+    },
+    "PMID:30822512": {
+      "status": "reject",
+      "reason": "住院心衰死亡预测模型验证，属住院重症临床预测工具，无日常可感知结局，且仅验证评分校准，不构成非平凡信息结构",
+      "at": "2026-12-03T13:19:59.574128+00:00"
+    },
+    "PMID:21239666": {
+      "status": "reject",
+      "reason": "动物育种SNP亲子鉴定方法学，无日常可感知健康结局，属技术参数优化而非行为/干预对照结论",
+      "at": "2026-12-03T13:20:00.165997+00:00"
+    },
+    "PMID:35519651": {
+      "status": "reject",
+      "reason": "文献综述非实证干预，无对照无量化结局，结论属常识方向且无任何非平凡信息结构",
+      "at": "2026-12-03T13:20:00.586956+00:00"
+    },
+    "PMID:36691678": {
+      "status": "pass",
+      "cardId": "APO_3FC203C4E1",
+      "at": "2026-12-03T13:20:00.686271+00:00",
+      "source": "v5_speech_acoustic_masking"
+    },
+    "PMID:37153935": {
+      "status": "pass",
+      "cardId": "APO_F93A67C6D9",
+      "at": "2026-12-03T13:20:00.788195+00:00",
+      "source": "v1_learning_memory"
+    },
+    "PMID:39773135": {
+      "status": "pass",
+      "cardId": "APO_FF37875378",
+      "at": "2026-12-03T13:20:01.114933+00:00",
+      "source": "v4_melanopic_light_spectrum"
+    },
+    "PMID:26825447": {
+      "status": "pass",
+      "cardId": "APO_3B5EAF50EB",
+      "at": "2026-12-03T13:20:01.300715+00:00",
+      "source": "v3_indoor_air_co2"
+    },
+    "PMID:38500037": {
+      "status": "reject",
+      "reason": "观察性队列，无随机干预；结局为认知衰退速率，组间差异未给出可感知的量化幅度，且与已有标题同问题同向重复风险高。",
+      "at": "2026-12-03T13:20:01.383702+00:00"
+    },
+    "PMID:34031871": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240637+00:00"
+    },
+    "PMID:29608999": {
+      "status": "reject",
+      "reason": "结果全为阴性且无任何可定位差异，属常识可猜的“没效果”，无胜负换边、感觉背离或结局分离等非平凡结构",
+      "at": "2026-12-03T13:20:01.490530+00:00"
+    },
+    "PMID:40082711": {
+      "status": "pass",
+      "cardId": "APO_B0F97498FC",
+      "at": "2026-12-03T13:20:01.628517+00:00",
+      "source": "v7_food_texture_eating_rate"
+    },
+    "PMID:37327694": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240642+00:00"
+    },
+    "PMID:36760059": {
+      "status": "pass",
+      "cardId": "APO_0B0221C180",
+      "at": "2026-12-03T13:20:02.605102+00:00",
+      "source": "v1_learning_memory"
+    },
+    "PMID:35122403": {
+      "status": "reject",
+      "reason": "系统综述无统一量化结局，多数结论属常识方向（多休息少症状、补Omega-3改善），且与已收录多条干眼干预标题同问题同向重复，缺乏可定位的非平凡增量",
+      "at": "2026-12-03T13:20:02.845656+00:00"
+    },
+    "PMID:36536513": {
+      "status": "reject",
+      "reason": "效应量g=-0.12微弱，低于日常可感知阈值；且结论方向符合常识预期，无非平凡信息结构",
+      "at": "2026-12-03T13:20:02.933951+00:00"
+    },
+    "PMID:40405240": {
+      "status": "pass",
+      "cardId": "APO_5D2AD0A02E",
+      "at": "2026-12-03T13:20:03.028839+00:00",
+      "source": "v4_melanopic_light_spectrum"
+    },
+    "PMID:37471213": {
+      "status": "pass",
+      "cardId": "APO_AFB2DB158E",
+      "at": "2026-12-03T13:20:03.292375+00:00",
+      "source": "v3_indoor_air_co2"
+    },
+    "DOI:10.1145/2971648.2971751": {
+      "status": "pass",
+      "cardId": "APO_5C8C10225B",
+      "at": "2026-12-03T13:20:03.490213+00:00",
+      "source": "v8_walking_creativity_dissociation"
+    },
+    "PMID:40410503": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240646+00:00"
+    },
+    "PMID:30722039": {
+      "status": "pass",
+      "cardId": "APO_07C4C60613",
+      "at": "2026-12-03T13:20:03.773515+00:00",
+      "source": "v9_nap_length_inertia"
+    },
+    "PMID:41314613": {
+      "status": "pass",
+      "cardId": "APO_1EB6C2D4B8",
+      "at": "2026-12-03T13:20:03.865322+00:00",
+      "source": "v7_food_texture_eating_rate"
+    },
+    "PMID:32173737": {
+      "status": "pass",
+      "cardId": "APO_F40CAEF1A2",
+      "at": "2026-12-03T13:20:04.092500+00:00",
+      "source": "v6_portion_intake_memory"
+    },
+    "PMID:20670413": {
+      "status": "pass",
+      "cardId": "APO_E2B1755007",
+      "at": "2026-12-03T13:20:04.568867+00:00",
+      "source": "v10_sleep_debt_subjective_blindness"
+    },
+    "PMID:31484696": {
+      "status": "reject",
+      "reason": "validation_failed: headline too long (visual_cjk=39.6 > 38.5): 连睡4晚5小时，餐后甘油三酯面积反降，饱腹感也降，补觉一晚甘油三酯回弹游离脂肪酸没回",
+      "at": "2026-12-03T13:20:04.820336+00:00"
+    },
+    "PMID:33483127": {
+      "status": "pass",
+      "cardId": "APO_2E63E4455D",
+      "at": "2026-12-03T13:20:04.943473+00:00",
+      "source": "v11_arousal_reappraisal_selftalk"
+    },
+    "PMID:37203083": {
+      "status": "reject",
+      "reason": "观察性调查，仅报告练习率与症状的关联，无干预对照，且方向与常识预期相反但属横断面相关，无法区分因果；结局为自报症状评分，无日常可感知的硬结局差异",
+      "at": "2026-12-03T13:20:05.109603+00:00"
+    },
+    "PMID:21707204": {
+      "status": "pass",
+      "cardId": "APO_E318482639",
+      "at": "2026-12-03T13:20:05.202876+00:00",
+      "source": "v1_learning_memory"
+    },
+    "PMID:27473633": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240650+00:00"
+    },
+    "PMID:34439665": {
+      "status": "pass",
+      "cardId": "APO_E6B6EC6024",
+      "at": "2026-12-03T13:20:05.811834+00:00",
+      "source": "v8_walking_creativity_dissociation"
+    },
+    "PMID:24878496": {
+      "status": "reject",
+      "reason": "本文为叙述性综述，无原始随机对照数据与可量化组间差值，且核心结论（手术室噪音超标有害）属常识可猜，不满足非平凡信息结构门槛",
+      "at": "2026-12-03T13:20:05.949602+00:00"
+    },
+    "PMID:35285882": {
+      "status": "pass",
+      "cardId": "APO_50BA375105",
+      "at": "2026-12-03T13:20:06.127264+00:00",
+      "source": "v7_food_texture_eating_rate"
+    },
+    "PMID:38442224": {
+      "status": "reject",
+      "reason": "样本仅6人，无日常可感知结局，且冷环境降低代谢属常识预期，缺乏非平凡信息结构。",
+      "at": "2026-12-03T13:20:06.189908+00:00"
+    },
+    "PMID:39987669": {
+      "status": "reject",
+      "reason": "观察性队列，底层无随机干预；结论方向符合常识预期（认知储备高抑郁少），且组间为风险比非日常可感知结局差值。",
+      "at": "2026-12-03T13:20:06.561699+00:00"
+    },
+    "PMID:29684473": {
+      "status": "pass",
+      "cardId": "APO_EEE2D2B567",
+      "at": "2026-12-03T13:20:06.824162+00:00",
+      "source": "v9_nap_length_inertia"
+    },
+    "PMID:22851809": {
+      "status": "pass",
+      "cardId": "APO_2D49DB4EE5",
+      "at": "2026-12-03T13:20:06.916306+00:00",
+      "source": "v10_sleep_debt_subjective_blindness"
+    },
+    "PMID:27531308": {
+      "status": "pass",
+      "cardId": "APO_09EA81249C",
+      "at": "2026-12-03T13:20:07.044598+00:00",
+      "source": "v1_learning_memory"
+    },
+    "PMID:38959155": {
+      "status": "reject",
+      "reason": "结果为主观焦虑与心率无差异，属常识可猜的阴性结论，且效应量微弱（d<0.25），无胜负换边、感觉与实测分离等非平凡结构",
+      "at": "2026-12-03T13:20:07.256361+00:00"
+    },
+    "PMID:36930473": {
+      "status": "reject",
+      "reason": "横断面观察设计，无法区分电磁场暴露与电脑用眼时长的混杂；结局为问卷评分与泪液分泌的相关，无随机对照或可定位的干预边界，属常见环境暴露与眼表症状关联，非平凡信息结构不足",
+      "at": "2026-12-03T13:20:07.469045+00:00"
+    },
+    "PMID:30474277": {
+      "status": "pass",
+      "cardId": "APO_53F346CF45",
+      "at": "2026-12-03T13:20:07.545720+00:00",
+      "source": "v3_indoor_air_co2"
+    },
+    "PMID:21855408": {
+      "status": "pass",
+      "cardId": "APO_0C4B8B887C",
+      "at": "2026-12-03T13:20:07.874727+00:00",
+      "source": "v4_melanopic_light_spectrum"
+    },
+    "PMID:27384330": {
+      "status": "pass",
+      "cardId": "APO_711ADECC94",
+      "at": "2026-12-03T13:20:07.969166+00:00",
+      "source": "v5_speech_acoustic_masking"
+    },
+    "PMID:39279635": {
+      "status": "pass",
+      "cardId": "APO_B732B7F3B0",
+      "at": "2026-12-03T13:20:08.356979+00:00",
+      "source": "v7_food_texture_eating_rate"
+    },
+    "PMID:35242006": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240653+00:00"
+    },
+    "DOI:10.3724/sp.j.1042.2023.00455": {
+      "status": "pass",
+      "cardId": "APO_325CD1C7B3",
+      "at": "2026-12-03T13:20:08.561681+00:00",
+      "source": "v8_walking_creativity_dissociation"
+    },
+    "PMID:30642965": {
+      "status": "pass",
+      "cardId": "APO_279E286443",
+      "at": "2026-12-03T13:20:08.633921+00:00",
+      "source": "v11_arousal_reappraisal_selftalk"
+    },
+    "PMID:35697153": {
+      "status": "reject",
+      "reason": "结论符合常识预期（分心进食与更高BMI相关），且为观察性横断面分析，无法区分因果；关联强度未提供可感知的量化差异。",
+      "at": "2026-12-03T13:20:08.736222+00:00"
+    },
+    "PMID:36775965": {
+      "status": "pass",
+      "cardId": "APO_D116729C7B",
+      "at": "2026-12-03T13:20:08.823549+00:00",
+      "source": "v9_nap_length_inertia"
+    },
+    "DOI:10.1002/acp.2956": {
+      "status": "pass",
+      "cardId": "APO_26474285D4",
+      "at": "2026-12-03T13:20:09.284980+00:00",
+      "source": "v1_learning_memory"
+    },
+    "PMID:37153239": {
+      "status": "reject",
+      "reason": "纯横断面患病率与知识调查，无随机对照、无客观结局，结论即常识（久看屏幕、距离近、女性、有眼病者症状更多），属防常识废话门否决",
+      "at": "2026-12-03T13:20:09.412556+00:00"
+    },
+    "PMID:23330974": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240656+00:00"
+    },
+    "PMID:32022640": {
+      "status": "pass",
+      "cardId": "APO_4637661ECF",
+      "at": "2026-12-03T13:20:09.828115+00:00",
+      "source": "v4_melanopic_light_spectrum"
+    },
+    "DOI:10.1016/j.jenvp.2015.08.001": {
+      "status": "pass",
+      "cardId": "APO_07A440C5AC",
+      "at": "2026-12-03T13:20:10.192269+00:00",
+      "source": "v5_speech_acoustic_masking"
+    },
+    "PMID:30022540": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240658+00:00"
+    },
+    "PMID:26936134": {
+      "status": "pass",
+      "cardId": "APO_780BC78F36",
+      "at": "2026-12-03T13:20:10.671011+00:00",
+      "source": "v7_food_texture_eating_rate"
+    },
+    "PMID:36091504": {
+      "status": "reject",
+      "reason": "观察性横断面关联，无干预对照，且与已收录午睡剂量-风险类标题同向重复，属常识可猜方向",
+      "at": "2026-12-03T13:20:10.742551+00:00"
+    },
+    "PMID:38007304": {
+      "status": "reject",
+      "reason": "结论符合常识（长班更差），且为模型预测非实测结局，无日常可感知硬终点，组间效应量小（0.2）",
+      "at": "2026-12-03T13:20:10.742570+00:00"
+    },
+    "DOI:10.25777/h6x2-2d36": {
+      "status": "reject",
+      "reason": "结局为自评焦虑下降加考试通过率52%对49%的微弱差值，属常识可猜方向且组间差异微弱，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T13:20:10.873929+00:00"
+    },
+    "DOI:10.71583/20251210pl": {
+      "status": "reject",
+      "reason": "遮住结果凭常识即可猜出“轻活动对认知大概有点好处”，而实际结论是多项随机对照均无显著差异，属于零结果；且与已收录久坐插活动/站立对认知与血糖的条目同问题同向重复，无胜负换边、感觉与实测背离等非平凡结构",
+      "at": "2026-12-03T13:20:11.260614+00:00"
+    },
+    "PMID:38435105": {
+      "status": "reject",
+      "reason": "纯问卷调查家长自评知晓度，无日常可感知结局，且属常识性认知调查，无干预对照与实测结局",
+      "at": "2026-12-03T13:20:11.444575+00:00"
+    },
+    "PMID:25913554": {
+      "status": "pass",
+      "cardId": "APO_1265D00569",
+      "at": "2026-12-03T13:20:11.793801+00:00",
+      "source": "v5_speech_acoustic_masking"
+    },
+    "PMID:28705998": {
+      "status": "reject",
+      "reason": "两组无差异，结论是补低氧没额外好处，属常识可猜的阴性结果，无非平凡信息结构",
+      "at": "2026-12-03T13:20:11.872091+00:00"
+    },
+    "PMID:30513882": {
+      "status": "reject",
+      "reason": "主结局零食摄入组间无差异，仅回忆饱腹感有变化，且相关r=-0.16不显著，属阴性结果且差值微弱",
+      "at": "2026-12-03T13:20:12.054411+00:00"
+    },
+    "PMID:33027252": {
+      "status": "reject",
+      "reason": "结局为PEP等生理指标，无日常可感知结局；效应量小，且主观警觉与任务成绩均未变化，属组间差值微弱。",
+      "at": "2026-12-03T13:20:12.257433+00:00"
+    },
+    "PMID:40647340": {
+      "status": "reject",
+      "reason": "结论属于心理因素调节进食速度的关联，无日常可感知硬结局，且组间差值微弱、样本量小，不符合非平凡信息结构要求",
+      "at": "2026-12-03T13:20:12.423831+00:00"
+    },
+    "PMID:37347968": {
+      "status": "pass",
+      "cardId": "APO_8AD293BE10",
+      "at": "2026-12-03T13:20:12.700956+00:00",
+      "source": "v9_nap_length_inertia"
+    },
+    "PMID:40968670": {
+      "status": "reject",
+      "reason": "结论为常见干预在公平对照中未显示效果，但效应量极小且不显著，属于常识可猜的“大概没用”，缺乏非平凡信息结构",
+      "at": "2026-12-03T13:20:12.784442+00:00"
+    },
+    "PMID:15126529": {
+      "status": "pass",
+      "cardId": "APO_62E4C471C8",
+      "at": "2026-12-03T13:20:12.859092+00:00",
+      "source": "v10_sleep_debt_subjective_blindness"
+    },
+    "DOI:10.1249/01.mss.0000680964.67862.97": {
+      "status": "reject",
+      "reason": "结论为走路办公对创造性思维无显著影响，属于常识可猜的阴性结果，且样本量仅12人，无日常可感知的显著结局差异",
+      "at": "2026-12-03T13:20:13.027282+00:00"
+    },
+    "PMID:39142454": {
+      "status": "pass",
+      "cardId": "APO_2A0E624308",
+      "at": "2026-12-03T13:20:13.329396+00:00",
+      "source": "v3_indoor_air_co2"
+    },
+    "PMID:40186443": {
+      "status": "reject",
+      "reason": "观察性横断面相关研究，结论即常识预期（屏幕时间越长干眼症状越重），且相关系数极弱（rs≈0.12-0.13），无随机对照、无干预、无日常可感知的组间差值",
+      "at": "2026-12-03T13:20:13.450190+00:00"
+    },
+    "PMID:39267249": {
+      "status": "pass",
+      "cardId": "APO_E10A96F39B",
+      "at": "2026-12-03T13:20:13.719165+00:00",
+      "source": "v7_food_texture_eating_rate"
+    },
+    "PMID:41711995": {
+      "status": "reject",
+      "reason": "观察性队列且结果为阴性无差异，属常识预期落空但无任何可定位的分离、换边或边界结构，结论即‘没关联’，信息结构平凡",
+      "at": "2026-12-03T13:20:14.060779+00:00"
+    },
+    "PMID:33154450": {
+      "status": "pass",
+      "cardId": "APO_9AAE0FE3E0",
+      "at": "2026-12-03T13:20:14.129478+00:00",
+      "source": "v4_melanopic_light_spectrum"
+    },
+    "PMID:38462053": {
+      "status": "pass",
+      "cardId": "APO_6C97890092",
+      "at": "2026-12-03T13:20:14.296363+00:00",
+      "source": "v7_food_texture_eating_rate"
+    },
+    "PMID:19021851": {
+      "status": "pass",
+      "cardId": "APO_6E9D8AD2C7",
+      "at": "2026-12-03T13:20:14.393903+00:00",
+      "source": "v10_sleep_debt_subjective_blindness"
+    },
+    "PMID:17716277": {
+      "status": "pass",
+      "cardId": "APO_FC598CB270",
+      "at": "2026-12-03T13:20:14.456295+00:00",
+      "source": "v9_nap_length_inertia"
+    },
+    "PMID:38046686": {
+      "status": "reject",
+      "reason": "仅为试验方案与统计分析计划，无结果数据；且属住院重症随机试验，按规则一票否决",
+      "at": "2026-12-03T13:20:14.686930+00:00"
+    },
+    "PMID:15761167": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240661+00:00"
+    },
+    "DOI:10.1177/1477153519828419": {
+      "status": "pass",
+      "cardId": "APO_570EE13C9A",
+      "at": "2026-12-03T13:20:14.971367+00:00",
+      "source": "v4_melanopic_light_spectrum"
+    },
+    "PMID:41587677": {
+      "status": "reject",
+      "reason": "遮住结果凭常识即可猜出方向（吃超加工食品多→心血管病多），属常识废话门；且为观察性横断面关联，无随机对照，无主观与实测背离、无换边、无平台边界等非平凡结构",
+      "at": "2026-12-03T13:20:15.273064+00:00"
+    },
+    "PMID:42929271": {
+      "status": "reject",
+      "reason": "遮住结果仅凭常识就能猜出“遵守20-20-20规则的眼睛指标更好”，属于防常识废话门；且原文未报告组间差值大小与最小临床重要差异，无法判断实际意义。",
+      "at": "2026-12-03T13:20:15.377023+00:00"
+    },
+    "PMID:41963169": {
+      "status": "reject",
+      "reason": "叙述性综述无原始对照数据，结论均为常识性方向（运动有益、睡眠重要、午睡过长有睡眠惯性），不满足非平凡信息结构任一条件",
+      "at": "2026-12-03T13:20:15.556438+00:00"
+    },
+    "PMID:24987165": {
+      "status": "reject",
+      "reason": "属纯生理指标（HRV频段）与实验室警觉任务的相关性分析，无日常可感知结局，且为小样本机制相关研究，缺乏可定位的干预胜负或边界",
+      "at": "2026-12-03T13:20:15.840430+00:00"
+    },
+    "PMID:23148069": {
+      "status": "reject",
+      "reason": "非干预研究、无量化结局与对照，属观点评论，不满足非平凡信息结构要求",
+      "at": "2026-12-03T13:20:16.081627+00:00"
+    },
+    "PMID:24947022": {
+      "status": "reject",
+      "reason": "clinical_or_retracted_outlier",
+      "at": "2026-12-03T13:24:24.240664+00:00"
     }
   }
 }

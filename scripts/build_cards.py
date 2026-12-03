@@ -57,6 +57,87 @@ ALLOWED_TAG_SET = set(ALLOWED_TAGS)
 ALLOWED_TIERS = {"主干实证", "前沿探索"}
 STUDY_DESIGNS = ("荟萃分析", "系统评价", "随机对照", "交叉试验", "观察队列", "动物/机制")
 POP_CATEGORIES = ("常规成人", "运动训练者", "超重/亚健康", "中老年", "特种/极限环境", "动物/细胞")
+HOOK_STYLES = ("D", "P", "T", "B")
+
+# 30 Fixed Controlled Outcome Family Codes (zero string drift)
+OUTCOME_CODES: dict[str, str] = {
+    "BP": "血压",
+    "CV": "心率、HRV与血管功能",
+    "GLU": "血糖与胰岛素反应",
+    "LIP": "血脂",
+    "BOD": "体重、围度与体成分",
+    "STR": "肌力与爆发力",
+    "END": "耐力与心肺体能",
+    "MOB": "平衡、步态与关节活动度",
+    "PAI": "疼痛与酸痛",
+    "RSP": "呼吸功能",
+    "THM": "体温调节",
+    "APP": "饥饿、饱足与食欲",
+    "INT": "实际吃喝摄入量",
+    "GUT": "胃肠功能与症状",
+    "ORA": "口腔健康",
+    "SLP": "睡眠时长、入睡与连续性",
+    "CLK": "昼夜节律时相",
+    "VIG": "清醒、困倦与疲劳感",
+    "EMO": "情绪、焦虑与压力感",
+    "ATT": "注意与执行控制",
+    "MEM": "学习、回忆与保持",
+    "MET": "主观掌握感与自我估计",
+    "CRE": "发散联想与创意生成",
+    "SEN": "视觉、听觉等感官功能",
+    "TSK": "有外部标准的任务表现",
+    "BEH": "实际选择、行为与依从",
+    "PAR": "出勤与生活参与",
+    "SOC": "人际互动与关系",
+    "ILL": "疾病发生、伤害与病日",
+    "DTH": "死亡与重疾风险",
+}
+OUTCOME_CODE_SET = set(OUTCOME_CODES.keys())
+
+# 40 Fixed Controlled Observable Action Leaf Codes
+ACTION_CODES: dict[str, str] = {
+    "m_step": "日常计步与步行总量",
+    "m_sitbreak": "久坐微间歇短走/起立",
+    "m_hiit": "高强度间歇与冲刺间歇",
+    "m_aero": "中等匀速有氧跑骑游",
+    "m_lift": "传统抗阻力量组数负荷",
+    "m_ecc": "纯离心与慢速下放训练",
+    "m_vbt": "速度损失止损抗阻",
+    "m_bfr": "血流限制加压训练",
+    "m_plyo": "跳跃增强式与战绳爆发",
+    "m_iso": "等长静蹲与等长握力",
+    "m_stretch": "静态与动态拉伸",
+    "m_foam": "泡沫轴、筋膜枪与按摩",
+    "m_mindbody": "太极、八段锦与瑜伽",
+    "m_breath": "慢呼吸、叹气与HRV生物反馈",
+    "m_cold": "冷水淋浴、冰水浴与冷疗",
+    "m_heat": "桑拿、热水浴与局部热敷",
+    "m_sleepext": "夜间睡眠延长与限睡",
+    "m_nap": "日间午睡与小睡时长",
+    "m_light": "晨光、户外光与屏幕黑视素光谱",
+    "m_tre": "限时进食窗与间歇禁食",
+    "m_mealord": "进食顺序、软硬质地与咀嚼速度",
+    "m_portion": "餐具份量呈现与进食记忆",
+    "m_diet": "地中海/植物膳食结构",
+    "m_fiber": "膳食纤维、食醋与餐前负荷",
+    "m_prot": "蛋白质与氨基酸补充",
+    "m_crea": "肌酸补充",
+    "m_caff": "咖啡因、茶饮与可可多酚",
+    "m_micro": "镁、维D、鱼油Omega-3微营养",
+    "m_herb": "南非醉茄、酸樱桃、甜菜根等植提",
+    "m_gut": "益生元、益生菌与发酵食品",
+    "m_hydr": "饮水时机与补液电解质",
+    "m_retr": "闭卷自由回忆与自测练习",
+    "m_intlv": "交错练习与间隔复习",
+    "m_actlrn": "主动做题与认知重评自语",
+    "m_air": "室内通风、CO2与环境温湿度",
+    "m_sound": "背景说话声、人声掩蔽与音乐节拍",
+    "m_notify": "手机通知、放置位置与数字打断",
+    "m_eye": "近距离用眼微休息与护眼干预",
+    "m_oral": "刷牙工具与口腔清洁行为",
+    "m_goal": "进度自记录与行为反馈",
+}
+ACTION_CODE_SET = set(ACTION_CODES.keys())
 
 # Zero-endorsement / zero-preaching deterministic filter
 FORBIDDEN_OPINION_RX = re.compile(
@@ -67,7 +148,7 @@ FORBIDDEN_OPINION_RX = re.compile(
 # Zero-academic-legalese / zero-stat-gibberish deterministic filter on card face
 FORBIDDEN_ACADEMIC_JARGON_RX = re.compile(
     r"PubMed|EMBASE|Cochrane|Web of Science|MEDLINE|CINAHL|Scopus|"
-    r"Mantel-Haenszel|随机效应模型|固定效应模型|定性系统评价|森林图|漏斗图|异质性I|"
+    r"Mantel-Haenszel|随机效应模型|固定效应模型|定性系统评价|森林图|漏斗图|异质性I|效应量|标准差单位|"
     r"±|\b95%\s*(?:CI|PI)\b|\b(?:SMD|WMD|OR|RR|HR)\s*[=:<>]|"
     r"\b[pP]\s*[<=>]\s*0\.\d+|\b[dg]\s*=\s*-?\d+\.\d+|R²|HOMA-IR",
     flags=re.I,
@@ -132,6 +213,12 @@ CLINICAL_EXCLUDE_TERMS = (
     "epilepsy",
     "dementia",
     "hiv",
+    "cochlear",
+    "reimplantation",
+    "modafinil",
+    "hearing aid",
+    "macaque",
+    "fibromyalgia",
 )
 
 DOMAINS: list[dict[str, Any]] = [
@@ -777,17 +864,19 @@ def has_quantitative_results(abstract: str) -> bool:
     """Deterministic pre-entry filter: reject qualitative-only abstracts that lack concrete statistical/numerical results."""
     if not abstract or len(abstract) < 140:
         return False
-    # 1. Explicit statistical dispersion, confidence/prediction intervals, effect sizes, or p-values
+    # 1. Explicit statistical dispersion, confidence/prediction intervals, effect sizes, F/t stats, or p-values (incl. APA .05)
     if re.search(
         r"±|\b95%\s*(?:CI|PI)\b|\[\s*-?\d+(?:\.\d+)?\s*(?:,|to|;)\s*-?\d+(?:\.\d+)?\s*\]|"
-        r"\b(?:SMD|WMD|MD|ES|OR|RR|HR|Hedges|Cohen)\b|\b[dg]\s*=\s*-?\s*\d+\.\d+|\b[pP]\s*[<=>]\s*0\.\d+",
+        r"\b(?:SMD|WMD|MD|ES|OR|RR|HR|Hedges|Cohen)\b|\b[dg]\s*=\s*-?\s*0?\.\d+|\b[pP]\s*[<=>]\s*0?\.\d+|"
+        r"\b[Ft]\s*\(\s*\d+",
         abstract,
     ):
         return True
-    # 2. At least two concrete physical outcome measurements in the Results/Conclusion portion of the abstract
-    tail = abstract[int(len(abstract) * 0.22) :]
+    # 2. At least two concrete physical/behavioral outcome measurements in the Results/Conclusion portion of the abstract
+    tail = abstract[int(len(abstract) * 0.20) :]
     outcome_hits = re.findall(
-        r"-?\d+(?:\.\d+)?\s*(?:%|mm\s*Hg|mmHg|bpm|mg/dL|mmol/L|kg|cm|ml/kg|°C|kcal|min\b|minutes\b|ms\b)",
+        r"-?(?:\d+\.\d+|\.\d+|\d+)\s*(?:%|mm\s*Hg|mmHg|bpm|mg/dL|mmol/L|kg|g\b|oz\b|cm|ml/kg|°C|kcal|lux|ppm|dB|"
+        r"min\b|minutes\b|ms\b|sec\b|seconds\b|hours\b|days\b|words\b|points\b|fold\b|times\b)",
         tail,
         flags=re.I,
     )
@@ -801,10 +890,26 @@ def assign_objective_lane(
     study_k: int,
     pop_cat: str,
     adverse_reported: bool,
+    underlying_observational: bool = False,
 ) -> tuple[str, str, str, str]:
-    """100% deterministic mechanical lane assignment — zero LLM opinion or platform endorsement."""
-    en_blob = f"{paper.get('enTitle', '')} {paper.get('enAbstract', '')[:700]}".lower()
+    """100% deterministic mechanical lane assignment — pure cohort Metas go to 前沿探索 as 队列荟萃·仅相关."""
+    en_blob = f"{paper.get('enTitle', '')} {paper.get('enAbstract', '')[:900]}".lower()
     title_low = (paper.get("enTitle") or "").lower()
+
+    has_rct_signal = bool(
+        re.search(
+            r"\b(?:randomized|randomised|rct|rcts|crossover trial|clinical trial|controlled trial|interventional)\b",
+            en_blob,
+        )
+    )
+    has_cohort_meta_signal = bool(
+        re.search(
+            r"\b(?:prospective cohort|cohort studies|observational studies|epidemiological studies|"
+            r"daily steps.*mortality|step count.*mortality|sleep duration.*mortality)\b",
+            en_blob,
+        )
+    )
+    is_cohort_only_meta = underlying_observational or (has_cohort_meta_signal and not has_rct_signal)
 
     # Normalize study design from raw English title/abstract if unambiguous
     if re.search(r"\b(?:meta-analysis|umbrella review|network meta)\b", en_blob):
@@ -816,7 +921,8 @@ def assign_objective_lane(
         pop_cat = "动物/细胞"
     elif (
         re.search(r"\b(?:cohort study|prospective cohort|cross-sectional|observational study)\b", en_blob)
-        and not re.search(r"\b(?:randomized|randomised|crossover|meta-analysis|assigned to)\b", en_blob)
+        and not has_rct_signal
+        and not re.search(r"\b(?:meta-analysis|assigned to|counterbalanced|within-subject)\b", en_blob)
     ):
         study_design = "观察队列"
 
@@ -825,8 +931,10 @@ def assign_objective_lane(
     if pop_cat not in POP_CATEGORIES:
         pop_cat = "常规成人"
 
-    # Build objective designBadge (<= 16 chars)
-    if study_design in ("荟萃分析", "系统评价"):
+    # Build objective designBadge (<= 18 chars)
+    if study_design in ("荟萃分析", "系统评价") and is_cohort_only_meta:
+        design_badge = f"队列荟萃·{study_k}篇" if study_k > 0 else "队列荟萃·仅相关"
+    elif study_design in ("荟萃分析", "系统评价"):
         if study_k > 0:
             design_badge = f"{study_design}·{study_k}篇"
         elif sample_n > 0:
@@ -855,6 +963,9 @@ def assign_objective_lane(
     if study_design == "动物/机制" or pop_cat == "动物/细胞":
         lane = "前沿探索"
         explore_reason = "动物或细胞机制试验记录 · 不可直接等同人体结论"
+    elif study_design in ("荟萃分析", "系统评价") and is_cohort_only_meta:
+        lane = "前沿探索"
+        explore_reason = "多队列观察综合（仅相关性） · 无法单独判定改变行为的因果效应"
     elif study_design == "观察队列":
         lane = "前沿探索"
         explore_reason = "观察性队列统计记录 · 仅反映相关性，未证因果"
@@ -888,7 +999,7 @@ def check_ungrounded_numbers(card: dict[str, Any]) -> str | None:
             src_blob += f" {r.get('headline', '')} {r.get('protocol', '')}"
 
     src_floats: list[float] = []
-    for m in re.finditer(r"\d+(?:\.\d+)?", src_blob):
+    for m in re.finditer(r"(?:\d+\.\d+|\.\d+|\d+)", src_blob):
         try:
             src_floats.append(float(m.group(0)))
         except ValueError:
@@ -928,6 +1039,7 @@ def validate_card(card: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     required_keys = [
         "id", "pmid", "doi", "tier", "lane", "designBadge", "popCategory", "popBadge",
+        "a", "o", "k", "h",
         "methodText", "resultText", "caveatNote", "sampleBadge", "headline", "subject",
         "protocol", "boundary", "tags", "journal", "citedCount", "isOpenAccess",
         "doiUrl", "enTitle", "enAuthors", "enAbstract", "comments",
@@ -943,6 +1055,22 @@ def validate_card(card: dict[str, Any]) -> list[str]:
 
     if card["tier"] not in ALLOWED_TIERS or card["lane"] != card["tier"]:
         errors.append(f"invalid tier/lane: {card.get('tier')} / {card.get('lane')}")
+
+    act_list = card.get("a")
+    if not isinstance(act_list, list) or not (1 <= len(act_list) <= 2) or any(x not in ACTION_CODE_SET for x in act_list):
+        errors.append(f"invalid action codes a: {act_list}")
+
+    out_list = card.get("o")
+    if not isinstance(out_list, list) or not (1 <= len(out_list) <= 2) or any(x not in OUTCOME_CODE_SET for x in out_list):
+        errors.append(f"invalid outcome codes o: {out_list}")
+
+    claim_k = str(card.get("k") or "").strip()
+    if not claim_k or len(claim_k) > 48:
+        errors.append(f"invalid claim key k: {claim_k}")
+
+    hook_h = str(card.get("h") or "").strip()
+    if hook_h not in HOOK_STYLES:
+        errors.append(f"invalid hookStyle h: {hook_h} (must be D/P/T/B)")
 
     if card["popCategory"] not in POP_CATEGORIES:
         errors.append(f"invalid popCategory: {card.get('popCategory')}")
@@ -987,6 +1115,8 @@ def validate_card(card: dict[str, Any]) -> list[str]:
 
     if re.match(r"^\d+项研究系统评价[：:]|^\d+名.*随机对照试验[：:]", headline):
         errors.append(f"headline reads like dry paper title instead of human contrast hook: {headline}")
+    if headline.endswith(("?", "？")) or "为何" in headline or "结果意外" in headline:
+        errors.append(f"headline hides payoff with clickbait question/teaser: {headline}")
 
     ungrounded = check_ungrounded_numbers(card)
     if ungrounded:
@@ -1092,39 +1222,33 @@ def load_cards_pack() -> list[dict[str, Any]]:
 
 
 def build_deepseek_prompt(paper: dict[str, Any], recent_headlines: list[str]) -> str:
-    recent_block = "\n".join(f"- {h}" for h in recent_headlines[-20:]) or "(暂无)"
-    return f"""你是把硬核科学实验讲成「3秒吸睛大白话实验故事」的微卡片译者。既要让人像刷短视频一样一眼看进去、觉得有意思有收获，又要严格忠于该场实验发生的事，绝不下命令替用户做选择。
+    # Fix Bug 1: take [:20] (Top-20 highest similarity), NOT [-20:]!
+    recent_block = "\n".join(f"- {h}" for h in recent_headlines[:20]) or "(暂无)"
+    return f"""你是把硬核科学实验讲成「3秒吸睛、直接亮底牌的大白话微卡片」译者。
 
-【直接淘汰不收录（pass: false）】
-1. 住院重症/手术/处方药临床试验、癌症/重病患者治疗；
-2. **毫无看头的无聊论文**：
-   - 纯生僻化验指标或统计黑话（如通篇只测某种冷门酶/细胞因子/HOMA-IR g=-0.27，根本换算不出普通人能直观感知的睡眠时长、体重腰围、血压、力量次数、速度、风险比例、近视度数、酸痛或注意力变化）；
-   - 毫无反差的大路货常识（如“熬夜心情变差”、“多运动有益健康”），或组间只差 1%–3%（如 `84.98% vs 82.11%`、`d<0.25`）的统计噪音；
-3. 与下方「同领域已有标题」结论高度重复。
+【遮结果盲测 · 一票否决（pass: false）】
+1. **防常识废话门**：先遮住论文结果只看动作（填 `trivial_guess`）。如果普通人凭常识猜一句“大概更好/更多/更差”就已经说尽了这篇论文的结论（例如“睡前看发光屏晚睡”、“大份装多吃”、“电动牙刷少菌斑”），一律判 `pass: false`！
+   只有具备以下至少一种**非平凡信息结构**才放行：① 胜负随时间或任务换边；② 主观感觉与实测表现背离；③ 两个常被混为一谈的结局分离（一个变、一个不变）；④ 出现可定位的趋缓平台或代价边界；⑤ 把常捆绑的混杂因素单独拆开对照；⑥ 常见做法在公平对照中翻车。
+2. 住院重症/手术/处方药临床试验，或纯生僻化验指标无日常可感知结局，或组间差值微弱（如 `84.98% vs 82.11%`、`d<0.25`），或与下方「最相近已有标题」同问题同向重复 → `pass: false`。
 
-【人话微卡片三大铁律（违者直接打回）】
-1. **彻底消灭科研八股文与统计符号糊脸**：
-   - **严禁出现** `检索PubMed/EMBASE/Cochrane`、`纳入X篇定性评价`、`随机效应模型`、`±` 正负号、`95%CI`、`p=0.01`、`g=-0.27`、`SMD`、`RR=`、`HR=`、`HOMA-IR`！（原摘要里的 `RR=0.54` 要人话写成 `风险降了46%`；`98.3±2.4 升至 101.7±2.2` 要写成 `涨了3.4cm`！）
-2. **只讲实验里两组人发生了什么反差，绝不当爹下命令**：
-   - **严禁出现** `白练`、`更实用`、`改做`、`别做`、`别用`、`建议你`、`你应该`、`值得尝试`、`首选`！
-3. **示范标杆（严格对齐这个味道和语感！）**：
-   - 标杆A（纯离心卧推）：
-     - `headline`: `"卧推只做“慢放”6周：哪怕彻底停练6周，涨起来的胸围和力量也没掉"`
-     - `methodText`（怎么测的）: `"让34名有基础的男生每周练2次卧推：一组正常推起+放下，另一组只负责慢速往下放；练满6周后所有人彻底停练6周"`
-     - `resultText`（结果反差）: `"正常练的那组停练6周后，涨的力量和胸围全退回了原点；而只做慢放那组，胸围涨了3.4cm后停练6周还留着2.4cm，最大力量也没掉"`
-   - 标杆B（有氧 vs 握力降压）：
-     - `headline`: `"同样测降压：在这批超重者身上，快走30分钟当场降5mmHg，捏握力器却没反应"`
-     - `methodText`（怎么测的）: `"27名血压偏高的超重中年人，分别测试中等有氧30分钟、捏握力器4组×2分钟、静坐不动，戴动态血压计看全天变化"`
-     - `resultText`（结果反差）: `"做完30分钟有氧当天，白天收缩压就比静坐低了5.6mmHg（练8周低7.6mmHg）；而捏握力器在这批人身上和静坐没拉开差距，8周夜间舒张压反升7.7mmHg"`
+【去八股、去说教、破冒号疲劳铁律】
+1. **禁用学术八股与统计符号**：严禁出现 `PubMed/EMBASE/Cochrane`、`随机效应模型`、`±`、`95%CI`、`p=0.01`、`g=`、`SMD`、`RR=`、`HR=`、`HOMA-IR`！
+2. **禁用说教与卖关子标题党**：严禁出现 `白练/更实用/改做/别做/别用/建议你/你应该/首选`；**标题严禁用问号或“为何不同/结果意外”卖关子**——遮住正文光看标题，读者必须能直接说出谁和谁比、差在哪、差多少！
+3. **四种亮底牌标题句式 `h`（优先不用冒号，自然嵌合主谓宾对比）**：
+   - `"D"` 双结局分离：如 `"冷水澡组自报病假少29%，实际生病天数没看出差别"`
+   - `"P"` 同尺直列：如 `"同吃100克面包，配水时血糖41分钟见顶，配柠檬汁延到78分钟"`
+   - `"T"` 前后分段：如 `"首周补肌酸去脂体重多涨半公斤，随后练12周两组都涨约2公斤"`
+   - `"B"` 区间边界：如 `"步数与较低死亡风险的关联在60岁以上约6千至8千步趋缓，年轻人群约8千至1万步"`
+4. **`怎么测的`（`methodText`）禁止千篇一律“汇总XX项/XX名受试者”开头**：第一句直接写实验动作**“什么保持一样，什么被改变”**（如 `"同一批人轮流把面包配水、红茶或柠檬汁，连续3小时测指尖血糖"` 或 `"照常洗澡的一组作对照，另外三组在热水澡末尾加冲30至90秒冷水连做30天"`）。
 
-【字段长度与客观分类约束】
-- `headline`（<= 35汉字，不带句号，严禁用“XX项研究系统评价：”这种公文开头！要有好奇心钩子或反差感）
-- `methodText`（`怎么测的`，<= 64汉字）：用日常白话讲清给什么人分了几组、具体怎么做的、坚持了多久；
-- `resultText`（`结果反差`，<= 80汉字）：用日常白话写出两组之间最直观的数字变化与反差（所有具体小数必须源自英文原摘要或其简单加减换算，严禁瞎编）；
-- `studyDesign`：{json.dumps(list(STUDY_DESIGNS), ensure_ascii=False)} 选1；`sampleSize`：总人数整数；`studyCount`：荟萃纳入篇数整数；
-- `popCategory`：{json.dumps(list(POP_CATEGORIES), ensure_ascii=False)} 选1；`popBadge`（<= 12字客观人群标）；`adverseReported`：摘要是否明确写了不良事件数据；`tags`：{json.dumps(ALLOWED_TAGS, ensure_ascii=False)} 选1-2项。
+【受控四短码约束（零漂移）】
+- `a`：1-2个动作码，只能从 {json.dumps(ACTION_CODES, ensure_ascii=False)} 的键名中选；
+- `o`：1-2个结局码（主结局放第1个），只能从 {json.dumps(OUTCOME_CODES, ensure_ascii=False)} 的键名中选；
+- `k`：简短英文下划线具体问题键（格式 `动作_结局_细分问题`，如 `sitbreak_glu_postprandial`）；
+- `h`：`"D"` / `"P"` / `"T"` / `"B"` 四选一；
+- `underlyingObservational`：若该文（含Meta）底层全为观察性队列而非随机干预试验，填 `true`，否则 `false`。
 
-【同领域近20条已有标题】
+【最相近20条已收录标题】
 {recent_block}
 
 【英文论文原文】
@@ -1134,19 +1258,25 @@ Abstract: {paper['enAbstract']}
 
 严格输出 JSON 对象：
 {{
-  "effect_summary": "摘录原文核心对比数字",
+  "trivial_guess": "遮住结果普通人凭常识会猜什么",
+  "nontrivial_delta": "原文真正区分出的反常识增量",
   "meets_mcid": true/false,
   "pass": true/false,
   "reject_reason": "若pass=false简述原因，否则留空",
-  "studyDesign": "...",
+  "studyDesign": "荟萃分析/系统评价/随机对照/交叉试验/观察队列/动物/机制",
+  "underlyingObservational": false,
   "sampleSize": 0,
   "studyCount": 0,
-  "popCategory": "...",
-  "popBadge": "...",
+  "popCategory": "常规成人/运动训练者/超重/亚健康/中老年/特种/极限环境/动物/细胞",
+  "popBadge": "<=12字人群标",
   "adverseReported": false,
-  "headline": "...",
-  "methodText": "...",
-  "resultText": "...",
+  "a": ["m_..."],
+  "o": ["BP"],
+  "k": "action_outcome_focus",
+  "h": "D/P/T/B",
+  "headline": "<=35汉字无句号无问号亮底牌标题",
+  "methodText": "<=62汉字动作切入的怎么测的",
+  "resultText": "<=78汉字直观结果反差",
   "tags": ["#..."]
 }}"""
 
@@ -1191,11 +1321,29 @@ def call_deepseek(api_key: str, messages: list[dict[str, str]]) -> dict[str, Any
     raise RuntimeError(f"DeepSeek call failed after retries: {last_err}")
 
 
+def _extract_cached_vec(entry: Any) -> list[float] | None:
+    if isinstance(entry, list) and entry:
+        return entry
+    if isinstance(entry, dict) and isinstance(entry.get("v"), list):
+        return entry["v"]
+    return None
+
+
+def _card_embed_text_and_hash(c: dict[str, Any]) -> tuple[str, str]:
+    txt = (
+        f"{c.get('enTitle', '')}\n{c.get('headline', '')}\n"
+        f"{c.get('methodText') or c.get('protocol', '')}\n"
+        f"{c.get('resultText', '')}\n{c.get('enAbstract', '')[:380]}"
+    )
+    digest = hashlib.sha256(txt.encode("utf-8")).hexdigest()[:12]
+    return txt, digest
+
+
 def select_similar_cards(
     paper: dict[str, Any],
     all_cards: list[dict[str, Any]],
     dom_tags: list[str],
-    limit: int = 25,
+    limit: int = 20,
 ) -> list[str]:
     """Recall most similar existing cards via local nomic-embed-text cosine similarity (keyword fallback)."""
     if not all_cards:
@@ -1203,18 +1351,18 @@ def select_similar_cards(
     try:
         import numpy as np
 
-        query_text = f"{paper.get('enTitle', '')}\n{paper.get('enAbstract', '')[:360]}"
+        query_text = f"{paper.get('enTitle', '')}\n{paper.get('enAbstract', '')[:380]}"
         q_vec = fetch_ollama_embedding(query_text)
-        emb_cache = load_embeddings_cache()
-        if q_vec is not None and len(emb_cache) >= min(len(all_cards), 5):
+        raw_cache = load_embeddings_cache()
+        if q_vec is not None and len(raw_cache) >= min(len(all_cards), 5):
             q_arr = np.asarray(q_vec, dtype=np.float32)
             scored_vec: list[tuple[float, str]] = []
             for c in all_cards:
-                c_vec = emb_cache.get(c["id"])
+                c_vec = _extract_cached_vec(raw_cache.get(c["id"]))
                 if not c_vec:
                     continue
                 sim = float(np.dot(q_arr, np.asarray(c_vec, dtype=np.float32)))
-                summary = f"[{c.get('tier')}] {c.get('headline')} (方案:{c.get('protocol')})"
+                summary = f"[{c.get('tier')}|k={c.get('k','')}] {c.get('headline')}"
                 scored_vec.append((sim, summary))
             if scored_vec:
                 scored_vec.sort(key=lambda x: x[0], reverse=True)
@@ -1280,22 +1428,36 @@ def fetch_ollama_embedding(text: str) -> list[float] | None:
 
 
 def get_card_embeddings(cards: list[dict[str, Any]]) -> dict[str, list[float]]:
-    cache = load_embeddings_cache()
-    missing = [c for c in cards if c.get("id") and c["id"] not in cache]
+    raw_cache = load_embeddings_cache()
+    missing: list[tuple[dict[str, Any], str, str]] = []
+    out_vecs: dict[str, list[float]] = {}
+
+    for c in cards:
+        cid = c.get("id")
+        if not cid:
+            continue
+        txt, h = _card_embed_text_and_hash(c)
+        entry = raw_cache.get(cid)
+        if isinstance(entry, dict) and entry.get("h") == h and isinstance(entry.get("v"), list):
+            out_vecs[cid] = entry["v"]
+        else:
+            missing.append((c, txt, h))
+
     if missing:
-        print(f"[embed] Computing nomic-embed-text embeddings for {len(missing)} card(s)...", flush=True)
+        print(f"[embed] Computing hash-verified nomic-embed-text embeddings for {len(missing)} card(s)...", flush=True)
 
-        def worker(c: dict[str, Any]) -> tuple[str, list[float] | None]:
-            txt = f"{c.get('enTitle', '')}\n{c.get('headline', '')}\n{c.get('protocol', '')}\n{c.get('enAbstract', '')[:360]}"
-            return c["id"], fetch_ollama_embedding(txt)
+        def worker(item: tuple[dict[str, Any], str, str]) -> tuple[str, str, list[float] | None]:
+            c, txt, h = item
+            return c["id"], h, fetch_ollama_embedding(txt)
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-            for cid, vec in executor.map(worker, missing):
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+            for cid, h, vec in executor.map(worker, missing):
                 if vec is not None:
-                    cache[cid] = vec
+                    raw_cache[cid] = {"h": h, "v": vec}
+                    out_vecs[cid] = vec
         RAW_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        atomic_write_json(EMBEDDINGS_CACHE_PATH, cache)
-    return cache
+        atomic_write_json(EMBEDDINGS_CACHE_PATH, raw_cache)
+    return out_vecs
 
 
 CONFLICT_AXIS_PAIRS = [
@@ -1405,13 +1567,27 @@ def assemble_porter_card(paper: dict[str, Any], obj: dict[str, Any], dom_tags: l
     pop_cat = str(obj.get("popCategory") or "常规成人").strip()
     pop_badge = str(obj.get("popBadge") or pop_cat).strip()[:14] or pop_cat[:12]
     adv_rep = bool(obj.get("adverseReported"))
+    under_obs = bool(obj.get("underlyingObservational"))
 
     lane, design_badge, norm_pop_cat, caveat_note = assign_objective_lane(
-        paper, s_design, sample_n, study_k, pop_cat, adv_rep
+        paper, s_design, sample_n, study_k, pop_cat, adv_rep, underlying_observational=under_obs
     )
     hl = str(obj.get("headline") or "").strip().rstrip("。.")
     m_txt = str(obj.get("methodText") or "").strip().rstrip("。")
     r_txt = str(obj.get("resultText") or "").strip().rstrip("。")
+
+    raw_a = [str(x).strip() for x in (obj.get("a") or []) if str(x).strip() in ACTION_CODE_SET][:2]
+    if not raw_a:
+        raw_a = ["m_lift"]
+    raw_o = [str(x).strip() for x in (obj.get("o") or []) if str(x).strip() in OUTCOME_CODE_SET][:2]
+    if not raw_o:
+        raw_o = ["TSK"]
+    hook_h = str(obj.get("h") or "P").strip().upper()
+    if hook_h not in HOOK_STYLES:
+        hook_h = "P"
+    raw_k = re.sub(r"[^a-z0-9_]+", "_", str(obj.get("k") or f"{raw_a[0]}_{raw_o[0].lower()}").strip().lower()).strip("_")[:46]
+    if not raw_k:
+        raw_k = f"{raw_a[0]}_{raw_o[0].lower()}"
 
     sample_badge = f"{pop_badge[:8]}·{design_badge}"[:20]
     subj_str = f"{pop_badge}" + (f"(N={sample_n})" if sample_n > 0 else "")
@@ -1427,6 +1603,10 @@ def assemble_porter_card(paper: dict[str, Any], obj: dict[str, Any], dom_tags: l
         "popCategory": norm_pop_cat,
         "popBadge": pop_badge,
         "adverseReported": adv_rep,
+        "a": raw_a,
+        "o": raw_o,
+        "k": raw_k,
+        "h": hook_h,
         "methodText": m_txt,
         "resultText": r_txt,
         "caveatNote": caveat_note,
@@ -1939,34 +2119,12 @@ def fetch_crossref_cited_count(doi: str) -> int:
         return 0
 
 
-def fetch_pubmed_candidates(query: str, retmax: int = 8, domain_id: str = "gap_resolution") -> list[dict[str, Any]]:
-    """Fetch real PubMed articles via NCBI E-utilities (esearch + efetch XML)."""
-    if not query or not query.strip():
-        return []
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    search_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode(
-        {
-            "db": "pubmed",
-            "term": query.strip(),
-            "retmax": str(retmax),
-            "sort": "relevance",
-            "retmode": "json",
-        }
-    )
-    req = urllib.request.Request(search_url, headers={"User-Agent": "PaperCardsPWA/1.0"})
-    with opener.open(req, timeout=12) as resp:
-        sdata = json.loads(resp.read().decode("utf-8"))
-    pmids = (sdata.get("esearchresult") or {}).get("idlist") or []
-    if not pmids:
-        return []
-
-    fetch_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + urllib.parse.urlencode(
-        {"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"}
-    )
-    freq = urllib.request.Request(fetch_url, headers={"User-Agent": "PaperCardsPWA/1.0"})
-    with opener.open(freq, timeout=15) as fresp:
-        root = ET.fromstring(fresp.read())
-
+def _parse_pubmed_efetch_xml(
+    xml_bytes: bytes,
+    domain_id: str,
+    skip_clinical_filter: bool = False,
+) -> list[dict[str, Any]]:
+    root = ET.fromstring(xml_bytes)
     out: list[dict[str, Any]] = []
     for art in root.findall(".//PubmedArticle"):
         pmid = str(art.findtext("./MedlineCitation/PMID") or "").strip()
@@ -1976,7 +2134,7 @@ def fetch_pubmed_candidates(query: str, retmax: int = 8, domain_id: str = "gap_r
         abstract = clean_text(" ".join(p for p in abs_parts if p))
         if not title or len(abstract) < 140:
             continue
-        if is_clinical_or_excluded_title(title.lower(), abstract.lower()):
+        if not skip_clinical_filter and is_clinical_or_excluded_title(title.lower(), abstract.lower()):
             continue
 
         doi = ""
@@ -2025,6 +2183,59 @@ def fetch_pubmed_candidates(query: str, retmax: int = 8, domain_id: str = "gap_r
             }
         )
     return out
+
+
+def fetch_pubmed_by_pmids(
+    pmids: list[str],
+    domain_id: str = "astra_vein",
+    skip_clinical_filter: bool = False,
+) -> list[dict[str, Any]]:
+    clean_ids = [str(p).strip() for p in pmids if str(p).strip()]
+    if not clean_ids:
+        return []
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    fetch_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + urllib.parse.urlencode(
+        {"db": "pubmed", "id": ",".join(clean_ids), "retmode": "xml"}
+    )
+    freq = urllib.request.Request(fetch_url, headers={"User-Agent": "PaperCardsPWA/1.0"})
+    with opener.open(freq, timeout=15) as fresp:
+        recs = _parse_pubmed_efetch_xml(fresp.read(), domain_id=domain_id, skip_clinical_filter=skip_clinical_filter)
+    for r in recs:
+        r["classic_role"] = "astra_seed"
+        if r.get("doi"):
+            cited = fetch_crossref_cited_count(r["doi"])
+            if cited > 0:
+                r["citedCount"] = cited
+    return recs
+
+
+def fetch_pubmed_candidates(query: str, retmax: int = 8, domain_id: str = "gap_resolution") -> list[dict[str, Any]]:
+    """Fetch real PubMed articles via NCBI E-utilities (esearch + efetch XML)."""
+    if not query or not query.strip():
+        return []
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    search_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode(
+        {
+            "db": "pubmed",
+            "term": query.strip(),
+            "retmax": str(retmax),
+            "sort": "relevance",
+            "retmode": "json",
+        }
+    )
+    req = urllib.request.Request(search_url, headers={"User-Agent": "PaperCardsPWA/1.0"})
+    with opener.open(req, timeout=12) as resp:
+        sdata = json.loads(resp.read().decode("utf-8"))
+    pmids = (sdata.get("esearchresult") or {}).get("idlist") or []
+    if not pmids:
+        return []
+
+    fetch_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + urllib.parse.urlencode(
+        {"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"}
+    )
+    freq = urllib.request.Request(fetch_url, headers={"User-Agent": "PaperCardsPWA/1.0"})
+    with opener.open(freq, timeout=15) as fresp:
+        return _parse_pubmed_efetch_xml(fresp.read(), domain_id=domain_id)
 
 
 def build_gap_analysis_prompt(gap_item: dict[str, Any], anchor_cards: list[dict[str, Any]]) -> str:
@@ -2785,29 +2996,65 @@ def _char_bigrams(text: str) -> set[str]:
     return {clean[i : i + 2] for i in range(len(clean) - 1)}
 
 
+BAD_HISTORICAL_REFS: dict[str, set[str]] = {
+    "APO_0860775757": {"APO_C04718C8BE"},
+    "APO_3B8570928E": {"APO_BE755DD279", "APO_03AE9501C4"},
+    "APO_B08EBC3044": {"APO_DCB9CD999E"},
+}
+
+
+def clean_bad_historical_refs(cards: list[dict[str, Any]]) -> int:
+    removed = 0
+    for c in cards:
+        bad_set = BAD_HISTORICAL_REFS.get(c.get("id", ""))
+        if not bad_set:
+            continue
+        if c.get("supportingRefs"):
+            before = len(c["supportingRefs"])
+            c["supportingRefs"] = [
+                r for r in c["supportingRefs"]
+                if isinstance(r, dict) and r.get("id") not in bad_set
+            ]
+            removed += before - len(c["supportingRefs"])
+            if not c["supportingRefs"]:
+                c.pop("supportingRefs", None)
+        if c.get("mergedFromIds"):
+            c["mergedFromIds"] = [mid for mid in c["mergedFromIds"] if mid not in bad_set]
+            if not c["mergedFromIds"]:
+                c.pop("mergedFromIds", None)
+    return removed
+
+
+def _is_observational_card(c: dict[str, Any]) -> bool:
+    db = str(c.get("designBadge") or "")
+    cv = str(c.get("caveatNote") or "")
+    return db.startswith(("队列荟萃", "观察队列")) or ("仅相关性" in cv) or ("未证因果" in cv)
+
+
 def build_consolidation_prompt(cluster_cards: list[dict[str, Any]], protected_ids: set[str]) -> str:
     rows = []
     for c in cluster_cards:
         prot_flag = " [PROTECTED_KEEP_PRIMARY]" if c["id"] in protected_ids else ""
         rows.append(
-            f"- {c['id']}{prot_flag} | [{c['tier']}] 被引:{c.get('citedCount',0)} | {c.get('sampleBadge','')} "
-            f"| 标题:{c['headline']} | 方案:{c['protocol']} | 边界:{c['boundary']}"
+            f"- {c['id']}{prot_flag} | [{c['tier']}|{c.get('designBadge','')}] 被引:{c.get('citedCount',0)} "
+            f"| a={c.get('a',[])} o={c.get('o',[])} k={c.get('k','')} "
+            f"| 标题:{c['headline']} | 怎么测:{c.get('methodText', c.get('protocol',''))} | 结果:{c.get('resultText','')}"
         )
     cards_block = "\n".join(rows)
-    return f"""你是循证医学题库去重与同结论聚合主编。下方是一组语义高度相近的实证微卡片，用户在手机刷卡时反馈“部分卡片段子重复率太高（例如同样讲早段7-13点断食与8-14点断食控糖减重、多篇同讲等长握力降收缩压、多篇同讲练后10-15°C冷水泡缓解酸痛等）”。
+    return f"""你是循证医学题库去重与同结论聚合主编。下方是一组候选相近卡片，用户在手机刷卡时反馈“同一实验结论换几个数字反复刷到（例如多篇每日步数与死亡率队列荟萃、多篇2型糖尿病HIIT控糖荟萃、多篇久坐微间歇走动降餐后血糖、多篇鱼油缓解干眼等）”。
 
 请将这组卡片划分为若干子组（`groups`）：
 1. **何时合并（同一个 group 含 primary_id + merged_ids）**：
-   - 核心干预动作相同或仅时间窗/剂量微调（如 7-13点 vs 8-14点 vs 7-15点早段限时进食；5天32°C热适应跑5km；等长握力8-12周降压；连服5-9天甜菜根汁提耐力），且收益方向一致，普通读者无需重复刷到多张独立卡片。
-   - 选举证据等级最高（优先 `稳健` Meta分析/大样本RCT、被引高者）作为 `primary_id`，其余同质卡放入 `merged_ids`（系统不会丢弃它们，而是挂载进主卡的「佐证文献列表」供展开查阅）。
-   - 可选输出 `merged_protocol`（**严格 <= 36 个字符**，自然囊括合并卡的核心参数区间，如 `"早7-15点内设6-8h进食窗(如7-13/8-14点)，持续4天至14周"`；若原主卡方案已够全面可留空字符串 `""`）。
-2. **何时严禁合并（单独成组，`merged_ids: []`）**：
-   - 结论相反或重点揭示拮抗风险（例如“练后冷水浸泡削弱12周增肌”绝不可与“冷水浸泡缓解酸痛”合并！）；
-   - 具体动作模态不同（如“靠墙静蹲” vs “握力” vs “吸气肌训练”；“早段eTRE进食窗” vs “自由10小时窗” vs “限时进食配合抗阻保肌”应各自保留1张代表主卡，而不是22张混成1张！）；
-   - 结局维度完全不同（如“肌酸增肌” vs “肌酸护骨密度”）。
-3. **硬约束（必须遵守）**：
-   - 标有 `[PROTECTED_KEEP_PRIMARY]` 的卡片**严禁放入任何 `merged_ids`**（它只能作为某组的 `primary_id` 或独立保留）！
-   - 输入中的每一个卡片 ID 都必须且只能出现一次（要么是某组的 `primary_id`，要么在某组的 `merged_ids` 中）。
+   - 回答的是**同一个具体问题（同一干预动作 + 同一主结局维度 + 结论方向一致）**，只是不同综述年份、相近步数档位或近似训练周期的同向重复验证，普通读者刷到1张代表主卡即可（其余挂载进主卡 `supportingRefs` 供展开溯源）。
+   - 选举样本/篇数最扎实、对比信息最清晰、被引高的卡作为 `primary_id`（若组内有 `[PROTECTED_KEEP_PRIMARY]` 卡，必须优先选它做 `primary_id`）。
+2. **何时严禁合并（必须各自独立保留，`merged_ids: []`）**：
+   - **结论方向相反或揭示边界冲突**（如“日常补维D降低骨折率” vs “大剂量维D未改善肌力反增跌倒”；“冷水浴缓解酸痛” vs “冷水浴削弱长期增肌”）；
+   - **剂量-时间窗精细交叉试验 vs 笼统汇总**（如“睡前4/8/12小时分段测咖啡因截断阈值”绝不可被“咖啡因总体影响睡眠Meta”吞并！）；
+   - **主结局维度不同**（如“肌酸提升有氧最大摄氧量” vs “肌酸增加抗阻瘦体重”；“靠墙静蹲降压” vs “有氧对比握力降压分化”）；
+   - **具体动作机制不同**（如“早段限时进食控糖” vs “限时进食配力量训练保肌”）。
+3. **硬约束**：
+   - 标有 `[PROTECTED_KEEP_PRIMARY]` 的卡片**严禁放入任何 `merged_ids`**！
+   - 输入中的每个卡片 ID 必须且只能出现一次。
 
 【待审阅相近卡片簇】
 {cards_block}
@@ -2817,15 +3064,14 @@ def build_consolidation_prompt(cluster_cards: list[dict[str, Any]], protected_id
   "groups": [
     {{
       "primary_id": "APO_...",
-      "merged_ids": ["APO_..."],
-      "merged_protocol": "可选，严格<=36字符或留空"
+      "merged_ids": ["APO_..."]
     }}
   ]
 }}"""
 
 
 def consolidate_pack() -> int:
-    """Detect redundant near-duplicate card clusters via embeddings + DeepSeek and merge into Master Card + supportingRefs."""
+    """Multi-way claim consolidation across embeddings + a/o/k metadata + DeepSeek verification."""
     import numpy as np
 
     api_key = get_deepseek_key()
@@ -2838,7 +3084,16 @@ def consolidate_pack() -> int:
         print("ERROR: cards_pack.json empty")
         return 1
 
-    protected_ids: set[str] = set()
+    cleaned_bad = clean_bad_historical_refs(cards)
+    if cleaned_bad:
+        print(f"[consolidate] Stripped {cleaned_bad} bad historical supportingRefs.", flush=True)
+
+    protected_ids: set[str] = {
+        "APO_9D4E43206A",
+        "APO_97727885A3",
+        "APO_F67F3A4861",
+        "APO_1A6E4884BB",
+    }
     if GAP_RESOLUTIONS_PATH.is_file():
         for g in load_existing_gap_resolutions():
             protected_ids.update(g.get("anchorCardIds") or [])
@@ -2861,9 +3116,39 @@ def consolidate_pack() -> int:
 
     mat = np.asarray([emb_cache[c["id"]] for c in cards], dtype=np.float32)
     sim_mat = mat @ mat.T
-    bgs = [_char_bigrams(f"{c.get('headline', '')} {c.get('protocol', '')}") for c in cards]
+    bgs = [_char_bigrams(f"{c.get('headline', '')} {c.get('methodText', c.get('protocol', ''))}") for c in cards]
+    obs_flags = [_is_observational_card(c) for c in cards]
 
+    cand_edges: list[tuple[float, int, int]] = []
+    for i in range(len(cards)):
+        ci = cards[i]
+        ti = set(ci.get("tags") or [])
+        ai0 = (ci.get("a") or [None])[0]
+        oi0 = (ci.get("o") or [None])[0]
+        ki = str(ci.get("k") or "").strip()
+        for j in range(i + 1, len(cards)):
+            if obs_flags[i] != obs_flags[j]:
+                continue
+            cj = cards[j]
+            cs = float(sim_mat[i, j])
+            jacc = len(bgs[i] & bgs[j]) / max(1, len(bgs[i] | bgs[j]))
+            shared_tag = bool(ti & set(cj.get("tags") or []))
+            same_ao = bool(ai0 and ai0 == (cj.get("a") or [None])[0] and oi0 and oi0 == (cj.get("o") or [None])[0])
+            same_k = bool(ki and ki == str(cj.get("k") or "").strip())
+
+            if (
+                (same_k and cs >= 0.68)
+                or cs >= 0.85
+                or (shared_tag and cs >= 0.805)
+                or (same_ao and cs >= 0.755)
+                or (cs >= 0.77 and jacc >= 0.24)
+            ):
+                priority = cs + (0.15 if same_k else 0.0) + (0.04 if same_ao else 0.0)
+                cand_edges.append((priority, i, j))
+
+    cand_edges.sort(key=lambda x: x[0], reverse=True)
     parent = list(range(len(cards)))
+    comp_size = [1] * len(cards)
 
     def find(x: int) -> int:
         while parent[x] != x:
@@ -2871,21 +3156,11 @@ def consolidate_pack() -> int:
             x = parent[x]
         return x
 
-    def union(a: int, b: int) -> None:
+    for _, a, b in cand_edges:
         ra, rb = find(a), find(b)
-        if ra != rb:
+        if ra != rb and comp_size[ra] + comp_size[rb] <= 12:
             parent[rb] = ra
-
-    for i in range(len(cards)):
-        ti = set(cards[i].get("tags") or [])
-        for j in range(i + 1, len(cards)):
-            tj = set(cards[j].get("tags") or [])
-            if not (ti & tj):
-                continue
-            cs = float(sim_mat[i, j])
-            jacc = len(bgs[i] & bgs[j]) / max(1, len(bgs[i] | bgs[j]))
-            if cs >= 0.855 or (cs >= 0.81 and jacc >= 0.16) or (cs >= 0.76 and jacc >= 0.26):
-                union(i, j)
+            comp_size[ra] += comp_size[rb]
 
     clusters_map: dict[int, list[int]] = {}
     for idx in range(len(cards)):
@@ -2906,9 +3181,8 @@ def consolidate_pack() -> int:
         return k, groups
 
     absorbed_into: dict[str, str] = {}
-    protocol_updates: dict[str, str] = {}
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         futures = [executor.submit(audit_cluster, (k, idxs)) for k, idxs in enumerate(multi_clusters, 1)]
         for fut in concurrent.futures.as_completed(futures):
             k, groups = fut.result()
@@ -2934,35 +3208,27 @@ def consolidate_pack() -> int:
                         used_in_cluster.add(m_str)
                         absorbed_into[m_str] = pid
                 used_in_cluster.add(pid)
-                new_proto = str(grp.get("merged_protocol") or "").strip()
-                if valid_mids and new_proto and len(new_proto) <= 38 and count_hanzi(new_proto) <= 38:
-                    protocol_updates[pid] = new_proto
                 if valid_mids:
                     print(
-                        f"  [cluster #{k}] {pid} ({card_by_id[pid]['headline'][:20]}) <- absorbed {len(valid_mids)}: {valid_mids}",
+                        f"  [cluster #{k}] {pid} ({card_by_id[pid]['headline'][:22]}) <- absorbed {len(valid_mids)}: {valid_mids}",
                         flush=True,
                     )
 
-    if not absorbed_into:
+    if not absorbed_into and not cleaned_bad:
         print("[consolidate] No redundant cards needed merging.")
         return 0
 
-    # Attach supportingRefs & mergedFromIds onto surviving primary cards
     children_by_primary: dict[str, list[str]] = {}
     for mid, pid in absorbed_into.items():
         children_by_primary.setdefault(pid, []).append(mid)
 
     new_cards: list[dict[str, Any]] = []
+    seen_claim_keys: dict[str, int] = {}
     for c in cards:
         cid = c["id"]
         if cid in absorbed_into:
             continue
         updated = dict(c)
-        if cid in protocol_updates:
-            candidate_card = {**updated, "protocol": protocol_updates[cid]}
-            if not validate_card(candidate_card):
-                updated["protocol"] = protocol_updates[cid]
-
         child_ids = children_by_primary.get(cid, [])
         if child_ids:
             existing_refs = list(updated.get("supportingRefs") or [])
@@ -2983,13 +3249,17 @@ def consolidate_pack() -> int:
                             "doi": mc.get("doi", ""),
                             "doiUrl": mc.get("doiUrl", ""),
                             "tier": mc.get("tier", ""),
+                            "designBadge": mc.get("designBadge", ""),
                             "sampleBadge": mc.get("sampleBadge", ""),
                             "headline": mc.get("headline", ""),
+                            "methodText": mc.get("methodText", ""),
+                            "resultText": mc.get("resultText", ""),
                             "protocol": mc.get("protocol", ""),
                             "journal": mc.get("journal", ""),
                             "citedCount": int(mc.get("citedCount") or 0),
                             "enAuthors": mc.get("enAuthors", ""),
                             "enTitle": mc.get("enTitle", ""),
+                            "enAbstract": mc.get("enAbstract", ""),
                         }
                     )
                     seen_ref_ids.add(mid)
@@ -3000,6 +3270,14 @@ def consolidate_pack() -> int:
             existing_refs.sort(key=lambda r: int(r.get("citedCount") or 0), reverse=True)
             updated["supportingRefs"] = existing_refs
             updated["mergedFromIds"] = existing_from
+
+        # Ensure surviving cards that were deliberately kept separate don't accidentally share identical k
+        ck = str(updated.get("k") or "").strip()
+        if ck:
+            cnt = seen_claim_keys.get(ck, 0) + 1
+            seen_claim_keys[ck] = cnt
+            if cnt > 1:
+                updated["k"] = f"{ck}_{cid[-4:].lower()}"[:46]
         new_cards.append(updated)
 
     atomic_write_json(CARDS_PACK_PATH, new_cards)
@@ -3131,37 +3409,42 @@ EXTRA_PUBMED_QUERIES: list[tuple[str, list[str], str]] = [
 ]
 
 
-def build_porter_convert_prompt(card: dict[str, Any], allow_drop: bool = True) -> str:
+def build_porter_convert_prompt(card: dict[str, Any], allow_drop: bool = False) -> str:
     drop_rule = (
-        "若该论文通篇只测生僻化验指标或干瘪统计分（如纯HOMA-IR/酶活性/细胞因子），完全换算不出普通人能感知的体重、围度、力量、睡眠分钟、血压、速度、疼痛、近视或风险比例变化，或者纯属无聊废话常识，请直接设 `worth_reading: false` 淘汰！"
+        "若该论文通篇只测生僻化验指标或干瘪统计分（如纯HOMA-IR/酶活性/细胞因子），完全换算不出普通人能感知的体重、围度、力量、睡眠分钟、血压、速度、疼痛、近视或风险比例变化，请设 `worth_reading: false` 淘汰！"
         if allow_drop
         else "请设 `worth_reading: true` 并提炼最直观的实测反差。"
     )
-    return f"""你是把硬核科学实验翻译成「3秒吸睛大白话实验故事」的微卡片译者。之前版本写成了枯燥的科研报告（满屏“检索PubMed/EMBASE”、“g=-0.27, p=0.01”、“98.3±2.4”），用户根本看不下去！请基于下方英文原文彻底重写。
+    return f"""你是把硬核科学实验讲成「3秒吸睛、直接亮底牌的大白话微卡片」译者。用户在手机连刷时喜欢大白话实验反差故事，但讨厌满屏千篇一律的“XX：YY”冒号标题和“汇总XX项研究/XX名受试者”公文开头！请基于下方英文原文重写并补齐受控短码。
 
 【去留判断】
 {drop_rule}
 
-【人话微卡片三大铁律（违者校验器直接拦截）】
+【人话微卡片四大铁律（违者校验器直接拦截）】
 1. **彻底封杀科研八股文与统计黑话**：
-   - **绝对禁止出现** `检索PubMed/EMBASE/Cochrane`、`纳入X篇定性系统评价`、`随机效应模型`、`±` 正负号、`95%CI`、`p=0.01`、`g=-0.27`、`SMD`、`WMD`、`RR=`、`HR=`、`OR=`、`R²`、`HOMA-IR`！
-   - 把生硬统计词翻译成大白话：如 `RR=0.536` 写成 `近视发生风险降了46%`；`98.3±2.4 升至 101.7±2.2` 写成 `胸围涨了3.4cm`；Meta分析直接写 `汇总25项研究对比...`！
-2. **只讲实验里两组人发生了什么反差，绝不当爹下命令**：
+   - **绝对禁止出现** `PubMed/EMBASE/Cochrane`、`纳入X篇定性系统评价`、`随机效应模型`、`效应量`、`标准差单位`、`±` 正负号、`95%CI`、`p=0.01`、`g=-0.27`、`SMD`、`WMD`、`RR=`、`HR=`、`OR=`、`R²`、`HOMA-IR`！
+   - 若原Meta摘要只给了标准化效应量（如 `SMD=-0.60` 或 `g=0.93`），**禁止生硬直译成“0.60个效应量”**！直接译成日常幅度词（如 0.2-0.4写“小幅改善”，0.5-0.7写“中等幅度提升”，0.8以上写“大幅提升”），保留原摘要里真实的篇数、人数、周数或百分比即可！
+2. **只讲实验里两组发生了什么反差，绝不当爹下命令、绝不卖关子提问**：
    - **绝对禁止出现** `白练`、`更实用`、`改做`、`别做`、`别用`、`建议你`、`你应该`、`值得尝试`、`首选`！
-3. **严格对齐这两个标杆的语感与爽感**：
-   - 标杆1：
-     - `headline`: `"卧推只做“慢放”6周：哪怕彻底停练6周，涨起来的胸围和力量也没掉"`
-     - `methodText`（怎么测的）: `"让34名有基础的男生每周练2次卧推：一组正常推起+放下，另一组只负责慢速往下放；练满6周后所有人彻底停练6周"`
-     - `resultText`（结果反差）: `"正常练的那组停练6周后，涨的力量和胸围全退回了原点；而只做慢放那组，胸围涨了3.4cm后停练6周还留着2.4cm，最大力量也没掉"`
-   - 标杆2：
-     - `headline`: `"同样测降压：在这批超重者身上，快走30分钟当场降5mmHg，捏握力器却没反应"`
-     - `methodText`（怎么测的）: `"27名血压偏高的超重中年人，分别测试中等有氧30分钟、捏握力器4组×2分钟、静坐不动，戴动态血压计看全天变化"`
-     - `resultText`（结果反差）: `"做完30分钟有氧当天，白天收缩压就比静坐低了5.6mmHg（练8周低7.6mmHg）；而捏握力器在这批人身上和静坐没拉开差距，8周夜间舒张压反升7.7mmHg"`
+   - **标题严禁用问号 `?`/`？` 或 `为何/结果意外`**——光看标题就必须直接亮出谁和谁比、结果差在哪！
+3. **破除句式模板疲劳（四种亮底牌标题句式 `h` + 动作切入开头）**：
+   - **标题不要写冒号 `：` / `:`**，直接用逗号 `，` 或自然连贯短句写清对比，按论文真实结构选定 `h`：
+     * `"D"` 双结局分离：`"热水澡末尾冲30至90秒冷水，自报病假少29%，实际生病天数没拉开差距"`
+     * `"P"` 同尺直列对比：`"同一批超重者测降压，快走30分钟当天收缩压低5.6mmHg，捏握力器却没反应"`
+     * `"T"` 前后分段轨迹：`"卧推只做慢速下放练6周，哪怕彻底停练6周，涨起来的胸围和力量也没退回原点"`
+     * `"B"` 区间与代价边界：`"每日步数与较低死亡风险的关联，60岁以上在6千至8千步趋缓，年轻人在8千至1万步"`
+   - **`methodText`（`怎么测的`）禁止以“汇总XX项/让XX名/XX名受试者”开头**：第一句直接写**实验怎么对照（什么保持一样、什么被改变）**，人数或篇数自然嵌在句中或后半句（如 `"把每周2次卧推拆成正常推起放下与纯慢速下放两组，34名男生练满6周后再全员停练6周复测"`）。
+4. **受控四短码与队列识别（零漂移）**：
+   - `a`：1-2个动作码，只能从 {json.dumps(ACTION_CODES, ensure_ascii=False)} 的键名中选；
+   - `o`：1-2个结局码（主结局放第1个），只能从 {json.dumps(OUTCOME_CODES, ensure_ascii=False)} 的键名中选；
+   - `k`：简短英文下划线具体问题键（格式 `动作_结局_细分焦点`，如 `ecc_str_detraining_bench`）；
+   - `h`：`"D"` / `"P"` / `"T"` / `"B"` 四选一；
+   - `underlyingObservational`：若该文（含Meta分析）底层研究主要是观察性队列/横断面统计（如计步与死亡率队列荟萃、桑拿与猝死队列），必须填 `true`；若底层为随机对照/交叉干预试验，填 `false`。
 
-【字段长度与客观分类约束】
-- `headline`（<= 35汉字，不带句号，禁用“XX项研究系统评价：”这种公文开头！写出行为与结果的直观钩子或反差）
-- `methodText`（`怎么测的`，<= 62汉字）：像给朋友讲实验一样，用白话交代给谁分了几组、具体怎么做的、测了多久；
-- `resultText`（`结果反差`，<= 78汉字）：只抓最核心的2-3个直观结果对比，仔细核对原文各组归属（切勿把A组或全人群结果张冠李戴到B亚组），所有具体小数必须源自英文摘要原文或其简单加减换算，严禁凭空编数字；
+【字段长度与数字溯源约束】
+- `headline`（<= 35汉字，无句号、无问号、无冒号）；
+- `methodText`（`怎么测的`，<= 62汉字，动作对照切入）；
+- `resultText`（`结果反差`，<= 78汉字，所有具体小数必须源自英文摘要原文或其简单加减换算，严禁编造或串组）；
 - `studyDesign`：{json.dumps(list(STUDY_DESIGNS), ensure_ascii=False)} 选1；`sampleSize`：总人数整数；`studyCount`：荟萃篇数整数；
 - `popCategory`：{json.dumps(list(POP_CATEGORIES), ensure_ascii=False)} 选1；`popBadge`（<= 12字客观人群标）；`adverseReported`：true/false；`tags`：{json.dumps(ALLOWED_TAGS, ensure_ascii=False)} 选1-2项。
 
@@ -3171,13 +3454,18 @@ Abstract: {card['enAbstract']}
 
 严格输出 JSON 对象：
 {{
-  "worth_reading": true/false,
+  "worth_reading": true,
   "studyDesign": "...",
+  "underlyingObservational": false,
   "sampleSize": 0,
   "studyCount": 0,
   "popCategory": "...",
   "popBadge": "...",
   "adverseReported": false,
+  "a": ["m_..."],
+  "o": ["BP"],
+  "k": "action_outcome_focus",
+  "h": "D/P/T/B",
   "headline": "...",
   "methodText": "...",
   "resultText": "...",
@@ -3186,7 +3474,7 @@ Abstract: {card['enAbstract']}
 
 
 def rebuild_porter_pack(force_refresh: bool = False) -> int:
-    """Purge qualitative-only cards (except protected gap anchors) and re-port existing cards into zero-opinion v13 schema."""
+    """Re-annotate and rewrite existing cards into v15 anti-repetition human-story schema (a/o/k/h + non-colon D/P/T/B)."""
     api_key = get_deepseek_key()
     if not api_key:
         print("ERROR: DEEPSEEK_API_KEY missing")
@@ -3196,6 +3484,10 @@ def rebuild_porter_pack(force_refresh: bool = False) -> int:
     if not raw_cards:
         print("ERROR: cards_pack.json empty")
         return 1
+
+    cleaned_bad = clean_bad_historical_refs(raw_cards)
+    if cleaned_bad:
+        print(f"[rebuild-porter] Stripped {cleaned_bad} bad historical supportingRefs.", flush=True)
 
     protected_ids: set[str] = set()
     if GAP_RESOLUTIONS_PATH.is_file():
@@ -3226,16 +3518,10 @@ def rebuild_porter_pack(force_refresh: bool = False) -> int:
     def convert_one(idx: int) -> None:
         nonlocal done_cnt
         orig = cards[idx]
-        is_prot = orig["id"] in protected_ids
-        messages = [{"role": "user", "content": build_porter_convert_prompt(orig, allow_drop=not is_prot)}]
+        messages = [{"role": "user", "content": build_porter_convert_prompt(orig, allow_drop=False)}]
         last_errs: list[str] = []
         for _ in range(3):
             res = call_deepseek(api_key, messages)
-            if not is_prot and res.get("worth_reading") is False:
-                with lock:
-                    cards[idx] = {"_dropped": True, "id": orig["id"]}
-                    done_cnt += 1
-                return
             cand = assemble_porter_card(orig, res, orig.get("tags") or ["#认知专注"])
             cand["id"] = orig["id"]
             if orig.get("similarIds"):
@@ -3250,14 +3536,17 @@ def rebuild_porter_pack(force_refresh: bool = False) -> int:
                     if done_cnt % 30 == 0 or done_cnt == len(todo_indices):
                         valid_so_far = [x for x in cards if not x.get("_dropped")]
                         atomic_write_json(CARDS_PACK_PATH, valid_so_far)
-                        print(f"  [converted {done_cnt}/{len(todo_indices)}] {cand['id']} [{cand['tier']}] {cand['headline'][:26]}", flush=True)
+                        print(
+                            f"  [converted {done_cnt}/{len(todo_indices)}] {cand['id']} [{cand['tier']}|{cand['h']}|{cand['a'][0]}->{cand['o'][0]}] {cand['headline'][:26]}",
+                            flush=True,
+                        )
                 return
             last_errs = errs
             messages.append({"role": "assistant", "content": json.dumps(res, ensure_ascii=False)})
             messages.append(
                 {
                     "role": "user",
-                    "content": "以下校验未通过，请把学术统计符号彻底改为大白话、删除说教词并缩短字数后重新输出 JSON：\n" + "\n".join(f"- {e}" for e in errs),
+                    "content": "以下校验未通过，请严格选准 a/o/k/h 受控码、把学术统计符号改为大白话、去掉说教词与问号并缩短字数后重新输出 JSON：\n" + "\n".join(f"- {e}" for e in errs),
                 }
             )
         with lock:
@@ -3269,10 +3558,329 @@ def rebuild_porter_pack(force_refresh: bool = False) -> int:
         for fut in concurrent.futures.as_completed(futures):
             fut.result()
 
-    dropped_dull = sum(1 for c in cards if c.get("_dropped"))
     clean_cards = [c for c in cards if not c.get("_dropped") and not validate_card(c)]
     atomic_write_json(CARDS_PACK_PATH, clean_cards)
-    print(f"[rebuild-porter] Saved {len(clean_cards)} human-story cards (dropped_dull={dropped_dull}, failed={len(failed_ids)}).", flush=True)
+    colon_cnt = sum(1 for c in clean_cards if "：" in c["headline"] or ":" in c["headline"])
+    print(
+        f"[rebuild-porter] Saved {len(clean_cards)} v15 cards (failed={len(failed_ids)}, colon_ratio={colon_cnt}/{len(clean_cards)}={colon_cnt/max(1,len(clean_cards)):.1%}).",
+        flush=True,
+    )
+    return enrich_pack_graph()
+
+
+ASTRA_12_VEINS: list[dict[str, Any]] = [
+    {
+        "id": "v1_learning_memory",
+        "tags": ["#认知专注"],
+        "seed_pmids": ["16507066"],
+        "seed_dois": [],
+        "pm_queries": [
+            '("testing effect"[Title/Abstract] OR "retrieval practice"[Title/Abstract] OR "interleaved practice"[Title/Abstract] OR "pretesting"[Title/Abstract]) AND (retention[Title/Abstract] OR delayed[Title/Abstract] OR restudy[Title/Abstract] OR transfer[Title/Abstract]) AND (experiment[Title/Abstract] OR randomized[Title/Abstract] OR meta-analysis[pt])',
+        ],
+        "oa_queries": [
+            '("retrieval practice" OR "testing effect" OR "interleaved practice") AND ("delayed retention" OR restudy OR metacognitive)',
+        ],
+    },
+    {
+        "id": "v2_active_learning_illusion",
+        "tags": ["#认知专注"],
+        "seed_pmids": ["24758289"],
+        "seed_dois": ["10.1073/pnas.1821936116"],
+        "pm_queries": [
+            '("active learning"[Title/Abstract] OR "note-taking"[Title/Abstract] OR "desirable difficulties"[Title/Abstract] OR "judgment of learning"[Title/Abstract]) AND ("feeling of learning"[Title/Abstract] OR conceptual[Title/Abstract] OR verbatim[Title/Abstract] OR exam[Title/Abstract] OR recall[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("active learning" OR "laptop note taking" OR "judgments of learning") AND ("actual learning" OR conceptual OR illusion)',
+        ],
+    },
+    {
+        "id": "v3_indoor_air_co2",
+        "tags": ["#认知专注", "#睡眠恢复"],
+        "seed_pmids": ["26502459", "23008272"],
+        "seed_dois": ["10.1111/ina.12284"],
+        "pm_queries": [
+            '("carbon dioxide"[Title/Abstract] OR "ventilation rate"[Title/Abstract] OR "bedroom ventilation"[Title/Abstract] OR bioeffluents[Title/Abstract]) AND ("cognitive function"[Title/Abstract] OR "decision-making"[Title/Abstract] OR "cognitive performance"[Title/Abstract] OR "next-day"[Title/Abstract]) AND (crossover[Title/Abstract] OR randomized[Title/Abstract] OR chamber[Title/Abstract] OR controlled[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("carbon dioxide" OR bioeffluents OR "bedroom ventilation") AND ("decision-making" OR "cognitive performance") AND (crossover OR chamber)',
+        ],
+    },
+    {
+        "id": "v4_melanopic_light_spectrum",
+        "tags": ["#睡眠恢复", "#用眼体态"],
+        "seed_pmids": ["25535358"],
+        "seed_dois": ["10.1038/s42003-023-04598-4"],
+        "pm_queries": [
+            '(melanopic[Title/Abstract] OR metameric[Title/Abstract] OR "light-emitting eReader"[Title/Abstract] OR "daytime bright light"[Title/Abstract] OR "evening light"[Title/Abstract]) AND (melatonin[Title/Abstract] OR alertness[Title/Abstract] OR sleepiness[Title/Abstract] OR latency[Title/Abstract]) AND (crossover[Title/Abstract] OR randomized[Title/Abstract] OR within-subject[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '(melanopic OR metameric) AND (display OR screen OR evening light) AND (melatonin OR sleep OR alertness)',
+        ],
+    },
+    {
+        "id": "v5_speech_acoustic_masking",
+        "tags": ["#认知专注"],
+        "seed_pmids": ["20855906"],
+        "seed_dois": [],
+        "pm_queries": [
+            '("irrelevant speech"[Title/Abstract] OR "background speech"[Title/Abstract] OR halfalogue[Title/Abstract] OR "sound masking"[Title/Abstract] OR "speech intelligibility"[Title/Abstract]) AND ("working memory"[Title/Abstract] OR "serial recall"[Title/Abstract] OR "reading comprehension"[Title/Abstract] OR distraction[Title/Abstract] OR performance[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '(halfalogue OR "irrelevant speech" OR "speech masking" OR "open-plan office noise") AND ("serial recall" OR "working memory" OR comprehension)',
+        ],
+    },
+    {
+        "id": "v6_portion_intake_memory",
+        "tags": ["#饮食策略"],
+        "seed_pmids": ["21181579", "23446890"],
+        "seed_dois": ["10.1371/journal.pone.0050707"],
+        "pm_queries": [
+            '("episodic memory"[Title/Abstract] OR "meal memory"[Title/Abstract] OR "attentive eating"[Title/Abstract] OR "distracted eating"[Title/Abstract] OR "perceived volume"[Title/Abstract]) AND (satiety[Title/Abstract] OR hunger[Title/Abstract] OR "food intake"[Title/Abstract] OR "later intake"[Title/Abstract] OR snack[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("episodic memory" OR "attentive eating" OR "refilling soup" OR "perceived volume") AND (satiety OR hunger OR "later food intake")',
+        ],
+    },
+    {
+        "id": "v7_food_texture_eating_rate",
+        "tags": ["#饮食策略"],
+        "seed_pmids": ["31105044", "35636613"],
+        "seed_dois": [],
+        "pm_queries": [
+            '("food texture"[Title/Abstract] OR "eating rate"[Title/Abstract] OR "oral processing"[Title/Abstract] OR "ultra-processed"[Title/Abstract]) AND ("ad libitum"[Title/Abstract] OR "energy intake"[Title/Abstract]) AND (crossover[Title/Abstract] OR randomized[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("food texture" OR "eating rate") AND ("ultra-processed" OR "ad libitum energy intake") AND (crossover OR randomized)',
+        ],
+    },
+    {
+        "id": "v8_walking_creativity_dissociation",
+        "tags": ["#认知专注", "#心肺耐力"],
+        "seed_pmids": ["24749966"],
+        "seed_dois": [],
+        "pm_queries": [
+            '(walking[Title/Abstract] OR standing[Title/Abstract] OR posture[Title/Abstract]) AND ("divergent thinking"[Title/Abstract] OR "convergent thinking"[Title/Abstract] OR "creative thinking"[Title/Abstract]) AND (experiment[Title/Abstract] OR randomized[Title/Abstract] OR crossover[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '(walking OR "standing desk") AND ("divergent thinking" AND "convergent thinking")',
+        ],
+    },
+    {
+        "id": "v9_nap_length_inertia",
+        "tags": ["#睡眠恢复", "#认知专注"],
+        "seed_pmids": ["16796222", "9406047"],
+        "seed_dois": [],
+        "pm_queries": [
+            '("nap duration"[Title/Abstract] OR "10-min nap"[Title/Abstract] OR "brief nap"[Title/Abstract] OR "sleep inertia"[Title/Abstract] OR "caffeine-nap"[Title/Abstract] OR "coffee nap"[Title/Abstract]) AND (alertness[Title/Abstract] OR vigilance[Title/Abstract] OR cognitive[Title/Abstract]) AND (crossover[Title/Abstract] OR randomized[Title/Abstract] OR counterbalanced[Title/Abstract] OR trial[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("brief nap" OR "10-minute nap" OR "sleep inertia") AND ("30-minute" OR caffeine) AND (alertness OR cognitive)',
+        ],
+    },
+    {
+        "id": "v10_sleep_debt_subjective_blindness",
+        "tags": ["#睡眠恢复", "#认知专注"],
+        "seed_pmids": ["12683469", "30822512"],
+        "seed_dois": [],
+        "pm_queries": [
+            '("chronic sleep restriction"[Title/Abstract] OR "weekend recovery sleep"[Title/Abstract] OR "sleep debt"[Title/Abstract]) AND ("subjective sleepiness"[Title/Abstract] OR "psychomotor vigilance"[Title/Abstract] OR "insulin sensitivity"[Title/Abstract]) AND (controlled[Title/Abstract] OR randomized[Title/Abstract] OR laboratory[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("chronic sleep restriction" OR "weekend recovery sleep") AND ("subjective sleepiness" OR "psychomotor vigilance" OR metabolic)',
+        ],
+    },
+    {
+        "id": "v11_arousal_reappraisal_selftalk",
+        "tags": ["#认知专注"],
+        "seed_pmids": ["24364683", "24493822", "21239666"],
+        "seed_dois": [],
+        "pm_queries": [
+            '("anxious arousal"[Title/Abstract] OR "arousal reappraisal"[Title/Abstract] OR "distanced self-talk"[Title/Abstract] OR "third-person self-talk"[Title/Abstract] OR "expressive writing"[Title/Abstract]) AND (anxiety[Title/Abstract] OR stress[Title/Abstract] OR performance[Title/Abstract] OR "public speaking"[Title/Abstract] OR exam[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("anxious arousal" OR "arousal reappraisal" OR "distanced self-talk" OR "expressive writing") AND ("public speaking" OR "test performance" OR math)',
+        ],
+    },
+    {
+        "id": "v12_phone_notification_presence",
+        "tags": ["#认知专注", "#用眼体态"],
+        "seed_pmids": ["26120906"],
+        "seed_dois": ["10.1037/xhp0000109", "10.1086/691462"],
+        "pm_queries": [
+            '("phone notifications"[Title/Abstract] OR "smartphone presence"[Title/Abstract] OR "smartphone notifications"[Title/Abstract] OR "mere presence"[Title/Abstract] OR "20-20-20"[Title/Abstract]) AND ("sustained attention"[Title/Abstract] OR "working memory"[Title/Abstract] OR "cognitive capacity"[Title/Abstract] OR "dry eye"[Title/Abstract] OR asthenopia[Title/Abstract])',
+        ],
+        "oa_queries": [
+            '("smartphone presence" OR "cell phone notifications" OR "brain drain") AND ("working memory" OR "sustained attention" OR "cognitive capacity")',
+        ],
+    },
+]
+
+
+def mine_astra_veins(max_new: int = 60) -> int:
+    """Mine 12 verified cross-disciplinary high-contrast behavioral/cognitive/environmental veins with Blind-Result Gate."""
+    api_key = get_deepseek_key()
+    if not api_key:
+        print("ERROR: DEEPSEEK_API_KEY missing")
+        return 1
+
+    cards = load_cards_pack()
+    ledger = load_ledger()
+    existing_ids = {c["id"] for c in cards}
+    for c in cards:
+        for mid in c.get("mergedFromIds") or []:
+            existing_ids.add(mid)
+    seen_fps = {paper_fingerprint(c) for c in cards}
+
+    # Ensure embeddings are ready so select_similar_cards recalls exact semantic neighbors
+    get_card_embeddings(cards)
+
+    by_vein: dict[str, list[tuple[dict[str, Any], list[str]]]] = {v["id"]: [] for v in ASTRA_12_VEINS}
+
+    for vein in ASTRA_12_VEINS:
+        vid = vein["id"]
+        vtags = vein["tags"]
+        v_added = 0
+
+        def try_enqueue(rec: dict[str, Any] | None, is_seed: bool = False) -> None:
+            nonlocal v_added
+            if not rec:
+                return
+            if is_seed:
+                rec["classic_role"] = "astra_seed"
+            fp = paper_fingerprint(rec)
+            cid = make_card_id(rec)
+            if fp in seen_fps or cid in existing_ids:
+                return
+            if not is_seed and fp in ledger["entries"]:
+                return
+            if not has_quantitative_results(rec.get("enAbstract") or ""):
+                return
+            seen_fps.add(fp)
+            by_vein[vid].append((rec, vtags))
+            v_added += 1
+
+        # 1. Exact verified landmark seed PMIDs & DOIs first
+        if vein.get("seed_pmids"):
+            try:
+                for srec in fetch_pubmed_by_pmids(vein["seed_pmids"], domain_id=vid, skip_clinical_filter=True):
+                    try_enqueue(srec, is_seed=True)
+                time.sleep(0.34)
+            except Exception as exc:
+                print(f"  [warn] seed pmid {vid}: {exc}", file=sys.stderr, flush=True)
+
+        for sdoi in vein.get("seed_dois", []):
+            try:
+                oa_item = fetch_openalex_by_doi(sdoi)
+                if oa_item:
+                    title = clean_text(oa_item.get("title") or oa_item.get("display_name") or "")
+                    abstract = reconstruct_openalex_abstract(oa_item.get("abstract_inverted_index"))
+                    if title and len(abstract) >= 140:
+                        rec = normalize_openalex_record(oa_item, vid)
+                        if not rec:
+                            # Bypass clinical title substring false positive on verified seed DOI
+                            src_obj = (oa_item.get("primary_location") or {}).get("source") or {}
+                            j_title = src_obj.get("display_name") or "Journal"
+                            yr = str(oa_item.get("publication_year") or "").strip()
+                            rec = {
+                                "source": "openalex",
+                                "domain_id": vid,
+                                "pmid": "",
+                                "doi": sdoi,
+                                "doiUrl": f"https://doi.org/{sdoi}",
+                                "journal": f"{clean_text(j_title)} · {yr}" if yr else clean_text(j_title),
+                                "citedCount": int(oa_item.get("cited_by_count") or 0),
+                                "isOpenAccess": bool((oa_item.get("open_access") or {}).get("is_oa")),
+                                "enTitle": title,
+                                "enAuthors": format_authors_openalex(oa_item),
+                                "enAbstract": abstract,
+                            }
+                        try_enqueue(rec, is_seed=True)
+            except Exception as exc:
+                print(f"  [warn] seed doi {vid} {sdoi}: {exc}", file=sys.stderr, flush=True)
+
+        # 2. PubMed boolean vein queries
+        for pmq in vein.get("pm_queries", []):
+            try:
+                for rec in fetch_pubmed_candidates(pmq, retmax=22, domain_id=vid):
+                    try_enqueue(rec, is_seed=False)
+                time.sleep(0.35)
+            except Exception as exc:
+                print(f"  [warn] pubmed {vid}: {exc}", file=sys.stderr, flush=True)
+
+        # 3. OpenAlex vein queries (allowing 2000+ landmark behavioral/cognitive experiments)
+        for oaq in vein.get("oa_queries", []):
+            try:
+                for raw in fetch_openalex(oaq, per_page=20, use_title_abs=True, page=1, from_date="2000-01-01"):
+                    try_enqueue(normalize_openalex_record(raw, vid), is_seed=False)
+            except Exception as exc:
+                print(f"  [warn] openalex {vid}: {exc}", file=sys.stderr, flush=True)
+
+        print(f"  [vein {vid}] +{v_added} quantitative candidates", flush=True)
+
+    # Interleave round-robin across all 12 veins (seeds are at index 0..k of each vein!)
+    interleaved: list[tuple[dict[str, Any], list[str]]] = []
+    while any(by_vein.values()):
+        for vid in [v["id"] for v in ASTRA_12_VEINS]:
+            if by_vein[vid]:
+                interleaved.append(by_vein[vid].pop(0))
+
+    print(f"[mine-veins] Distilling up to {max_new} non-trivial cross-disciplinary cards from {len(interleaved)} candidates...", flush=True)
+    if not interleaved:
+        return 0
+
+    start_count = len(cards)
+    target_total = start_count + max_new
+    lock = threading.Lock()
+    state = {"idx": 0, "stop": False, "added": 0, "rejected": 0}
+
+    def worker() -> None:
+        while True:
+            with lock:
+                if state["stop"] or len(cards) >= target_total or state["idx"] >= len(interleaved):
+                    return
+                cand, v_tags = interleaved[state["idx"]]
+                state["idx"] += 1
+                sim_summaries = select_similar_cards(cand, cards, v_tags, limit=20)
+
+            fp = paper_fingerprint(cand)
+            try:
+                ok, payload = distill_with_deepseek(api_key, cand, sim_summaries, v_tags)
+            except Exception as exc:
+                msg = str(exc)
+                print(f"  [err] {fp}: {msg[:80]}", file=sys.stderr, flush=True)
+                if "401" in msg or "402" in msg or "Insufficient Balance" in msg:
+                    with lock:
+                        state["stop"] = True
+                    return
+                continue
+
+            with lock:
+                if state["stop"] or len(cards) >= target_total:
+                    return
+                if ok and isinstance(payload, dict) and payload["id"] not in existing_ids:
+                    cards.append(payload)
+                    existing_ids.add(payload["id"])
+                    state["added"] += 1
+                    ledger["entries"][fp] = {"status": "pass", "cardId": payload["id"], "at": now_iso(), "source": cand.get("domain_id", "astra_vein")}
+                    print(
+                        f"  [vein +{state['added']}/{max_new} | {cand.get('domain_id')}] {payload['id']} [{payload['tier']}|{payload['h']}|{payload['a'][0]}->{payload['o'][0]}] {payload['headline']}",
+                        flush=True,
+                    )
+                    if state["added"] % 10 == 0 or len(cards) >= target_total:
+                        atomic_write_json(CARDS_PACK_PATH, cards)
+                        save_ledger(ledger)
+                else:
+                    state["rejected"] += 1
+                    ledger["entries"][fp] = {"status": "reject", "reason": str(payload)[:140], "at": now_iso()}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
+        futs = [executor.submit(worker) for _ in range(12)]
+        for f in concurrent.futures.as_completed(futs):
+            f.result()
+
+    atomic_write_json(CARDS_PACK_PATH, cards)
+    save_ledger(ledger)
+    print(f"[mine-veins] Added {state['added']} cross-disciplinary contrast cards (rejected_by_gate={state['rejected']}, total={len(cards)}).", flush=True)
     return enrich_pack_graph()
 
 
@@ -3363,10 +3971,7 @@ def expand_porter_pack(target_total: int = 420) -> int:
                     return
                 cand, d_tags = interleaved[state["idx"]]
                 state["idx"] += 1
-                recent_hls = [
-                    c["headline"] for c in cards[-80:]
-                    if set(c.get("tags") or []) & set(d_tags)
-                ][-20:]
+                recent_hls = select_similar_cards(cand, cards, d_tags, limit=20)
 
             fp = paper_fingerprint(cand)
             try:
@@ -3416,8 +4021,9 @@ def main() -> int:
     parser.add_argument("--enrich-graph", action="store_true", help="Compute Item-KNN similarIds and offline conflict graph edges")
     parser.add_argument("--consolidate", action="store_true", help="Merge near-duplicate redundant cards into Master Card + supportingRefs")
     parser.add_argument("--prune-trivial", action="store_true", help="Audit and prune statistically significant but practically trivial (low-MCID) cards")
-    parser.add_argument("--rebuild-porter", action="store_true", help="Purge qualitative fluff & convert pack to v13 zero-opinion dual-lane schema")
-    parser.add_argument("--expand-porter", action="store_true", help="Expand v13 zero-opinion dual-lane card pool via 12-domain PubMed + OpenAlex")
+    parser.add_argument("--rebuild-porter", action="store_true", help="Re-annotate & rewrite pack into v15 anti-repetition schema")
+    parser.add_argument("--mine-veins", action="store_true", help="Mine 12 verified cross-disciplinary high-contrast veins")
+    parser.add_argument("--expand-porter", action="store_true", help="Expand dual-lane card pool via 12-domain PubMed + OpenAlex")
     parser.add_argument("--resolve-gaps", nargs="?", const="SEED", metavar="INPUT_JSON", help="Target-search PubMed/OpenAlex/EPMC for cross-card gapQuestions")
     parser.add_argument("--force-refresh", action="store_true", help="Force refresh")
     parser.add_argument("--pilot", action="store_true", help="Distill ~32 pilot cards")
@@ -3441,6 +4047,8 @@ def main() -> int:
         return prune_trivial_cards()
     if args.rebuild_porter:
         return rebuild_porter_pack(force_refresh=args.force_refresh)
+    if args.mine_veins:
+        return mine_astra_veins(max_new=65)
     if args.expand_porter:
         return expand_porter_pack(target_total=args.target)
     if args.resolve_gaps is not None:

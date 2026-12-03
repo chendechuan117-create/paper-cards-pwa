@@ -69,11 +69,36 @@
     (c) => (c.doi || '').toLowerCase().includes('10.1097/jxx.0000000000000882') || /psyllium/i.test(c.enTitle + c.enAbstract) || /洋车前子/.test(c.headline + c.protocol)
   ];
 
+  function getSessionSeed() {
+    try {
+      const cached = sessionStorage.getItem('apo_session_seed_v15');
+      if (cached && /^\d+$/.test(cached)) return Number(cached);
+      const fresh = Math.floor(Math.random() * 0x7fffffff) || 1337;
+      sessionStorage.setItem('apo_session_seed_v15', String(fresh));
+      return fresh;
+    } catch {
+      return Math.floor(Math.random() * 0x7fffffff) || 1337;
+    }
+  }
+
+  function hashCardSeed(cardId, seed) {
+    let h = (2166136261 ^ (seed >>> 0)) >>> 0;
+    const s = String(cardId || '');
+    for (let i = 0; i < s.length; i += 1) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return (h >>> 0) / 4294967296;
+  }
+
   const state = {
     cards: [],
     queue: [],
     currentIndex: 0,
     feedTier: '主干实证',
+    laneCursors: { '主干实证': null, '前沿探索': null, '全部': null },
+    sessionSeed: getSessionSeed(),
+    seenExposureIds: new Set(),
     feedPopSet: new Set(),
     feedTagSet: new Set(),
     poolTier: '全部',
@@ -289,26 +314,33 @@
     if (migrated) saveUserState();
   }
 
-  // Standard UCB1 Multi-Armed Bandit + MMR-bounded Item-KNN Recommender
+  // Decayed Split-Tag UCB1 + Multi-Axis Sliding-Window MMR Cooldown (v15)
   function recordBehavior(card, rewardDelta, countImpression = false) {
-    if (!card || !Array.isArray(card.tags)) return;
+    if (!card || !Array.isArray(card.tags) || card.tags.length === 0) return;
     if (!state.userState.ucbStats) state.userState.ucbStats = {};
     if (!state.userState.boostedCardIds) state.userState.boostedCardIds = {};
 
+    const share = 1 / card.tags.length;
     card.tags.forEach((tag) => {
       const cur = state.userState.ucbStats[tag] || { impressions: 0, rewards: 0 };
-      if (countImpression) cur.impressions += 1;
+      if (countImpression) {
+        cur.impressions = Number((cur.impressions * 0.988 + share).toFixed(4));
+        cur.rewards = Number((cur.rewards * 0.988).toFixed(4));
+      }
       if (rewardDelta !== 0) {
-        cur.rewards = Math.max(0, Number((cur.rewards + rewardDelta).toFixed(3)));
+        cur.rewards = Math.max(0, Number((cur.rewards + rewardDelta * share).toFixed(4)));
       }
       state.userState.ucbStats[tag] = cur;
     });
 
-    if (rewardDelta > 0 && Array.isArray(card.similarIds)) {
+    // Mild neighbor affinity (capped at 0.18 so it never overrides semantic/outcome cooldowns)
+    if (rewardDelta >= 1.0 && Array.isArray(card.similarIds)) {
       card.similarIds.forEach((neighborId, rank) => {
         const prevBoost = Number(state.userState.boostedCardIds[neighborId] || 0);
-        const add = Number((rewardDelta * (0.28 - rank * 0.04)).toFixed(3));
-        state.userState.boostedCardIds[neighborId] = Math.min(0.95, Number((prevBoost + add).toFixed(3)));
+        const add = Number((0.06 - rank * 0.01).toFixed(3));
+        if (add > 0) {
+          state.userState.boostedCardIds[neighborId] = Math.min(0.18, Number((prevBoost + add).toFixed(3)));
+        }
       });
     } else if (rewardDelta < 0) {
       state.userState.boostedCardIds[card.id] = 0;
@@ -318,17 +350,24 @@
 
   function flushDwellBehavior(card) {
     if (!card || !state.cardShownAt) return;
+    if (state.seenExposureIds.has(card.id)) return;
+    state.seenExposureIds.add(card.id);
     const dwellMs = Date.now() - state.cardShownAt;
     if (dwellMs < 1200) {
       recordBehavior(card, 0, true);
     } else if (dwellMs >= 3500) {
-      recordBehavior(card, 0.5, true);
+      recordBehavior(card, 0.45, true);
     } else {
-      recordBehavior(card, 0.15, true);
+      recordBehavior(card, 0.12, true);
     }
   }
 
   function computeUcbCardScore(card, totalImpressions) {
+    const jitter = hashCardSeed(card.id, state.sessionSeed);
+    const citedPrior = Math.min(0.16, Math.log10(Number(card.citedCount || 0) + 10) * 0.045);
+    if (totalImpressions <= 0) {
+      return citedPrior + jitter * 0.42;
+    }
     const stats = state.userState.ucbStats || {};
     const boosts = state.userState.boostedCardIds || {};
     const tags = card.tags || [];
@@ -337,42 +376,120 @@
       for (const t of tags) {
         const s = stats[t] || { impressions: 0, rewards: 0 };
         const n = Math.max(s.impressions, 0);
-        const avgReward = n > 0 ? s.rewards / n : 0.5;
-        const exploreTerm = 1.414 * Math.sqrt(Math.log(totalImpressions + 2) / (n + 1));
+        const avgReward = n > 0 ? s.rewards / n : 0.45;
+        const exploreTerm = 1.15 * Math.sqrt(Math.log(totalImpressions + 2) / (n + 1));
         ucbSum += avgReward + exploreTerm;
       }
       ucbSum /= tags.length;
     }
-    const knnBoost = Number(boosts[card.id] || 0);
-    return ucbSum + knnBoost;
+    const knnBoost = Math.min(0.18, Number(boosts[card.id] || 0));
+    return ucbSum + knnBoost + citedPrior * 0.5 + jitter * 0.09;
+  }
+
+  function buildBidirectionalSimMap(cardsList) {
+    const simMap = new Map();
+    const ensure = (id) => {
+      let s = simMap.get(id);
+      if (!s) {
+        s = new Set();
+        simMap.set(id, s);
+      }
+      return s;
+    };
+    for (const c of cardsList) {
+      if (!c || !c.id) continue;
+      const uSet = ensure(c.id);
+      if (Array.isArray(c.similarIds)) {
+        for (const nb of c.similarIds.slice(0, 5)) {
+          if (nb && nb !== c.id) {
+            uSet.add(nb);
+            ensure(nb).add(c.id);
+          }
+        }
+      }
+    }
+    return simMap;
   }
 
   function diversifyOrderedCards(cardsList) {
-    if (cardsList.length <= 2) return cardsList;
-    const pool = cardsList.slice();
-    const result = [];
-    let streakTag = '';
-    let streakLen = 0;
+    if (cardsList.length <= 2) return cardsList.slice();
+    const simMap = buildBidirectionalSimMap(state.cards.length ? state.cards : cardsList);
+    const getO0 = (c) => (Array.isArray(c.o) && c.o[0]) || '';
+    const getA0 = (c) => (Array.isArray(c.a) && c.a[0]) || '';
+    const getT0 = (c) => (Array.isArray(c.tags) && c.tags[0]) || '';
+    const getH0 = (c) => c.h || '';
 
+    // 1. Deduplicate identical claimKey (k) within the primary unread pass
+    const seenClaims = new Set();
+    const pool = [];
+    const deferredDupClaims = [];
+    for (const c of cardsList) {
+      const ck = String(c.k || '').trim();
+      if (ck && seenClaims.has(ck)) {
+        deferredDupClaims.push(c);
+      } else {
+        if (ck) seenClaims.add(ck);
+        pool.push(c);
+      }
+    }
+
+    const result = [];
     while (pool.length > 0) {
-      let pickIdx = 0;
-      if (streakLen >= 2) {
-        const altIdx = pool.findIndex((c) => ((c.tags && c.tags[0]) || '') !== streakTag);
-        if (altIdx !== -1 && altIdx <= 12) {
-          pickIdx = altIdx;
+      const scanLim = Math.min(pool.length, 72);
+      const win6 = result.slice(-6);
+      const win5 = result.slice(-5);
+      const win4 = result.slice(-4);
+      const win3 = result.slice(-3);
+      const win2 = result.slice(-2);
+      const prevCard = result.length > 0 ? result[result.length - 1] : null;
+      const prevO = prevCard ? getO0(prevCard) : '';
+      const prevH = prevCard ? getH0(prevCard) : '';
+
+      const tiers = [[], [], [], []];
+      for (let idx = 0; idx < scanLim; idx += 1) {
+        const cand = pool[idx];
+        const candSim = simMap.get(cand.id);
+        const o0 = getO0(cand);
+        const a0 = getA0(cand);
+        const t0 = getT0(cand);
+        const h0 = getH0(cand);
+
+        const inSimWin6 = Boolean(candSim && win6.some((r) => candSim.has(r.id)));
+        const inSimWin5 = Boolean(candSim && win5.some((r) => candSim.has(r.id)));
+        const samePrevO = Boolean(o0 && o0 === prevO);
+        const oCountWin4 = o0 ? win4.filter((r) => getO0(r) === o0).length : 0;
+        const inActWin6 = Boolean(a0 && win5.some((r) => getA0(r) === a0));
+        const inActWin3 = Boolean(a0 && win2.some((r) => getA0(r) === a0));
+        const tagStreak2 = Boolean(t0 && win2.length === 2 && win2.every((r) => getT0(r) === t0));
+        const hookStreak2 = Boolean(h0 && win2.length === 2 && win2.every((r) => getH0(r) === h0));
+
+        let bonus = -idx * 0.028;
+        if (t0 && !win2.some((r) => getT0(r) === t0)) bonus += 0.12;
+        if (o0 && !win3.some((r) => getO0(r) === o0)) bonus += 0.11;
+        if (h0 && h0 !== prevH) bonus += 0.07;
+
+        const entry = { idx, bonus };
+        if (!inSimWin6 && !samePrevO && oCountWin4 < 2 && !inActWin6 && !tagStreak2 && !hookStreak2) {
+          tiers[0].push(entry);
+        } else if (!inSimWin6 && !samePrevO && oCountWin4 < 2 && !inActWin3 && !tagStreak2) {
+          tiers[1].push(entry);
+        } else if (!inSimWin5 && !samePrevO && oCountWin4 < 2) {
+          tiers[2].push(entry);
+        } else if (!inSimWin5) {
+          tiers[3].push(entry);
         }
       }
-      const chosen = pool.splice(pickIdx, 1)[0];
-      const pTag = (chosen.tags && chosen.tags[0]) || '';
-      if (pTag && pTag === streakTag) {
-        streakLen += 1;
-      } else {
-        streakTag = pTag;
-        streakLen = 1;
+
+      let pickIdx = 0;
+      const activeBucket = tiers.find((b) => b.length > 0);
+      if (activeBucket) {
+        activeBucket.sort((x, y) => (y.bonus - x.bonus) || (x.idx - y.idx));
+        pickIdx = activeBucket[0].idx;
       }
-      result.push(chosen);
+      result.push(pool.splice(pickIdx, 1)[0]);
     }
-    return result;
+
+    return deferredDupClaims.length > 0 ? result.concat(deferredDupClaims) : result;
   }
 
   function syncTopLaneButtons() {
@@ -465,15 +582,16 @@
     const stats = state.userState.ucbStats || {};
     const totalImp = Object.values(stats).reduce((acc, s) => acc + Number(s.impressions || 0), 0);
     let orderedUnread = unread;
-    if (totalImp > 0 && unread.length > 1) {
+    if (unread.length > 1) {
       orderedUnread = unread
         .map((c, idx) => ({ card: c, idx, score: computeUcbCardScore(c, totalImp) }))
         .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
         .map((x) => x.card);
+      orderedUnread = diversifyOrderedCards(orderedUnread);
     }
-    orderedUnread = diversifyOrderedCards(orderedUnread);
 
-    state.queue = orderedUnread.concat(read);
+    const orderedRead = read.length > 2 ? diversifyOrderedCards(read) : read;
+    state.queue = orderedUnread.concat(orderedRead);
     syncTopLaneButtons();
 
     if (preserveCurrentId) {
@@ -551,6 +669,7 @@
       }
 
       const st = getItemState(card.id);
+      state.laneCursors[state.feedTier] = card.id;
       const cLane = normalizeLane(card.lane || card.tier);
       const isExplore = cLane === '前沿探索';
       if (feedView) {
@@ -732,7 +851,7 @@
           const head = document.createElement('div');
           head.className = 'abs-supporting-head';
           const metaSpan = document.createElement('span');
-          metaSpan.textContent = `[${r.tier || '实证'}] ${r.sampleBadge || ''} · ${r.journal || ''} · Cited ${Number(r.citedCount || 0)}`;
+          metaSpan.textContent = `[${r.tier || '实证'}] ${r.designBadge || r.sampleBadge || ''} · ${r.journal || ''} · Cited ${Number(r.citedCount || 0)}`;
           head.appendChild(metaSpan);
           if (r.doiUrl) {
             const link = document.createElement('a');
@@ -750,7 +869,7 @@
 
           const proto = document.createElement('div');
           proto.className = 'abs-supporting-proto';
-          proto.textContent = `方案细节：${r.protocol || '—'}`;
+          proto.textContent = `实验细节：${r.methodText || r.protocol || '—'}`;
 
           item.appendChild(head);
           item.appendChild(hl);
@@ -1374,7 +1493,7 @@
     lines.push('## 1. 文献参数说明与交叉核查要求');
     lines.push('本数据包内全部条目均忠实摘录自**公开同行评审学术期刊论文**，附有确切作者、期刊年份、研究设计（Meta分析 / RCT 等）、样本规模及可核验的 `PMID` / `DOI` 永久学术标识符（仅作公开科研文献客观参数整理，非医疗处方或平台推荐）。');
     lines.push('若将本参数包交由外部分析工具进行日程错峰或文献对比，请遵循以下客观核查准则：');
-    lines.push('- **严格区分证据等级**：将 `[主干实证]`（多项荟萃分析或大样本常规成人 RCT）与 `[前沿探索]`（单篇小样本初探 / 特种环境 / 相关性观察队列 / 动物机制）严格区分，不得将小样本或特种环境记录夸大为普适结论，每处引用须标注 `[#APO_xxx｜期刊·年份]`。');
+    lines.push('- **严格区分证据等级**：将 `[主干实证]`（多项干预研究荟萃分析或大样本常规成人 RCT）与 `[前沿探索]`（单篇小样本初探 / 特种环境 / 队列荟萃·仅相关 / 观察队列 / 动物机制）严格区分，不得将相关性观察队列或小样本记录夸大为普适因果结论，每处引用须标注 `[#APO_xxx｜期刊·年份]`。');
     lines.push('- **交叉核对生理拮抗与半衰期冲突**：逐条核对原始实验剂量与时间窗，主动识别条目间的生理拮抗、吸收干扰或半衰期叠加冲突（如练后冷水浸泡钝化肌肥大信号、咖啡因半衰期影响夜间睡眠、粘性膳食纤维延缓同期营养素吸收等）。');
     lines.push('- **受试样本边界核查**：逐条检查各文献的「受试样本与分类」，若原研究局限于特定性别、年龄段、运动水平或特种环境，请明确提示样本外推局限。');
     lines.push('- **证据空白探测**：若两项研究之间存在现有实验尚未覆盖的中间参数或时间窗断层，请在末尾单独列出 **`【证据空白提示】`**。');
@@ -1648,6 +1767,7 @@
 
     hits.forEach((card) => {
       const st = getItemState(card.id);
+      state.laneCursors[state.feedTier] = card.id;
       const cLane = normalizeLane(card.lane || card.tier);
       const item = document.createElement('div');
       item.className = 'search-hit-item';
@@ -2021,21 +2141,33 @@
     for (const cid of Object.keys(state.userState.items)) {
       state.userState.items[cid].read = false;
     }
+    state.seenExposureIds.clear();
+    state.laneCursors = { '主干实证': null, '前沿探索': null, '全部': null };
     saveUserState();
     rebuildQueue(null);
     renderCurrentCard(true);
     showToast('已重置全部卡片阅读进度');
   }
 
+  function switchFeedLane(nextLane) {
+    if (!nextLane) return;
+    const cur = currentCard();
+    if (cur) {
+      state.laneCursors[state.feedTier] = cur.id;
+      flushDwellBehavior(cur);
+    }
+    state.feedTier = nextLane;
+    rebuildQueue(state.laneCursors[nextLane] || null);
+    renderCurrentCard(true);
+  }
+
   function bindEvents() {
-    // Dual-lane pills (主干实证 / 前沿探索) + Multi-dimensional Filter Panel
+    // Dual-lane pills (主干实证 / 前沿探索) with independent per-lane cursor preservation
     document.querySelectorAll('.tier-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.feedTier = btn.dataset.tier;
         const ffPanel = $('feed-filter-panel');
         if (ffPanel) ffPanel.classList.add('hidden');
-        rebuildQueue(null);
-        renderCurrentCard(true);
+        switchFeedLane(btn.dataset.tier);
       });
     });
 
@@ -2051,9 +2183,7 @@
       });
       document.querySelectorAll('#ff-lane-chips .ff-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
-          state.feedTier = chip.dataset.ffLane;
-          rebuildQueue(null);
-          renderCurrentCard(true);
+          switchFeedLane(chip.dataset.ffLane);
           renderFeedFilterPanel();
         });
       });
@@ -2061,6 +2191,7 @@
         state.feedTier = '主干实证';
         state.feedPopSet.clear();
         state.feedTagSet.clear();
+        state.laneCursors = { '主干实证': null, '前沿探索': null, '全部': null };
         rebuildQueue(null);
         renderCurrentCard(true);
         renderFeedFilterPanel();
