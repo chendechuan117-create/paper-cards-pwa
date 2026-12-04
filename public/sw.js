@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'apo-shell-v18';
-const DATA_CACHE = 'apo-data-v18';
+const SHELL_CACHE = 'apo-shell-v19';
+const DATA_CACHE = 'apo-data-v19';
 const DATA_ASSETS = [
   './cards_pack.json',
   './gap_resolutions.json'
@@ -70,19 +70,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App Shell stale-while-revalidate (instant offline load + self-healing updates)
+  // App Shell network-first with 3.5s offline fallback (prevents HTML vs CSS/JS split-version skew!)
   event.respondWith(
     caches.open(SHELL_CACHE).then(async (cache) => {
-      const cached = await cache.match(req);
-      const networkPromise = fetch(req)
-        .then((resp) => {
-          if (resp && resp.ok) {
-            cache.put(req, resp.clone());
-          }
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const resp = await fetch(req, { cache: 'no-cache', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (resp && resp.ok) {
+          cache.put(req, resp.clone());
           return resp;
-        })
-        .catch(() => cached);
-      return cached || networkPromise;
+        }
+      } catch {
+        // Offline or slow tunnel -> fallback to cached shell
+      }
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      return fetch(req);
     })
   );
 });

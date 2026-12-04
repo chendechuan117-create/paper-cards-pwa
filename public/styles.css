@@ -904,8 +904,12 @@ html, body {
 }
 
 .drawer-body {
-  flex: 1;
+  flex: 1 1 0%;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   padding: 16px;
 }
 
@@ -1041,6 +1045,9 @@ html, body {
 .pool-sheet {
   position: absolute;
   inset: 0;
+  height: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
   background: var(--bg);
   z-index: 50;
   display: flex;
@@ -1121,6 +1128,9 @@ html, body {
 .global-search-results {
   max-height: 36dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1322,16 +1332,32 @@ html, body {
 }
 
 .sheet-scroll-body {
-  flex: 1;
+  display: block;
+  flex: 1 1 0%;
   min-height: 0;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
 }
 
 .pool-list-wrap {
-  flex: 1;
-  padding: 12px 14px;
+  padding: 12px 14px 24px;
+}
+
+/* 兼容防错：即便旧缓存 HTML 尚未包含 .sheet-scroll-body，直接子级 #pool-list-wrap 依然独立可滚 */
+#pool-sheet > .pool-list-wrap {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+.sheet-scroll-body *,
+#pool-list-wrap * {
+  touch-action: pan-y;
 }
 
 .pool-item-digest {
