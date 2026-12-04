@@ -205,11 +205,12 @@
     feedPopSet: new Set(),
     feedTagSet: new Set(),
     feedPackId: null,
+    feedLikedOnly: false,
     foilTrail: [],
     poolMode: 'folder',
-    posterBlobUrl: null,
-    posterFile: null,
-    posterCardId: null,
+    singleExportCardId: null,
+    singleIncludePrompt: true,
+    lastDismissed: null,
     poolTier: '全部',
     selectedPoolTags: new Set(),
     checkedPoolIds: new Set(),
@@ -313,10 +314,23 @@
 
   function getItemState(cardId) {
     const existing = state.userState.items[cardId];
-    if (existing) return existing;
+    if (existing) {
+      const vote = existing.vote === 1 ? 1 : (existing.vote === -1 ? -1 : 0);
+      return {
+        read: false,
+        inPool: false,
+        vote: 0,
+        taboo: false,
+        note: '',
+        updatedAt: 0,
+        ...existing,
+        vote
+      };
+    }
     return {
       read: false,
       inPool: false,
+      vote: 0,
       taboo: false,
       note: '',
       updatedAt: 0
@@ -355,14 +369,36 @@
     saveUserState();
   }
 
-  function showToast(msg) {
+  function showToast(msg, opts = null) {
     const toast = $('toast');
-    toast.textContent = msg;
+    const txtEl = $('toast-text');
+    const actBtn = $('toast-action-btn');
+    if (txtEl) {
+      txtEl.textContent = msg;
+    } else {
+      toast.textContent = msg;
+    }
+    if (actBtn) {
+      if (opts && opts.actionText && typeof opts.onAction === 'function') {
+        actBtn.textContent = opts.actionText;
+        actBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          clearTimeout(showToast._timer);
+          toast.classList.add('hidden');
+          opts.onAction();
+        };
+        actBtn.classList.remove('hidden');
+      } else {
+        actBtn.onclick = null;
+        actBtn.classList.add('hidden');
+      }
+    }
     toast.classList.remove('hidden');
     clearTimeout(showToast._timer);
+    const dur = (opts && opts.durationMs) ? opts.durationMs : 2200;
     showToast._timer = setTimeout(() => {
       toast.classList.add('hidden');
-    }, 2200);
+    }, dur);
   }
 
   function showPoolBurst(isAdded) {
@@ -410,10 +446,15 @@
       const curSt = getItemState(primaryId);
       const mergedNote = [curSt.note, oldSt.note].map((s) => (s || '').trim()).filter(Boolean);
       const dedupNote = Array.from(new Set(mergedNote)).join('；');
+      const nextInPool = Boolean(curSt.inPool || oldSt.inPool);
+      const nextVote = (curSt.vote === 1 || oldSt.vote === 1)
+        ? 1
+        : ((!nextInPool && (curSt.vote === -1 || oldSt.vote === -1)) ? -1 : 0);
       state.userState.items[primaryId] = {
         ...curSt,
         read: Boolean(curSt.read || oldSt.read),
-        inPool: Boolean(curSt.inPool || oldSt.inPool),
+        inPool: nextInPool,
+        vote: nextVote,
         note: dedupNote,
         updatedAt: Math.max(Number(curSt.updatedAt || 0), Number(oldSt.updatedAt || 0), Date.now())
       };
@@ -471,14 +512,30 @@
     }
   }
 
+  function applyClusterDismissPenalty(card) {
+    if (!card) return;
+    if (!state.userState.boostedCardIds) state.userState.boostedCardIds = {};
+    // Fine-grained claim/neighbor demotion ONLY — never penalizes the 8 broad domain tags!
+    state.userState.boostedCardIds[card.id] = -0.22;
+    if (Array.isArray(card.similarIds)) {
+      card.similarIds.slice(0, 5).forEach((neighborId, rank) => {
+        const prev = Number(state.userState.boostedCardIds[neighborId] || 0);
+        const step = Number((0.07 - rank * 0.01).toFixed(3));
+        state.userState.boostedCardIds[neighborId] = Math.max(-0.16, Number((prev - step).toFixed(3)));
+      });
+    }
+    saveUserState();
+  }
+
   function computeUcbCardScore(card, totalImpressions) {
     const jitter = hashCardSeed(card.id, state.sessionSeed);
+    const boosts = state.userState.boostedCardIds || {};
+    const knnBoost = Math.max(-0.22, Math.min(0.18, Number(boosts[card.id] || 0)));
     const citedPrior = Math.min(0.16, Math.log10(Number(card.citedCount || 0) + 10) * 0.045);
     if (totalImpressions <= 0) {
-      return citedPrior + jitter * 0.42;
+      return citedPrior + knnBoost + jitter * 0.42;
     }
     const stats = state.userState.ucbStats || {};
-    const boosts = state.userState.boostedCardIds || {};
     const tags = card.tags || [];
     let ucbSum = 0;
     if (tags.length > 0) {
@@ -491,7 +548,6 @@
       }
       ucbSum /= tags.length;
     }
-    const knnBoost = Math.min(0.18, Number(boosts[card.id] || 0));
     return ucbSum + knnBoost + citedPrior * 0.5 + jitter * 0.09;
   }
 
@@ -612,11 +668,14 @@
     const groupEl = filterBtn ? filterBtn.closest('.filter-pill-group') : null;
     const activePack = state.feedPackId ? QUICK_PACKS.find((p) => p.id === state.feedPackId) : null;
     if (filterBtn) {
-      const hasExtra = Boolean(activePack) || state.feedTier === '全部' || state.feedPopSet.size > 0 || state.feedTagSet.size > 0;
+      const hasExtra = Boolean(activePack) || state.feedLikedOnly || state.feedTier === '全部' || state.feedPopSet.size > 0 || state.feedTagSet.size > 0;
       filterBtn.classList.toggle('has-filter', hasExtra);
       if (activePack) {
         filterBtn.textContent = activePack.short;
         filterBtn.setAttribute('aria-label', `当前速查包：${activePack.label}（点击打开筛选面板）`);
+      } else if (state.feedLikedOnly) {
+        filterBtn.textContent = '只看赞过';
+        filterBtn.setAttribute('aria-label', '当前筛选：只看赞过（点击打开筛选面板）');
       } else {
         filterBtn.textContent = hasExtra ? '筛选 · 已启用' : '筛选';
         filterBtn.setAttribute('aria-label', '打开多维客观筛选面板');
@@ -664,9 +723,17 @@
       });
     }
 
-    document.querySelectorAll('#ff-lane-chips .ff-chip').forEach((btn) => {
+    document.querySelectorAll('#ff-lane-chips .ff-chip[data-ff-lane]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.ffLane === state.feedTier);
     });
+
+    const likedChip = $('btn-ff-liked-only');
+    if (likedChip) {
+      const likedCount = state.cards.filter((c) => getItemState(c.id).vote === 1).length;
+      likedChip.textContent = `👍 只看赞过 (${likedCount})`;
+      likedChip.classList.toggle('active', Boolean(state.feedLikedOnly));
+      likedChip.setAttribute('aria-pressed', String(Boolean(state.feedLikedOnly)));
+    }
 
     const popWrap = $('ff-pop-chips');
     if (popWrap) {
@@ -717,6 +784,9 @@
 
   function rebuildQueue(preserveCurrentId = null) {
     const filtered = state.cards.filter((c) => {
+      const itemSt = getItemState(c.id);
+      if (itemSt.vote === -1) return false;
+      if (state.feedLikedOnly && itemSt.vote !== 1) return false;
       const cLane = normalizeLane(c.lane || c.tier);
       if (state.feedTier !== '全部' && cLane !== state.feedTier) return false;
       if (state.feedPopSet.size > 0 && !state.feedPopSet.has(c.popCategory || '常规成人')) return false;
@@ -801,10 +871,26 @@
       showToast(`未在当前题库找到卡片 #${cardId}`);
       return false;
     }
+    const targetSt = getItemState(target.id);
+    const ffPanel = $('feed-filter-panel');
+    if (ffPanel) ffPanel.classList.add('hidden');
+    closePoolSheet();
+    closeAbstractDrawer();
+
+    if (targetSt.vote === -1) {
+      state.foilTrail = [target.id];
+      renderCurrentCard(true);
+      showToast('正在查看已折叠卡片（点「👎 已折叠」可恢复回主流）');
+      return true;
+    }
+
     state.foilTrail = [];
     const targetLane = normalizeLane(target.lane || target.tier);
     if (state.feedTier !== '全部' && state.feedTier !== targetLane) {
       state.feedTier = targetLane;
+    }
+    if (state.feedLikedOnly && targetSt.vote !== 1) {
+      state.feedLikedOnly = false;
     }
     if (state.feedPopSet.size > 0 && !state.feedPopSet.has(target.popCategory || '常规成人')) {
       state.feedPopSet.clear();
@@ -815,11 +901,7 @@
     if (state.feedPackId && !matchesQuickPack(target, state.feedPackId)) {
       state.feedPackId = null;
     }
-    const ffPanel = $('feed-filter-panel');
-    if (ffPanel) ffPanel.classList.add('hidden');
     rebuildQueue(target.id);
-    closePoolSheet();
-    closeAbstractDrawer();
     renderCurrentCard(true);
     showToast(`已跳转至文献卡 #${target.id}`);
     return true;
@@ -902,6 +984,12 @@
       if (st.inPool) {
         statusFlag.textContent = '已入池';
         statusFlag.classList.add('in-pool');
+      } else if (st.vote === 1) {
+        statusFlag.textContent = '已赞';
+        statusFlag.classList.add('is-liked');
+      } else if (st.vote === -1) {
+        statusFlag.textContent = '已折叠';
+        statusFlag.classList.add('is-dismissed');
       } else if (st.read) {
         statusFlag.textContent = '已读';
       } else {
@@ -986,14 +1074,29 @@
         }
       }
 
-      // Personal note preview
+      // Personal note preview & vote controls
       const notePreview = $('card-note-preview');
       if (st.note && st.note.trim()) {
         notePreview.textContent = `批注：${st.note.trim()}`;
         notePreview.classList.remove('empty');
       } else {
-        notePreview.textContent = '暂无个人批注（双击卡片入池，点右侧可生成防伪分享卡）';
+        notePreview.textContent = '暂无批注 · 双击入池';
         notePreview.classList.add('empty');
+      }
+
+      const voteUpBtn = $('btn-vote-up');
+      if (voteUpBtn) {
+        const isLiked = st.vote === 1;
+        voteUpBtn.classList.toggle('active', isLiked);
+        voteUpBtn.setAttribute('aria-pressed', String(isLiked));
+        voteUpBtn.textContent = isLiked ? '👍 已赞' : '👍 赞';
+      }
+      const voteDownBtn = $('btn-vote-down');
+      if (voteDownBtn) {
+        const isDismissed = st.vote === -1;
+        voteDownBtn.classList.toggle('active', isDismissed);
+        voteDownBtn.setAttribute('aria-pressed', String(isDismissed));
+        voteDownBtn.textContent = isDismissed ? '👎 已折叠' : '👎 折叠';
       }
 
       const poolToggleBtn = $('btn-pool-toggle');
@@ -1007,13 +1110,14 @@
           const isOverlayOpen =
             $('abstract-drawer').classList.contains('open') ||
             $('pool-sheet').classList.contains('open') ||
-            !$('note-modal').classList.contains('hidden');
+            !$('note-modal').classList.contains('hidden') ||
+            ($('single-export-modal') && !$('single-export-modal').classList.contains('hidden'));
           const stillCurrent = currentCard();
           if (!isOverlayOpen && stillCurrent && stillCurrent.id === activeId) {
             patchItemState(activeId, { read: true }, false);
             const sf = $('card-status-flag');
             const latest = getItemState(activeId);
-            if (!latest.inPool) {
+            if (!latest.inPool && latest.vote === 0) {
               sf.textContent = '已读';
             }
           }
@@ -1057,10 +1161,12 @@
     if (!card) return;
     const prev = getItemState(card.id);
     const nextInPool = !prev.inPool;
-    patchItemState(card.id, { inPool: nextInPool }, nextInPool);
+    const nextVote = (nextInPool && prev.vote === -1) ? 0 : prev.vote;
+    patchItemState(card.id, { inPool: nextInPool, vote: nextVote }, nextInPool);
     if (nextInPool) {
       state.checkedPoolIds.add(card.id);
       recordBehavior(card, 2.0);
+      if (prev.vote === -1) rebuildQueue(card.id);
       if (fromGesture) showPoolBurst(true);
       else showToast('已收入便签池');
     } else {
@@ -1070,6 +1176,92 @@
       else showToast('已移出便签池');
     }
     renderCurrentCard(false);
+  }
+
+  function undoLastDismiss() {
+    const snap = state.lastDismissed;
+    if (!snap || !snap.id) return;
+    state.lastDismissed = null;
+    patchItemState(snap.id, { vote: snap.prevVote || 0, inPool: Boolean(snap.prevInPool) }, false);
+    if (snap.wasChecked) state.checkedPoolIds.add(snap.id);
+    if (state.userState.boostedCardIds) {
+      delete state.userState.boostedCardIds[snap.id];
+      saveUserState();
+    }
+    state.foilTrail = [];
+    rebuildQueue(snap.id);
+    renderCurrentCard(true);
+    if ($('pool-sheet').classList.contains('open')) renderPoolSheet();
+    if (!$('feed-filter-panel').classList.contains('hidden')) renderFeedFilterPanel();
+    showToast('已撤销折叠并恢复当前卡');
+  }
+
+  function toggleCurrentVote(targetVote) {
+    const card = currentCard();
+    if (!card) return;
+    const prev = getItemState(card.id);
+
+    if (targetVote === 1) {
+      const nextVote = prev.vote === 1 ? 0 : 1;
+      patchItemState(card.id, { vote: nextVote }, nextVote === 1);
+      recordBehavior(card, nextVote === 1 ? 1.4 : -0.8);
+      if (prev.vote === -1) {
+        state.foilTrail = [];
+        rebuildQueue(card.id);
+      } else if (state.feedLikedOnly && nextVote === 0) {
+        const nextNeighbor = state.queue.length > 1 ? state.queue[(state.currentIndex + 1) % state.queue.length] : null;
+        const preserveId = (nextNeighbor && nextNeighbor.id !== card.id) ? nextNeighbor.id : null;
+        rebuildQueue(preserveId);
+      }
+      renderCurrentCard(false);
+      if ($('pool-sheet').classList.contains('open')) renderPoolSheet();
+      if (!$('feed-filter-panel').classList.contains('hidden')) renderFeedFilterPanel();
+      showToast(nextVote === 1 ? '👍 已标记有料（可在筛选中只看赞过）' : '已取消点赞');
+      return;
+    }
+
+    if (targetVote === -1) {
+      // Un-dismiss if already folded (e.g., inspecting via search or folded list)
+      if (prev.vote === -1) {
+        patchItemState(card.id, { vote: 0 }, false);
+        state.foilTrail = [];
+        rebuildQueue(card.id);
+        renderCurrentCard(false);
+        if ($('pool-sheet').classList.contains('open')) renderPoolSheet();
+        if (!$('feed-filter-panel').classList.contains('hidden')) renderFeedFilterPanel();
+        showToast('已从折叠区恢复回主流');
+        return;
+      }
+
+      let nextPreserveId = null;
+      if (state.foilTrail.length > 0) {
+        state.foilTrail.pop();
+        nextPreserveId = state.queue[state.currentIndex]?.id || null;
+      } else if (state.queue.length > 1) {
+        const nextCard = state.queue[(state.currentIndex + 1) % state.queue.length];
+        if (nextCard && nextCard.id !== card.id) nextPreserveId = nextCard.id;
+      }
+
+      state.lastDismissed = {
+        id: card.id,
+        prevVote: prev.vote || 0,
+        prevInPool: Boolean(prev.inPool),
+        wasChecked: state.checkedPoolIds.has(card.id)
+      };
+      patchItemState(card.id, { vote: -1, inPool: false, read: true }, false);
+      state.checkedPoolIds.delete(card.id);
+      applyClusterDismissPenalty(card);
+
+      rebuildQueue(nextPreserveId);
+      renderCurrentCard(true);
+      if ($('pool-sheet').classList.contains('open')) renderPoolSheet();
+      if (!$('feed-filter-panel').classList.contains('hidden')) renderFeedFilterPanel();
+      showToast('已移入便签底部折叠区', {
+        actionText: '撤销',
+        onAction: undoLastDismiss,
+        durationMs: 4200
+      });
+    }
   }
 
   // Abstract drawer
@@ -1224,12 +1416,14 @@
     const text = $('note-textarea').value.trim();
     const prev = getItemState(cid);
     const shouldCount = Boolean(text && text !== (prev.note || '').trim());
+    const nextVote = (text && prev.vote === -1) ? 0 : prev.vote;
     // Writing a note optionally keeps/auto-pools if text is non-empty
-    patchItemState(cid, { note: text, inPool: text ? true : prev.inPool }, shouldCount);
+    patchItemState(cid, { note: text, inPool: text ? true : prev.inPool, vote: nextVote }, shouldCount);
     if (text) {
       state.checkedPoolIds.add(cid);
       const cardObj = state.cards.find((c) => c.id === cid);
       if (shouldCount) recordBehavior(cardObj, 2.5);
+      if (prev.vote === -1) rebuildQueue(cid);
     }
     closeNoteModal();
     renderCurrentCard(false);
@@ -2078,7 +2272,6 @@
 
     hits.forEach((card) => {
       const st = getItemState(card.id);
-      state.laneCursors[state.feedTier] = card.id;
       const cLane = normalizeLane(card.lane || card.tier);
       const item = document.createElement('div');
       item.className = 'search-hit-item';
@@ -2099,6 +2292,12 @@
       top.appendChild(tier);
       top.appendChild(dSpan);
       top.appendChild(cidBtn);
+      if (st.vote === -1) {
+        const dimBadge = document.createElement('span');
+        dimBadge.className = 'tag-pill';
+        dimBadge.textContent = '已折叠';
+        top.appendChild(dimBadge);
+      }
       (card.tags || []).forEach((t) => {
         const tp = document.createElement('span');
         tp.className = 'tag-pill';
@@ -2123,6 +2322,12 @@
       viewBtn.textContent = '查看原卡';
       viewBtn.addEventListener('click', () => jumpToCardById(card.id));
 
+      const expBtn = document.createElement('button');
+      expBtn.type = 'button';
+      expBtn.className = 'pool-mini-btn share-mini-btn';
+      expBtn.textContent = '📤 导单卡';
+      expBtn.addEventListener('click', () => openSingleExportModal(card.id));
+
       const poolBtn = document.createElement('button');
       poolBtn.type = 'button';
       poolBtn.className = 'pool-mini-btn';
@@ -2130,10 +2335,12 @@
       poolBtn.addEventListener('click', () => {
         const cur = getItemState(card.id);
         const nextPool = !cur.inPool;
-        patchItemState(card.id, { inPool: nextPool }, nextPool);
+        const nextVote = (nextPool && cur.vote === -1) ? 0 : cur.vote;
+        patchItemState(card.id, { inPool: nextPool, vote: nextVote }, nextPool);
         if (nextPool) {
           state.checkedPoolIds.add(card.id);
           recordBehavior(card, 2.0);
+          if (cur.vote === -1) rebuildQueue(currentCard()?.id || null);
         } else {
           state.checkedPoolIds.delete(card.id);
         }
@@ -2143,6 +2350,7 @@
       });
 
       actions.appendChild(viewBtn);
+      actions.appendChild(expBtn);
       actions.appendChild(poolBtn);
 
       item.appendChild(top);
@@ -2201,8 +2409,72 @@
     renderPoolSheet();
   }
 
+  function renderDismissedFold() {
+    const fold = $('dismissed-fold');
+    const summary = $('dismissed-summary');
+    const listEl = $('dismissed-list');
+    if (!fold || !summary || !listEl) return;
+
+    const dismissed = state.cards
+      .filter((c) => getItemState(c.id).vote === -1)
+      .sort((a, b) => Number(getItemState(b.id).updatedAt || 0) - Number(getItemState(a.id).updatedAt || 0));
+
+    if (dismissed.length === 0) {
+      fold.classList.add('hidden');
+      fold.removeAttribute('open');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    fold.classList.remove('hidden');
+    summary.textContent = `已折叠 / 略过 (${dismissed.length})`;
+    listEl.innerHTML = '';
+
+    dismissed.forEach((card) => {
+      const row = document.createElement('div');
+      row.className = 'dismissed-item';
+
+      const title = document.createElement('div');
+      title.className = 'dismissed-item-title';
+      title.textContent = `#${card.id.slice(4, 8)} · ${card.headline}`;
+      title.title = card.headline;
+
+      const actions = document.createElement('div');
+      actions.className = 'dismissed-item-actions';
+
+      const viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.className = 'pool-mini-btn';
+      viewBtn.textContent = '查看';
+      viewBtn.addEventListener('click', () => jumpToCardById(card.id));
+
+      const restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      restoreBtn.className = 'pool-mini-btn';
+      restoreBtn.textContent = '恢复';
+      restoreBtn.addEventListener('click', () => {
+        patchItemState(card.id, { vote: 0 }, false);
+        if (state.userState.boostedCardIds) {
+          delete state.userState.boostedCardIds[card.id];
+          saveUserState();
+        }
+        rebuildQueue(currentCard()?.id || null);
+        renderPoolSheet();
+        renderCurrentCard(false);
+        showToast('已恢复回主流');
+      });
+
+      actions.appendChild(viewBtn);
+      actions.appendChild(restoreBtn);
+      row.appendChild(title);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+  }
+
   function renderPoolSheet() {
     renderTagChips();
+    renderDismissedFold();
     if (state.poolMode === 'lab') {
       renderProfileTags();
       renderGapQuestionsFold();
@@ -2314,8 +2586,8 @@
       const shareBtn = document.createElement('button');
       shareBtn.type = 'button';
       shareBtn.className = 'pool-mini-btn share-mini-btn';
-      shareBtn.textContent = '📤 分享卡';
-      shareBtn.addEventListener('click', () => openSharePosterModal(card.id));
+      shareBtn.textContent = '📤 导单卡';
+      shareBtn.addEventListener('click', () => openSingleExportModal(card.id));
 
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
@@ -2366,42 +2638,7 @@
     sheet.setAttribute('aria-hidden', 'true');
   }
 
-  // Pure-Canvas 1080x1440 (3:4) Anti-Fake Share Card Poster Generator
-  function drawRoundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function wrapCanvasLines(ctx, text, maxWidth, maxLines) {
-    const clean = String(text || '').trim();
-    if (!clean) return ['—'];
-    const tokens = clean.match(/[A-Za-z0-9.%°/+-]+|[\s\S]/g) || [clean];
-    const lines = [];
-    let cur = '';
-    for (let i = 0; i < tokens.length; i += 1) {
-      const tk = tokens[i];
-      const next = cur + tk;
-      if (cur && ctx.measureText(next).width > maxWidth) {
-        lines.push(cur);
-        cur = tk.trimStart();
-        if (maxLines && lines.length >= maxLines) {
-          const prev = lines[lines.length - 1];
-          lines[lines.length - 1] = prev.slice(0, Math.max(1, prev.length - 1)) + '…';
-          return lines;
-        }
-      } else {
-        cur = next;
-      }
-    }
-    if (cur) lines.push(cur);
-    return lines;
-  }
-
+  // Single-Card Structured Source Packet Generator (optimized for DeepSeek / AI comprehension & web retrieval)
   function getCardDeepLinkUrl(cardId) {
     const base = window.location.origin && window.location.origin !== 'null'
       ? `${window.location.origin}${window.location.pathname}`
@@ -2409,234 +2646,151 @@
     return `${base}?card=${encodeURIComponent(cardId)}`;
   }
 
-  async function renderPosterCanvas(card) {
-    if (document.fonts && document.fonts.ready) {
-      try { await document.fonts.ready; } catch { /* ignore */ }
-    }
-    const W = 1080;
-    const H = 1440;
-    const padX = 68;
-    const innerW = W - padX * 2;
+  function compileSingleCardPacket(rawCardOrId, includePrompt = true) {
+    const card = typeof rawCardOrId === 'string'
+      ? state.cards.find((c) => c.id === resolveCanonicalCardId(rawCardOrId))
+      : rawCardOrId;
+    if (!card) return { markdown: '', tokens: 0, card: null };
+
+    const st = getItemState(card.id);
     const cLane = normalizeLane(card.lane || card.tier);
-    const isExplore = cLane === '前沿探索';
-
-    const bgCol = isExplore ? '#1E0D13' : '#0E1014';
-    const boxCol = isExplore ? '#2B131C' : '#171B22';
-    const borderCol = isExplore ? 'rgba(248, 113, 113, 0.48)' : '#2A3240';
-    const accentCol = isExplore ? '#FCA5A5' : '#38BDF8';
-    const badgeBg = isExplore ? 'rgba(239, 68, 68, 0.22)' : 'rgba(34, 197, 94, 0.18)';
-    const badgeFg = isExplore ? '#F87171' : '#22C55E';
-    const fontStack = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
-
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = bgCol;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 2;
-    drawRoundRect(ctx, 28, 28, W - 56, H - 56, 32);
-    ctx.stroke();
-
-    ctx.textBaseline = 'middle';
-    ctx.font = `700 28px ${fontStack}`;
-    const laneText = cLane;
-    const laneW = ctx.measureText(laneText).width + 44;
-    ctx.fillStyle = badgeBg;
-    drawRoundRect(ctx, padX, 66, laneW, 52, 14);
-    ctx.fill();
-    ctx.fillStyle = badgeFg;
-    ctx.fillText(laneText, padX + 22, 92);
-
-    ctx.font = `600 26px ${fontStack}`;
-    const dText = `${card.designBadge || '实证研究'} · ${card.popBadge || card.popCategory || '成人样本'}`;
-    ctx.fillStyle = '#CBD5E1';
-    ctx.fillText(dText, padX + laneW + 20, 92);
-
-    ctx.textAlign = 'right';
-    ctx.font = `600 24px monospace`;
-    ctx.fillStyle = '#64748B';
-    ctx.fillText(`#${card.id}`, W - padX, 92);
-    ctx.textAlign = 'left';
-
-    let curY = 144;
-
-    if (isExplore) {
-      const reasonHead = String(card.caveatNote || '').split('｜')[0] || '小样本或特殊条件试验记录 · 待独立复现';
-      ctx.font = `700 26px ${fontStack}`;
-      const warnLines = wrapCanvasLines(ctx, `⚠️ ${reasonHead}（文献客观记录，非日常行动建议）`, innerW - 44, 2);
-      const warnH = warnLines.length * 38 + 26;
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.18)';
-      ctx.strokeStyle = 'rgba(248, 113, 113, 0.55)';
-      ctx.lineWidth = 2;
-      drawRoundRect(ctx, padX, curY, innerW, warnH, 18);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#FCA5A5';
-      warnLines.forEach((ln, i) => {
-        ctx.fillText(ln, padX + 22, curY + 32 + i * 38);
-      });
-      curY += warnH + 26;
-    } else {
-      ctx.font = `600 24px ${fontStack}`;
-      ctx.fillStyle = '#94A3B8';
-      ctx.fillText(`人群分类：${card.popCategory || '常规成人'} ｜ ${(card.tags || []).join('  ')}`, padX, curY + 18);
-      curY += 52;
-    }
-
-    ctx.font = `700 50px ${fontStack}`;
-    ctx.fillStyle = '#F8FAFC';
-    const hlLines = wrapCanvasLines(ctx, card.headline || '', innerW, 3);
-    hlLines.forEach((ln, i) => {
-      ctx.fillText(ln, padX, curY + 32 + i * 66);
-    });
-    curY += hlLines.length * 66 + 30;
-
-    ctx.font = `400 33px ${fontStack}`;
-    const mLines = wrapCanvasLines(ctx, card.methodText || card.protocol || '—', innerW - 56, 4);
-    const mBoxH = 62 + mLines.length * 46 + 20;
-    ctx.fillStyle = boxCol;
-    ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 2;
-    drawRoundRect(ctx, padX, curY, innerW, mBoxH, 22);
-    ctx.fill();
-    ctx.stroke();
-    ctx.font = `700 25px ${fontStack}`;
-    ctx.fillStyle = '#94A3B8';
-    ctx.fillText('怎么测的', padX + 28, curY + 36);
-    ctx.font = `400 33px ${fontStack}`;
-    ctx.fillStyle = '#F1F5F9';
-    mLines.forEach((ln, i) => {
-      ctx.fillText(ln, padX + 28, curY + 84 + i * 46);
-    });
-    curY += mBoxH + 22;
-
-    ctx.font = `400 33px ${fontStack}`;
-    const rLines = wrapCanvasLines(ctx, card.resultText || card.boundary || '—', innerW - 56, 5);
-    const rBoxH = 62 + rLines.length * 46 + 20;
-    ctx.fillStyle = boxCol;
-    ctx.strokeStyle = isExplore ? borderCol : 'rgba(56, 189, 248, 0.42)';
-    ctx.lineWidth = 2;
-    drawRoundRect(ctx, padX, curY, innerW, rBoxH, 22);
-    ctx.fill();
-    ctx.stroke();
-    ctx.font = `700 25px ${fontStack}`;
-    ctx.fillStyle = accentCol;
-    ctx.fillText('结果反差', padX + 28, curY + 36);
-    ctx.font = `500 33px ${fontStack}`;
-    ctx.fillStyle = '#F8FAFC';
-    rLines.forEach((ln, i) => {
-      ctx.fillText(ln, padX + 28, curY + 84 + i * 46);
-    });
-    curY += rBoxH + 26;
-
-    const stampTop = Math.max(curY, 1090);
-    const stampH = 1326 - stampTop;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-    ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 1.5;
-    drawRoundRect(ctx, padX, stampTop, innerW, Math.max(150, stampH), 20);
-    ctx.fill();
-    ctx.stroke();
-
     const isPreprint = String(card.doi || '').toLowerCase().startsWith('10.1101/') || String(card.designBadge || '').includes('预印本');
+    const doiUrl = card.doiUrl || (card.doi ? `https://doi.org/${card.doi}` : '');
+    const pmidUrl = card.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${card.pmid}/` : '';
     const citedNum = Number(card.citedCount || 0);
-    const suppCnt = Array.isArray(card.supportingRefs) ? card.supportingRefs.length : 0;
-    const srcParts = [
-      `${card.journal || 'Academic Source'}${isPreprint ? ' [预印本]' : ''}`,
-      citedNum > 0 ? `入库被引 ${citedNum} 次` : '',
-      suppCnt > 0 ? `另附同向研究 ${suppCnt} 篇` : ''
-    ].filter(Boolean).join(' · ');
+    const oaLabel = card.isOpenAccess ? 'Open Access 开放获取' : '期刊索引摘要';
+    const searchKey = `"${card.enTitle || card.headline}"${card.doi ? ' ' + card.doi : (card.pmid ? ' PMID ' + card.pmid : '')}`;
+    const cardMap = new Map(state.cards.map((c) => [c.id, c]));
+    const activeProfileTags = getActiveProfileTags();
 
-    ctx.font = `700 24px ${fontStack}`;
-    ctx.fillStyle = accentCol;
-    ctx.fillText('原始论文防伪钢印（可按标识符独立核验原文）', padX + 26, stampTop + 36);
+    const lines = [];
+    lines.push(`# 单篇实证文献资料卡 [#${card.id}]`);
+    lines.push(`> **核心发现摘录**：${card.headline}`);
+    lines.push('');
+    lines.push('## 1. 原文溯源与联网检索地址（供检索全文核验）');
+    lines.push(`- **英文原题 (Exact Title)**：${card.enTitle || '—'}`);
+    lines.push(`- **作者与发表来源**：${card.enAuthors || 'Authors'} ｜ *${card.journal || 'Academic Journal'}*${isPreprint ? ' [预印本]' : ''}`);
+    lines.push(`- **研究设计与等级**：${cLane} · ${card.designBadge || '实证研究'} · 入库被引 ${citedNum} 次 · ${oaLabel}`);
+    lines.push(`- **受试人群与样本**：${card.popCategory || '常规成人'}（${card.popBadge || card.subject || '—'}） ｜ 主题：${(card.tags || []).join('、')}`);
+    if (doiUrl) {
+      lines.push(`- **DOI 原文地址**：${doiUrl}${card.doi ? ` （DOI: \`${card.doi}\`）` : ''}`);
+    }
+    if (pmidUrl) {
+      lines.push(`- **PubMed 官方档案**：${pmidUrl} （PMID: \`${card.pmid}\`）`);
+    }
+    lines.push(`- **精确联网检索串**：\`${searchKey}\``);
+    lines.push(`- **卡片回溯链接**：${getCardDeepLinkUrl(card.id)}`);
+    lines.push('');
 
-    ctx.font = `500 25px ${fontStack}`;
-    ctx.fillStyle = '#E2E8F0';
-    const jLines = wrapCanvasLines(ctx, `${card.enAuthors || ''} ｜ ${srcParts}`, innerW - 52, 2);
-    jLines.forEach((ln, i) => {
-      ctx.fillText(ln, padX + 26, stampTop + 74 + i * 34);
-    });
+    lines.push('## 2. 卡片结构化实验提炼');
+    lines.push(`- **怎么测的**：${card.methodText || card.protocol || '—'}`);
+    lines.push(`- **结果反差**：${card.resultText || card.boundary || '—'}`);
+    lines.push(`- **原文披露边界**：${card.caveatNote || '学术文献客观参数摘录，非医疗或行动建议'}`);
+    if (st.note && st.note.trim()) {
+      lines.push(`- **我的个人批注**：${st.note.trim()}`);
+    }
+    lines.push('');
 
-    const idParts = [];
-    if (card.doi) idParts.push(`DOI: ${card.doi}`);
-    if (card.pmid) idParts.push(`PMID: ${card.pmid}`);
-    ctx.font = `500 23px monospace`;
-    ctx.fillStyle = '#94A3B8';
-    ctx.fillText((idParts.join('   ') || card.doiUrl || '').slice(0, 74), padX + 26, stampTop + 78 + jLines.length * 34);
+    lines.push('## 3. 英文原始实验摘要全文 (Original Abstract)');
+    lines.push(card.enAbstract || '（当前条目无英文摘要正文，请通过上方 DOI / PubMed 地址联网调阅原文）');
+    lines.push('');
 
-    if (Array.isArray(card.foils) && card.foils.length > 0 && stampTop + 120 + jLines.length * 34 < 1318) {
-      const f0 = card.foils[0];
-      ctx.font = `600 23px ${fontStack}`;
-      ctx.fillStyle = '#C4B5FD';
-      const foilLine = wrapCanvasLines(ctx, `⇄ 库内关联边界实测 [#${f0.withId}·${f0.rel}] ${f0.caption}`, innerW - 52, 1)[0];
-      ctx.fillText(foilLine, padX + 26, stampTop + 114 + jLines.length * 34);
+    const foils = Array.isArray(card.foils) ? card.foils : [];
+    const suppRefs = Array.isArray(card.supportingRefs) ? card.supportingRefs : [];
+    if (foils.length > 0 || suppRefs.length > 0) {
+      lines.push('## 4. 库内关联边界对照与同向独立文献');
+      foils.forEach((f) => {
+        const fc = cardMap.get(resolveCanonicalCardId(f.withId));
+        if (fc) {
+          const fDoi = fc.doiUrl || (fc.doi ? `https://doi.org/${fc.doi}` : '');
+          lines.push(`- **对台戏/边界对照 [${f.rel || '边界对照'}]** [#${fc.id}]：${fc.headline}（*${fc.journal || ''}*${fDoi ? ' | ' + fDoi : ''}）— ${f.caption || ''}`);
+        }
+      });
+      suppRefs.slice(0, 5).forEach((r) => {
+        const rDoi = r.doiUrl || (r.doi ? `https://doi.org/${r.doi}` : '');
+        lines.push(`- **同向独立佐证**：${r.enTitle || r.headline}（*${r.journal || ''}*${rDoi ? ' | ' + rDoi : ''}）`);
+      });
+      lines.push('');
     }
 
-    ctx.font = `500 21px ${fontStack}`;
-    ctx.fillStyle = '#64748B';
-    ctx.fillText('实证微卡 · 公开学术文献客观摘录，非医疗处方或行动建议', padX, 1360);
-    ctx.font = `500 19px monospace`;
-    ctx.fillStyle = '#475569';
-    ctx.fillText(`chendechuan117-create.github.io/paper-cards-pwa/?card=${card.id}`, padX, 1392);
+    if (includePrompt) {
+      lines.push('---');
+      lines.push('## 5. 请帮我深度解读与交叉核验（发给 DeepSeek 的指令）');
+      lines.push('请结合上方提供的**英文原始摘要**，并优先利用联网搜索检索上述 **DOI / PubMed / 英文原题** 核对原论文细节，用通俗直白、不端架子的中文帮我拆解以下 3 点：');
+      lines.push('1. **实验逻辑与底层机制**：这项研究具体是怎么控制变量的？结果背后的生理或认知机制是什么？');
+      lines.push('2. **含金量与“水文”鉴别**：真实样本规模、对照组设计和效应幅度到底有多大？它属于“现实体感明显的硬核实证”，还是“仅统计显著但日常感知微弱、受混杂因素影响大的边缘结论”？');
+      if (activeProfileTags.length > 0) {
+        lines.push(`3. **日常适用边界与个人适配**：放到普通人日常场景（并结合我的个人状态：${activeProfileTags.map((t) => '`' + t.text + '`').join('、')}），适用前提、剂量/时间窗边界以及潜在反例或禁忌是什么？`);
+      } else {
+        lines.push('3. **普通人适用边界**：放到日常作息里，它的适用前提、剂量/时间窗边界以及潜在反例或副作用风险在哪里？');
+      }
+    }
 
-    return canvas;
+    const markdown = lines.join('\n');
+    return {
+      markdown,
+      tokens: estimateTokens(markdown),
+      card
+    };
   }
 
-  function closePosterModal() {
-    const modal = $('poster-modal');
+  function refreshSingleExportPreview() {
+    if (!state.singleExportCardId) return null;
+    const chk = $('chk-single-ai-prompt');
+    const includePrompt = chk ? Boolean(chk.checked) : state.singleIncludePrompt;
+    state.singleIncludePrompt = includePrompt;
+    const res = compileSingleCardPacket(state.singleExportCardId, includePrompt);
+    const pre = $('single-export-preview');
+    if (pre) pre.textContent = res.markdown;
+    const meta = $('single-export-meta');
+    if (meta && res.card) {
+      const hasPmid = Boolean(res.card.pmid);
+      meta.textContent = `含英文原摘要 · DOI${hasPmid ? ' · PubMed' : ''} · 约 ${res.tokens} tokens`;
+    }
+    return res;
+  }
+
+  function closeSingleExportModal() {
+    const modal = $('single-export-modal');
     if (modal) modal.classList.add('hidden');
-    if (state.posterBlobUrl) {
-      URL.revokeObjectURL(state.posterBlobUrl);
-      state.posterBlobUrl = null;
-    }
-    state.posterFile = null;
   }
 
-  async function openSharePosterModal(rawCardId) {
+  function openSingleExportModal(rawCardId) {
     const targetId = resolveCanonicalCardId(rawCardId || currentCard()?.id || '');
     const card = state.cards.find((c) => c.id === targetId) || currentCard();
     if (!card) return;
-    recordBehavior(card, 1.2);
-    const canvas = await renderPosterCanvas(card);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) {
-      showToast('生成分享图片失败');
-      return;
-    }
-    if (state.posterBlobUrl) {
-      URL.revokeObjectURL(state.posterBlobUrl);
-    }
-    const url = URL.createObjectURL(blob);
-    const fname = `apotheosis-${card.id}.png`;
-    const file = typeof File === 'function' ? new File([blob], fname, { type: 'image/png' }) : null;
-    state.posterBlobUrl = url;
-    state.posterFile = file;
-    state.posterCardId = card.id;
+    recordBehavior(card, 1.0);
+    state.singleExportCardId = card.id;
+    const chk = $('chk-single-ai-prompt');
+    if (chk) chk.checked = Boolean(state.singleIncludePrompt);
+    refreshSingleExportPreview();
 
-    const imgEl = $('poster-preview-img');
-    if (imgEl) imgEl.src = url;
-    const dlLink = $('btn-download-poster');
-    if (dlLink) {
-      dlLink.href = url;
-      dlLink.download = fname;
-    }
-    const shareBtn = $('btn-native-share-poster');
+    const shareBtn = $('btn-single-native-share');
     if (shareBtn) {
-      const canNativeShare = Boolean(
-        file &&
-        window.isSecureContext &&
-        navigator.canShare &&
-        navigator.share &&
-        navigator.canShare({ files: [file] })
-      );
-      shareBtn.classList.toggle('hidden', !canNativeShare);
+      const canNativeTextShare = Boolean(window.isSecureContext && typeof navigator.share === 'function');
+      shareBtn.classList.toggle('hidden', !canNativeTextShare);
     }
-    $('poster-modal').classList.remove('hidden');
+    const modal = $('single-export-modal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      const pre = $('single-export-preview');
+      if (pre) pre.scrollTop = 0;
+    }
+  }
+
+  function downloadSingleCardMarkdown() {
+    const res = refreshSingleExportPreview();
+    if (!res || !res.card || !res.markdown) return;
+    const blob = new Blob([res.markdown], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `apotheosis-${res.card.id}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`已导出单卡资料 apotheosis-${res.card.id}.md`);
   }
 
   async function copyTextToClipboard(text) {
@@ -2815,12 +2969,36 @@
         ffBtn.setAttribute('aria-expanded', String(willOpen));
         if (willOpen) renderFeedFilterPanel();
       });
-      document.querySelectorAll('#ff-lane-chips .ff-chip').forEach((chip) => {
+      document.querySelectorAll('#ff-lane-chips .ff-chip[data-ff-lane]').forEach((chip) => {
         chip.addEventListener('click', () => {
           switchFeedLane(chip.dataset.ffLane);
           renderFeedFilterPanel();
         });
       });
+      const likedFilterBtn = $('btn-ff-liked-only');
+      if (likedFilterBtn) {
+        likedFilterBtn.addEventListener('click', () => {
+          const likedTotal = state.cards.filter((c) => getItemState(c.id).vote === 1).length;
+          if (!state.feedLikedOnly && likedTotal === 0) {
+            showToast('还没有赞过卡片，刷卡时点「👍 赞」即可标记好卡');
+            return;
+          }
+          state.feedLikedOnly = !state.feedLikedOnly;
+          state.foilTrail = [];
+          if (state.feedLikedOnly) {
+            const hasInCurrentLane = state.cards.some((c) => {
+              const st = getItemState(c.id);
+              if (st.vote !== 1) return false;
+              const cLane = normalizeLane(c.lane || c.tier);
+              return state.feedTier === '全部' || cLane === state.feedTier;
+            });
+            if (!hasInCurrentLane) state.feedTier = '全部';
+          }
+          rebuildQueue(null);
+          renderCurrentCard(true);
+          renderFeedFilterPanel();
+        });
+      }
       const clearPackBtn = $('btn-clear-pack');
       if (clearPackBtn) {
         clearPackBtn.addEventListener('click', (e) => {
@@ -2838,6 +3016,7 @@
         state.feedPopSet.clear();
         state.feedTagSet.clear();
         state.feedPackId = null;
+        state.feedLikedOnly = false;
         state.foilTrail = [];
         state.laneCursors = { '主干实证': null, '前沿探索': null, '全部': null };
         rebuildQueue(null);
@@ -2862,44 +3041,74 @@
     $('btn-pool-toggle').addEventListener('click', toggleCurrentPool);
     $('btn-open-abstract').addEventListener('click', openAbstractDrawer);
 
-    // Share Poster & Note buttons
-    const sharePosterBtn = $('btn-share-poster');
-    if (sharePosterBtn) {
-      sharePosterBtn.addEventListener('click', () => {
+    // Vote (👍 赞 / 👎 折叠), Single-Card AI Export & Note buttons
+    const voteUpBtn = $('btn-vote-up');
+    if (voteUpBtn) {
+      voteUpBtn.addEventListener('click', () => toggleCurrentVote(1));
+    }
+    const voteDownBtn = $('btn-vote-down');
+    if (voteDownBtn) {
+      voteDownBtn.addEventListener('click', () => toggleCurrentVote(-1));
+    }
+
+    const exportSingleBtn = $('btn-export-single');
+    if (exportSingleBtn) {
+      exportSingleBtn.addEventListener('click', () => {
         const c = currentCard();
-        if (c) openSharePosterModal(c.id);
+        if (c) openSingleExportModal(c.id);
       });
     }
-    const closePosterBtn = $('btn-close-poster-modal');
-    if (closePosterBtn) {
-      closePosterBtn.addEventListener('click', closePosterModal);
-    }
-    const copyLinkBtn = $('btn-copy-card-link');
-    if (copyLinkBtn) {
-      copyLinkBtn.addEventListener('click', async () => {
-        if (!state.posterCardId) return;
-        const link = getCardDeepLinkUrl(state.posterCardId);
-        const ok = await copyTextToClipboard(link);
-        showToast(ok ? '已复制该实证卡直达链接' : link);
+    const absExportBtn = $('btn-abs-export-single');
+    if (absExportBtn) {
+      absExportBtn.addEventListener('click', () => {
+        const c = currentCard();
+        if (c) openSingleExportModal(c.id);
       });
     }
-    const nativeShareBtn = $('btn-native-share-poster');
-    if (nativeShareBtn) {
-      nativeShareBtn.addEventListener('click', async () => {
-        if (!state.posterFile || !navigator.share) return;
-        const c = state.cards.find((x) => x.id === state.posterCardId);
+    const closeSingleBtn = $('btn-close-single-modal');
+    if (closeSingleBtn) {
+      closeSingleBtn.addEventListener('click', closeSingleExportModal);
+    }
+    const chkSinglePrompt = $('chk-single-ai-prompt');
+    if (chkSinglePrompt) {
+      chkSinglePrompt.addEventListener('change', refreshSingleExportPreview);
+    }
+    const dlSingleMdBtn = $('btn-single-download-md');
+    if (dlSingleMdBtn) {
+      dlSingleMdBtn.addEventListener('click', downloadSingleCardMarkdown);
+    }
+    const copySingleBtn = $('btn-single-copy');
+    if (copySingleBtn) {
+      copySingleBtn.addEventListener('click', async () => {
+        const res = refreshSingleExportPreview();
+        if (!res || !res.markdown) return;
+        const ok = await copyTextToClipboard(res.markdown);
+        showToast(ok ? '已复制单卡原文与检索地址，可直接发给 DeepSeek' : '复制受限，请在上方文本框长按全选复制');
+      });
+    }
+    const nativeShareSingleBtn = $('btn-single-native-share');
+    if (nativeShareSingleBtn) {
+      nativeShareSingleBtn.addEventListener('click', async () => {
+        const res = refreshSingleExportPreview();
+        if (!res || !res.markdown || !navigator.share) return;
         try {
           await navigator.share({
-            files: [state.posterFile],
-            title: c ? c.headline : '实证微卡',
-            url: state.posterCardId ? getCardDeepLinkUrl(state.posterCardId) : undefined
+            title: res.card ? res.card.headline : '实证微卡单篇文献资料',
+            text: res.markdown
           });
         } catch {
-          // user cancelled or share sheet closed — keep preview intact
+          // user cancelled share sheet
         }
       });
     }
 
+    const notePreviewEl = $('card-note-preview');
+    if (notePreviewEl) {
+      notePreviewEl.addEventListener('click', () => {
+        const c = currentCard();
+        if (c) openNoteModal(c.id);
+      });
+    }
     $('btn-edit-note').addEventListener('click', () => {
       const c = currentCard();
       if (c) openNoteModal(c.id);
@@ -3158,7 +3367,7 @@
         openAbstractDrawer();
         return;
       }
-      if (absX < 22 && absY < 22 && !e.target.closest('button, a, input, textarea')) {
+      if (absX < 22 && absY < 22 && !e.target.closest('button, a, input, textarea, #card-note-preview')) {
         const dt = now - lastTapAt;
         const dist = Math.hypot(endX - lastTapX, endY - lastTapY);
         if (dt > 40 && dt < 380 && dist < 56 && (now - lastGestureToggleAt > 260)) {
@@ -3176,7 +3385,7 @@
     // Double click for desktop mouse only (strictly suppressed after touch to prevent instant unpool)
     stage.addEventListener('dblclick', (e) => {
       if (Date.now() - lastTouchEndAt < 750) return;
-      if (!e.target.closest('button, a, input, textarea')) {
+      if (!e.target.closest('button, a, input, textarea, #card-note-preview')) {
         toggleCurrentPool(true);
       }
     });
@@ -3206,7 +3415,7 @@
         $('abstract-drawer').classList.contains('open') ||
         $('pool-sheet').classList.contains('open') ||
         !$('feed-filter-panel').classList.contains('hidden') ||
-        ($('poster-modal') && !$('poster-modal').classList.contains('hidden'))
+        ($('single-export-modal') && !$('single-export-modal').classList.contains('hidden'))
       ) return;
       const now = Date.now();
       if (now - state.lastWheelAt < 260) return;
@@ -3217,8 +3426,8 @@
     }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
-      if ($('poster-modal') && !$('poster-modal').classList.contains('hidden')) {
-        if (e.key === 'Escape') closePosterModal();
+      if ($('single-export-modal') && !$('single-export-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeSingleExportModal();
         return;
       }
       if (!$('note-modal').classList.contains('hidden')) {
@@ -3306,13 +3515,16 @@
   // Expose compile helper for verification / debugging without touching private keys
   window.__EP_APP__ = {
     compileMarkdownPacket,
+    compileSingleCardPacket,
     compileGapResearchBrief,
     parseAndApplyAiReceipt,
     searchAllCards,
     jumpToCardById,
     openFoilCard,
     setPoolMode,
-    openSharePosterModal,
+    openSingleExportModal,
+    toggleCurrentVote,
+    undoLastDismiss,
     rebuildQueue,
     getState: () => state
   };

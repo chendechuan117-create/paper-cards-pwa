@@ -55,11 +55,12 @@
           <div class="ff-chips" id="ff-pack-chips"></div>
         </div>
         <div class="ff-row">
-          <span class="ff-title">分栏范围</span>
+          <span class="ff-title">分栏范围与二次筛选</span>
           <div class="ff-chips" id="ff-lane-chips">
             <button type="button" class="ff-chip active" data-ff-lane="主干实证">主干实证 (Meta/大样本)</button>
             <button type="button" class="ff-chip" data-ff-lane="前沿探索">前沿探索 (小样本/特殊条件)</button>
             <button type="button" class="ff-chip" data-ff-lane="全部">合并全部</button>
+            <button type="button" id="btn-ff-liked-only" class="ff-chip ff-liked-chip" aria-pressed="false">👍 只看赞过 (0)</button>
           </div>
         </div>
         <div class="ff-row">
@@ -115,14 +116,16 @@
           <div id="card-caveat-bar" class="caveat-bar">学术文献客观参数摘录，非医疗或行动建议</div>
         </div>
 
-        <!-- 对台戏关联边界条 + 个人批注与分享槽 -->
+        <!-- 对台戏关联边界条 + 赞踩筛水与单卡导出槽 -->
         <div id="card-lower-zone" class="lower-zone">
           <div id="card-foil-box" class="foil-box hidden" aria-label="库内关联边界实测"></div>
           <div id="card-note-box" class="note-box">
-            <div id="card-note-preview" class="note-preview empty">暂无个人批注（双击卡片入池，可生成防伪分享图）</div>
+            <div id="card-note-preview" class="note-preview empty" title="点击可编辑个人批注">暂无批注 · 双击入池</div>
             <div class="note-actions">
-              <button id="btn-share-poster" class="mini-btn share-mini-btn" type="button">📤 分享卡</button>
-              <button id="btn-edit-note" class="mini-btn" type="button">✎ 批注</button>
+              <button id="btn-vote-up" class="mini-btn vote-btn vote-up-btn" type="button" aria-pressed="false" title="标记有料（加权同类推荐，支持在筛选中只看赞过）">👍 赞</button>
+              <button id="btn-vote-down" class="mini-btn vote-btn vote-down-btn" type="button" aria-pressed="false" title="标记水文或不感兴趣，移入便签底部低调折叠区">👎 折叠</button>
+              <button id="btn-export-single" class="mini-btn share-mini-btn" type="button" title="导出单卡原文摘要与检索地址发给 DeepSeek">📤 导单卡</button>
+              <button id="btn-edit-note" class="mini-btn note-icon-btn" type="button" aria-label="编辑个人批注" title="编辑个人批注">✎</button>
             </div>
           </div>
         </div>
@@ -160,6 +163,7 @@
         <div id="abs-supporting-wrap" class="abs-supporting-wrap hidden"></div>
       </div>
       <div class="drawer-footer">
+        <button id="btn-abs-export-single" class="ext-link export-abs-btn" type="button">📤 导单卡喂 AI</button>
         <a id="abs-doi-link" class="ext-link primary" href="#" target="_blank" rel="noopener noreferrer">打开 DOI 原文 ↗</a>
         <a id="abs-pmid-link" class="ext-link hidden" href="#" target="_blank" rel="noopener noreferrer">PubMed ↗</a>
       </div>
@@ -234,10 +238,14 @@
         <div id="pool-list-wrap" class="pool-list-wrap">
           <div id="pool-empty-state" class="pool-empty hidden">
             <p class="empty-title">还没有收藏卡片</p>
-            <p id="pool-empty-desc" class="empty-desc">刷卡时双击屏幕中央或点底部「☆ 入池」，即可把有趣的实验反差收进这里随时翻看或生成分享图。</p>
+            <p id="pool-empty-desc" class="empty-desc">刷卡时双击屏幕中央或点底部「☆ 入池」，即可把有价值的实验反差收进这里随时翻看或批量排表。</p>
             <button id="btn-load-conflict-seed" class="seed-btn" data-lab-only="true" type="button">一键载入 5 张经典冲突测试卡</button>
           </div>
           <div id="pool-list" class="pool-list"></div>
+          <details id="dismissed-fold" class="dismissed-fold hidden" data-folder-only="true">
+            <summary id="dismissed-summary" class="dismissed-summary">已折叠 / 略过 (0)</summary>
+            <div id="dismissed-list" class="dismissed-list"></div>
+          </details>
           <details id="gap-questions-fold" class="gap-questions-fold hidden" data-lab-only="true">
             <summary id="gap-questions-summary">已记录的跨卡疑问 (0)</summary>
             <div class="gap-fold-actions">
@@ -315,27 +323,34 @@
       </div>
     </div>
 
-    <!-- 纯本地 Canvas 防伪分享卡弹窗 -->
-    <div id="poster-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="防伪实证分享卡预览">
-      <div class="modal-card modal-card-lg poster-modal-card">
+    <!-- 单卡原文与溯源地址导出弹窗（供发给 DeepSeek 等客户端深度解读与检索核验） -->
+    <div id="single-export-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="导出单卡资料发给 AI">
+      <div class="modal-card modal-card-lg single-export-card">
         <div class="modal-header">
-          <h3>防伪实证分享卡</h3>
-          <button id="btn-close-poster-modal" class="modal-close" type="button" aria-label="关闭分享卡">✕</button>
+          <h3>导出单卡资料 · 发给 DeepSeek</h3>
+          <button id="btn-close-single-modal" class="modal-close" type="button" aria-label="关闭单卡导出">✕</button>
         </div>
-        <p class="modal-sub">微信或手机浏览器内可<strong>直接长按下方图片保存/转发</strong>，或使用底部按钮：</p>
-        <div class="poster-img-wrap">
-          <img id="poster-preview-img" class="poster-preview-img" alt="实证微卡防伪分享图">
+        <div class="single-export-toolbar">
+          <label class="include-abs-toggle">
+            <input id="chk-single-ai-prompt" type="checkbox" checked>
+            <span>附带 DeepSeek 精读与鉴水提问词</span>
+          </label>
+          <span id="single-export-meta" class="single-export-meta">含英文原摘要 · DOI</span>
         </div>
-        <div class="modal-actions poster-actions">
-          <button id="btn-copy-card-link" class="sec-btn" type="button">🔗 复制链接</button>
-          <a id="btn-download-poster" class="sec-btn poster-dl-link" download="evidence-card.png" href="#">⬇ 下载原图</a>
-          <button id="btn-native-share-poster" class="pri-btn hidden" type="button">📤 系统分享</button>
+        <pre id="single-export-preview" class="preview-code single-export-preview"></pre>
+        <div class="modal-actions single-export-actions">
+          <button id="btn-single-download-md" class="sec-btn" type="button">⬇ 导出 .md</button>
+          <button id="btn-single-native-share" class="sec-btn hidden" type="button">📤 系统转发</button>
+          <button id="btn-single-copy" class="pri-btn" type="button">📋 复制全文发 AI</button>
         </div>
       </div>
     </div>
 
-    <!-- 轻提示 Toast -->
-    <div id="toast" class="toast hidden" role="status"></div>
+    <!-- 轻提示 Toast（支持可选一键撤销动作） -->
+    <div id="toast" class="toast hidden" role="status">
+      <span id="toast-text"></span>
+      <button id="toast-action-btn" class="toast-action-btn hidden" type="button"></button>
+    </div>
   </div>
 
   <script src="./app.js"></script>

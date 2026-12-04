@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'apo-shell-v19';
-const DATA_CACHE = 'apo-data-v19';
+const SHELL_CACHE = 'apo-shell-v20';
+const DATA_CACHE = 'apo-data-v20';
 const DATA_ASSETS = [
   './cards_pack.json',
   './gap_resolutions.json'
