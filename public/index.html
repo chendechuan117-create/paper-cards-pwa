@@ -48,31 +48,40 @@
         </div>
       </header>
 
-      <!-- 主流多维客观筛选抽屉（问题速查包 + 分栏 + 受试人群 + 8大主题，零主观干预） -->
+      <!-- 主流多维客观筛选抽屉（高性价比四维硬筛 + 问题速查包 + 分栏 + 人生四本账场景 + 受试人群） -->
       <div id="feed-filter-panel" class="feed-filter-panel hidden" role="region" aria-label="多维客观筛选面板">
         <div class="ff-row">
-          <span class="ff-title">日常问题速查（按客观动作与结局短码直筛，再点取消）</span>
+          <span class="ff-title">高性价比四维硬筛（可多选求交，要求同一行动分支同时满足）</span>
+          <div class="ff-chips" id="ff-roi-chips">
+            <button type="button" class="ff-chip ff-roi-chip" data-roi="zeroCost" aria-pressed="false">💸 零花钱</button>
+            <button type="button" class="ff-chip ff-roi-chip" data-roi="quick5m" aria-pressed="false">⏱ ≤5分钟/次</button>
+            <button type="button" class="ff-chip ff-roi-chip" data-roi="nullDebunk" aria-pressed="false">🛡 反面避坑</button>
+            <button type="button" class="ff-chip ff-roi-chip" data-roi="strictIndep" aria-pressed="false">🏛 独立经费主干</button>
+          </div>
+        </div>
+        <div class="ff-row">
+          <span class="ff-title">日常问题速查（一键锁定高频痛点，再点取消）</span>
           <div class="ff-chips" id="ff-pack-chips"></div>
         </div>
         <div class="ff-row">
           <span class="ff-title">分栏范围与二次筛选</span>
           <div class="ff-chips" id="ff-lane-chips">
-            <button type="button" class="ff-chip active" data-ff-lane="主干实证">主干实证 (Meta/大样本)</button>
-            <button type="button" class="ff-chip" data-ff-lane="前沿探索">前沿探索 (小样本/特殊条件)</button>
+            <button type="button" class="ff-chip active" data-ff-lane="主干实证">主干实证 (有共识根)</button>
+            <button type="button" class="ff-chip" data-ff-lane="前沿探索">前沿探索 (尚无共识根)</button>
             <button type="button" class="ff-chip" data-ff-lane="全部">合并全部</button>
             <button type="button" id="btn-ff-liked-only" class="ff-chip ff-liked-chip" aria-pressed="false">👍 只看赞过 (0)</button>
           </div>
         </div>
         <div class="ff-row">
-          <span class="ff-title">受试人群（可多选，空选即包含当前栏全部人群）</span>
-          <div class="ff-chips" id="ff-pop-chips"></div>
-        </div>
-        <div class="ff-row">
-          <span class="ff-title">主题领域（可多选并集）</span>
+          <span class="ff-title">人生四本账场景（可多选并集）</span>
           <div class="ff-chips" id="ff-tag-chips"></div>
         </div>
+        <div class="ff-row">
+          <span class="ff-title">受试人群（可多选，空选即包含全部人群）</span>
+          <div class="ff-chips" id="ff-pop-chips"></div>
+        </div>
         <div class="ff-actions">
-          <span id="ff-match-count" class="ff-count">当前匹配 0 篇</span>
+          <span id="ff-match-count" class="ff-count">当前匹配 0 棵命题树</span>
           <div class="ff-btn-group">
             <button id="btn-ff-reset" type="button" class="filter-util-btn">重置筛选</button>
             <button id="btn-ff-close" type="button" class="pri-btn ff-done-btn">完成</button>
@@ -85,7 +94,7 @@
         <!-- 单行客观文献档案标 -->
         <div id="card-meta-slot" class="meta-slot">
           <span id="card-tier-badge" class="badge badge-robust">主干实证</span>
-          <span id="card-design-badge" class="badge badge-design">荟萃分析</span>
+          <span id="card-design-badge" class="badge badge-design">实证汇总</span>
           <span id="card-sample-badge" class="sample-badge">加载中...</span>
           <span class="meta-right">
             <span id="card-status-flag" class="status-flag">未读</span>
@@ -94,37 +103,46 @@
         </div>
 
         <!-- 首句黄金锚点：绝对锁定 top: 88px（纪实对比陈述，禁用祈使宣传句） -->
-        <h1 id="card-headline" class="headline-anchor">正在载入文献库...</h1>
+        <h1 id="card-headline" class="headline-anchor">正在载入命题证据树...</h1>
 
-        <!-- 人话实验故事两栏（怎么测的 + 结果反差） -->
+        <!-- 上方：极简主干短摘要（点击下方树枝时原地切换预览该分支实测细节，零高度跳动） -->
         <div id="card-facts-zone" class="facts-zone">
           <div id="explore-warning-bar" class="explore-warning-bar hidden">
-            ⚠️ 前沿探索记录 · 尚未形成广泛共识，非日常行动建议
+            ⚠️ 尚无大样本共识主干 · 以下为探索性实测分支（非行动建议）
           </div>
-          <div id="slot-row-1" class="fact-row">
-            <span id="slot-label-1" class="fact-label">怎么测的</span>
-            <p id="slot-val-1" class="fact-value fact-method">—</p>
+          <div id="slot-row-1" class="fact-row root-summary-row">
+            <div class="root-summary-head">
+              <span id="slot-label-1" class="fact-label">主干短摘要</span>
+              <span id="card-filter-hit" class="filter-hit-pill hidden"></span>
+              <button id="btn-back-to-root" class="back-root-btn hidden" type="button">↩ 回主干</button>
+            </div>
+            <p id="slot-val-1" class="fact-value root-summary-val">—</p>
+            <div class="tags-citation-row root-meta-row">
+              <div id="card-tags" class="card-tags"></div>
+              <span id="card-funding-badge" class="funding-stamp"></span>
+            </div>
           </div>
-          <div id="slot-row-2" class="fact-row fact-result-row">
-            <span id="slot-label-2" class="fact-label">结果反差</span>
-            <p id="slot-val-2" class="fact-value fact-result">—</p>
-          </div>
-          <div class="tags-citation-row">
-            <div id="card-tags" class="card-tags"></div>
-            <div id="card-citation" class="card-citation"></div>
-          </div>
-          <div id="card-caveat-bar" class="caveat-bar">学术文献客观参数摘录，非医疗或行动建议</div>
         </div>
 
-        <!-- 对台戏关联边界条 + 赞踩筛水与单卡导出槽 -->
+        <!-- 下方（原评论区位置）：同族论文条件分支树（375/390/412 响应式 3/4/5 槽，零纵向溢出） -->
+        <div id="card-tree-zone" class="tree-zone" aria-label="同族研究条件分支树">
+          <div class="tree-zone-head">
+            <span id="tree-zone-title" class="tree-zone-title">🌿 同族条件分支（轻点切换细节）</span>
+            <span id="card-citation" class="card-citation"></span>
+          </div>
+          <div id="tree-branch-list" class="tree-branch-list" role="listbox" aria-label="条件分支列表"></div>
+          <div id="card-caveat-bar" class="caveat-bar">公开学术文献客观参数摘录，非医疗处方或行动建议</div>
+        </div>
+
+        <!-- 底部单行操作槽（零纵向膨胀） -->
         <div id="card-lower-zone" class="lower-zone">
-          <div id="card-foil-box" class="foil-box hidden" aria-label="库内关联边界实测"></div>
+          <div id="card-foil-box" class="foil-box hidden" aria-label="跨命题关联对照"></div>
           <div id="card-note-box" class="note-box">
             <div id="card-note-preview" class="note-preview empty" title="点击可编辑个人批注">暂无批注 · 双击入池</div>
             <div class="note-actions">
-              <button id="btn-vote-up" class="mini-btn vote-btn vote-up-btn" type="button" aria-pressed="false" title="标记有料（加权同类推荐，支持在筛选中只看赞过）">👍 赞</button>
-              <button id="btn-vote-down" class="mini-btn vote-btn vote-down-btn" type="button" aria-pressed="false" title="标记水文或不感兴趣，移入便签底部低调折叠区">👎 折叠</button>
-              <button id="btn-export-single" class="mini-btn share-mini-btn" type="button" title="导出单卡原文摘要与检索地址发给 DeepSeek">📤 导单卡</button>
+              <button id="btn-vote-up" class="mini-btn vote-btn vote-up-btn" type="button" aria-pressed="false" title="标记有料（支持在筛选中只看赞过）">👍 赞</button>
+              <button id="btn-vote-down" class="mini-btn vote-btn vote-down-btn" type="button" aria-pressed="false" title="主观水文或不感兴趣，移入便签底部低调折叠区">👎 折叠</button>
+              <button id="btn-export-single" class="mini-btn share-mini-btn" type="button" title="导出整棵证据树或当前单篇发给 DeepSeek">📤 导卡片</button>
               <button id="btn-edit-note" class="mini-btn note-icon-btn" type="button" aria-label="编辑个人批注" title="编辑个人批注">✎</button>
             </div>
           </div>
@@ -150,8 +168,10 @@
         <span class="drawer-stamp">原始实验摘要 · 防伪钢印</span>
       </div>
       <div class="drawer-body">
+        <div id="abs-tree-papers-bar" class="abs-tree-papers-bar hidden" aria-label="本命题树全部关联文献切换"></div>
         <div class="drawer-meta-pills">
           <span id="abs-oa-badge" class="abs-badge">Open Access</span>
+          <span id="abs-funding-pill" class="abs-badge subtle">经费状态</span>
           <span id="abs-id-badge" class="abs-badge subtle">ID</span>
         </div>
         <h2 id="abs-en-title" class="abs-title"></h2>
@@ -323,17 +343,21 @@
       </div>
     </div>
 
-    <!-- 单卡原文与溯源地址导出弹窗（供发给 DeepSeek 等客户端深度解读与检索核验） -->
-    <div id="single-export-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="导出单卡资料发给 AI">
+    <!-- 整棵证据树 / 单篇文献导出弹窗（供发给 DeepSeek 等客户端深度解读与检索核验） -->
+    <div id="single-export-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="导出卡片资料发给 AI">
       <div class="modal-card modal-card-lg single-export-card">
         <div class="modal-header">
-          <h3>导出单卡资料 · 发给 DeepSeek</h3>
-          <button id="btn-close-single-modal" class="modal-close" type="button" aria-label="关闭单卡导出">✕</button>
+          <h3>导出实证资料 · 发给 DeepSeek</h3>
+          <button id="btn-close-single-modal" class="modal-close" type="button" aria-label="关闭导出">✕</button>
+        </div>
+        <div class="single-export-scope-row" role="tablist" aria-label="导出范围选择">
+          <button id="btn-exp-scope-tree" class="pool-mode-tab active" data-exp-scope="tree" type="button">🌳 整棵证据树（含全部分支）</button>
+          <button id="btn-exp-scope-paper" class="pool-mode-tab" data-exp-scope="paper" type="button">📄 仅当前选中单篇</button>
         </div>
         <div class="single-export-toolbar">
           <label class="include-abs-toggle">
             <input id="chk-single-ai-prompt" type="checkbox" checked>
-            <span>附带 DeepSeek 精读与鉴水提问词</span>
+            <span>附带 DeepSeek 精读与性价比提问词</span>
           </label>
           <span id="single-export-meta" class="single-export-meta">含英文原摘要 · DOI</span>
         </div>

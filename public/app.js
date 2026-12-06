@@ -6,15 +6,33 @@
   // 可选：填入公开仓库 Issues 地址（如 'https://github.com/owner/repo/issues/new'）后自动在空白疑问旁开启一键提交公共榜
   const REPO_ISSUES_URL = '';
   const ALLOWED_TAGS = [
-    '#睡眠恢复',
-    '#力量抗阻',
-    '#心肺耐力',
-    '#饮食策略',
-    '#补剂摄入',
-    '#冷热暴露',
-    '#认知专注',
-    '#用眼体态'
+    '#防病筛查',
+    '#睡眠精力',
+    '#专注记忆',
+    '#运动体能',
+    '#饮食代谢',
+    '#省钱避坑',
+    '#居家安全',
+    '#感官护眼'
   ];
+
+  const LEGACY_TAG_MAP = {
+    '#睡眠恢复': '#睡眠精力',
+    '#认知专注': '#专注记忆',
+    '#力量抗阻': '#运动体能',
+    '#心肺耐力': '#运动体能',
+    '#冷热暴露': '#运动体能',
+    '#饮食策略': '#饮食代谢',
+    '#补剂摄入': '#省钱避坑',
+    '#用眼体态': '#感官护眼'
+  };
+
+  const ROI_FILTER_LABELS = {
+    zeroCost: '零花钱',
+    quick5m: '≤5分钟/次',
+    nullDebunk: '反面避坑',
+    strictIndep: '独立经费主干'
+  };
 
   const POP_CATEGORIES = [
     '常规成人',
@@ -99,61 +117,67 @@
   const hasOut = (c, ...codes) => Array.isArray(c.o) && c.o.some((x) => codes.includes(x));
   const hasTag = (c, ...tags) => Array.isArray(c.tags) && c.tags.some((t) => tags.includes(t));
 
-  // 9 Deterministic Problem Quick-Packs built purely on controlled (a, o, tags) codes
+  const treeBlob = (c) => {
+    const rootTxt = c.root ? c.root.statement : (c.exploreSummary || c.resultText || '');
+    const brTxt = Array.isArray(c.branches) ? c.branches.map((b) => `${b.axisTag || ''} ${b.label || ''} ${b.detail || ''}`).join(' ') : '';
+    return `${c.questionKey || ''} ${c.headline || ''} ${rootTxt} ${brTxt}`;
+  };
+
+  // 9 Deterministic Problem Quick-Packs aligned with the 4 High-ROI Life Ledgers
   const QUICK_PACKS = [
     {
-      id: 'qp_eye_neck',
-      short: '用眼与颈背',
-      label: '用眼疲劳与颈背不适',
-      match: (c) => (hasAct(c, 'eye') && hasOut(c, 'VIG')) || (hasTag(c, '#用眼体态') && hasAct(c, 'goal', 'lift', 'stretch', 'sitbreak', 'foam', 'mindbody') && hasOut(c, 'PAI'))
+      id: 'qp_debunk_save',
+      short: '避坑反面',
+      label: '保健品与体检反面清单',
+      match: (c) => hasTag(c, '#省钱避坑') && /复合维生素|多维片|鱼油|维生素d|补钙|体检|防蓝光|冷疗|烟酰胺|无显著差异|无净获益|持平/i.test(treeBlob(c))
     },
     {
-      id: 'qp_vig_alert',
-      short: '解困与警觉',
-      label: '困倦、警觉与反应速度',
-      match: (c) => hasAct(c, 'nap', 'caff', 'light', 'sleepext') && hasOut(c, 'VIG', 'ATT') && hasTag(c, '#认知专注', '#睡眠恢复') && !hasOut(c, 'BOD')
+      id: 'qp_home_safety',
+      short: '急救居家',
+      label: '急救、防险与居家安全',
+      match: (c) => hasTag(c, '#居家安全')
+    },
+    {
+      id: 'qp_sleep_night',
+      short: '入睡夜醒',
+      label: '入睡、节律与咖啡截止',
+      match: (c) => hasTag(c, '#睡眠精力') && (hasOut(c, 'SLP', 'CLK') || /睡眠|入睡|咖啡因|作息|小睡|午睡/.test(treeBlob(c)))
+    },
+    {
+      id: 'qp_focus_memory',
+      short: '专注记忆',
+      label: '防打断、通风与记忆术',
+      match: (c) => hasTag(c, '#专注记忆')
     },
     {
       id: 'qp_meal_glu',
       short: '餐后血糖',
-      label: '进食顺序、搭配与血糖',
-      match: (c) => hasOut(c, 'GLU') && (hasAct(c, 'mealord') || (hasAct(c, 'fiber') && hasTag(c, '#饮食策略') && !hasTag(c, '#补剂摄入')))
+      label: '进食顺序、控糖与进食窗',
+      match: (c) => hasTag(c, '#饮食代谢') && (hasOut(c, 'GLU', 'BOD', 'INT', 'APP') || /血糖|进食|早餐|代糖|醋/.test(treeBlob(c)))
     },
     {
-      id: 'qp_sleep_night',
-      short: '入睡与夜醒',
-      label: '入睡与夜间睡眠',
-      match: (c) => hasOut(c, 'SLP') && hasAct(c, 'light', 'sleepext', 'notify', 'sound', 'air', 'caff', 'heat')
+      id: 'qp_bp_screen',
+      short: '防病降压',
+      label: '降血压、低钠盐与防癌筛查',
+      match: (c) => hasTag(c, '#防病筛查')
     },
     {
-      id: 'qp_mem_retain',
-      short: '复习与记忆',
-      label: '复习与记忆保持',
-      match: (c) => hasTag(c, '#认知专注') && hasAct(c, 'retr', 'intlv', 'actlrn') && hasOut(c, 'MEM')
+      id: 'qp_min_exercise',
+      short: '省力训练',
+      label: '省力训练阈值与恢复',
+      match: (c) => hasTag(c, '#运动体能')
     },
     {
-      id: 'qp_bp_cardio',
-      short: '运动与血压',
-      label: '运动、呼吸与血压',
-      match: (c) => hasOut(c, 'BP') && hasAct(c, 'aero', 'iso', 'hiit', 'breath', 'sitbreak')
+      id: 'qp_eye_oral',
+      short: '护眼口腔',
+      label: '护眼、防近视与口腔清洁',
+      match: (c) => hasTag(c, '#感官护眼')
     },
     {
-      id: 'qp_body_comp',
-      short: '饮食与体成分',
-      label: '饮食、训练与体成分',
-      match: (c) => hasTag(c, '#饮食策略') && hasAct(c, 'tre', 'prot', 'lift') && hasOut(c, 'BOD')
-    },
-    {
-      id: 'qp_thermal_rec',
-      short: '冷热与酸痛',
-      label: '冷热暴露后的体温、体能与酸痛',
-      match: (c) => hasTag(c, '#冷热暴露') && hasAct(c, 'cold', 'heat') && hasOut(c, 'THM', 'STR', 'PAI', 'END')
-    },
-    {
-      id: 'qp_appetite_int',
-      short: '饱腹与食量',
-      label: '一餐吃多少、多久又饿',
-      match: (c) => hasAct(c, 'mealord', 'portion') && hasOut(c, 'INT', 'APP')
+      id: 'qp_consumer_trap',
+      short: '消费防坑',
+      label: '自动续费、藏费与消费偏差',
+      match: (c) => /续费|续订|包月|购票|披露费用|包装标签|甜味剂|健身/i.test(treeBlob(c))
     }
   ];
 
@@ -163,13 +187,57 @@
     return spec ? Boolean(spec.match(card)) : true;
   }
 
-  // Classic 5 conflict card matchers (cold shower vs CWI hypertrophy, caffeine sleep vs endurance, psyllium fiber)
+  function nodeMatchesRoiSet(meta, tree, roiSet) {
+    if (!roiSet || roiSet.size === 0) return true;
+    const needZero = roiSet.has('zeroCost');
+    const needQuick = roiSet.has('quick5m');
+    const needDebunk = roiSet.has('nullDebunk');
+    const needIndep = roiSet.has('strictIndep');
+    if (needIndep && (!tree || !tree.strictIndepRoot)) return false;
+    if (!meta) return false;
+    if (needZero && !meta.zeroCost) return false;
+    if (needQuick && !meta.quick5m) return false;
+    if (needDebunk && !meta.nullDebunk) return false;
+    if (needIndep && !meta.strictIndep) return false;
+    return true;
+  }
+
+  function treeMatchesRoiSet(tree, roiSet) {
+    if (!roiSet || roiSet.size === 0) {
+      return { hit: true, matchedBranchIdx: -1, hitLabels: [] };
+    }
+    const needZero = roiSet.has('zeroCost');
+    const needQuick = roiSet.has('quick5m');
+    const needDebunk = roiSet.has('nullDebunk');
+    const needIndep = roiSet.has('strictIndep');
+    if (needIndep && !tree.strictIndepRoot) {
+      return { hit: false, matchedBranchIdx: -1, hitLabels: [] };
+    }
+    const hitLabels = Array.from(roiSet).map((k) => ROI_FILTER_LABELS[k]).filter(Boolean);
+
+    if (!needZero && !needQuick && !needDebunk) {
+      return { hit: true, matchedBranchIdx: -1, hitLabels };
+    }
+
+    if (tree.root && nodeMatchesRoiSet(tree.root.actionMeta, tree, roiSet)) {
+      return { hit: true, matchedBranchIdx: -1, hitLabels };
+    }
+    const branches = Array.isArray(tree.branches) ? tree.branches : [];
+    for (let i = 0; i < branches.length; i += 1) {
+      if (nodeMatchesRoiSet(branches[i].actionMeta, tree, roiSet)) {
+        return { hit: true, matchedBranchIdx: i, hitLabels };
+      }
+    }
+    return { hit: false, matchedBranchIdx: -1, hitLabels: [] };
+  }
+
+  // Classic 5 conflict tree matchers
   const CLASSIC_CONFLICT_PATTERNS = [
-    (c) => (c.doi || '').toLowerCase().includes('10.1371/journal.pone.0161749') || /冷水.*缺勤|冷淋浴/.test(c.headline),
-    (c) => (c.doi || '').toLowerCase().includes('10.1113/jp270570') || /冷水浸泡.*肌肥大|冰水.*增肌|抑制.*肌肥大/.test(c.headline + c.boundary),
-    (c) => (c.doi || '').toLowerCase().includes('10.1093/sleep/zsae230') || (c.doi || '').toLowerCase().includes('10.5664/jcsm.3170') || /睡前.*咖啡因|咖啡因.*半衰期|咖啡因.*睡眠/.test(c.headline + c.enTitle),
-    (c) => (c.doi || '').toLowerCase().includes('10.1136/bjsports-2018-100278') || (/caffeine/i.test(c.enTitle) && /endurance|exercise|time trial|performance/i.test(c.enTitle + c.enAbstract)),
-    (c) => (c.doi || '').toLowerCase().includes('10.1097/jxx.0000000000000882') || /psyllium/i.test(c.enTitle + c.enAbstract) || /洋车前子/.test(c.headline + c.protocol)
+    (c) => (c.allPaperIds || []).includes('APO_E618744D61') || /冷水.*病假|冲30至90秒冷水/.test(treeBlob(c)),
+    (c) => (c.allPaperIds || []).includes('APO_DC615B581A') || /冷水浸泡|泡冷水.*力量/.test(treeBlob(c)),
+    (c) => (c.allPaperIds || []).includes('APO_9D4E43206A') || (c.allPaperIds || []).includes('APO_97727885A3') || /睡前.*咖啡因|咖啡因.*睡眠/.test(treeBlob(c)),
+    (c) => (c.allPaperIds || []).includes('APO_EB1B209F22') || /咖啡因.*耐力/.test(treeBlob(c)),
+    (c) => (c.allPaperIds || []).includes('APO_BD57B390FE') || /鱼油|车前子/.test(treeBlob(c))
   ];
 
   function getSessionSeed() {
@@ -194,6 +262,10 @@
     return (h >>> 0) / 4294967296;
   }
 
+  let pendingLegacyPersist = false;
+  let lastSyncedPrimaryRaw = null;
+  let lastSyncedLegacyRaw = null;
+
   const state = {
     cards: [],
     queue: [],
@@ -204,24 +276,34 @@
     seenExposureIds: new Set(),
     feedPopSet: new Set(),
     feedTagSet: new Set(),
+    feedRoiSet: new Set(),
     feedPackId: null,
     feedLikedOnly: false,
     foilTrail: [],
     poolMode: 'folder',
     singleExportCardId: null,
+    singleExportPaperId: null,
+    singleExportScope: 'tree',
     singleIncludePrompt: true,
+    rawTreesBundle: null,
     lastDismissed: null,
     poolTier: '全部',
     selectedPoolTags: new Set(),
     checkedPoolIds: new Set(),
     includeAbstracts: true,
     userState: loadUserState(),
+    papersMap: new Map(),
+    paperToTreeMap: new Map(),
+    selectedBranchByTree: new Map(),
+    selectedPaperByTree: new Map(),
+    drawerActivePaperId: null,
     mergedAliasMap: new Map(),
     gapResolutions: [],
     pendingGapAnchorOverride: null,
     exposureTimer: null,
     switchTimer: null,
     editingNoteCardId: null,
+    editingNoteBaseText: '',
     lastWheelAt: 0,
     cardShownAt: Date.now()
   };
@@ -240,17 +322,239 @@
       .filter((g) => g && typeof g.question === 'string' && g.question.trim() && Array.isArray(g.anchorCardIds) && g.anchorCardIds.length > 0)
       .map((g) => ({
         id: String(g.id || ('GAP_' + Date.now().toString(36).toUpperCase())),
-        anchorCardIds: g.anchorCardIds.map(toApoId).filter((x) => x.startsWith('APO_')),
+        anchorCardIds: g.anchorCardIds.map(toApoId).filter((x) => x.startsWith('APO_') || x.startsWith('TREE_')),
         question: g.question.trim(),
         createdAt: Number(g.createdAt || Date.now())
       }))
       .filter((g) => g.anchorCardIds.length > 0);
   }
 
+  function computeLegacySig(rawStr) {
+    if (!rawStr || typeof rawStr !== 'string') return '';
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < rawStr.length; i += 1) {
+      h ^= rawStr.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return `${rawStr.length}:${h.toString(16)}`;
+  }
+
+  function resolveUcbTimestamp(uObj, outerObj = null) {
+    if (Number(uObj?.ucbSnapshotAt) > 0) return Number(uObj.ucbSnapshotAt);
+    if (Number(outerObj?.exportedAt) > 0) return Number(outerObj.exportedAt);
+    if (Number(uObj?.schemaVersion || 0) < 2 && Number(uObj?.lastBackupAt) > 0) return Number(uObj.lastBackupAt);
+    return 0;
+  }
+
+  function hasExplicitUcbTs(obj) {
+    if (!obj || typeof obj !== 'object' || obj.ts === undefined || obj.ts === null) return false;
+    const n = Number(obj.ts);
+    return Number.isFinite(n) && n >= 0;
+  }
+
+  function pickAtomicUcbPair(pairA, tsA, pairB, tsB) {
+    if (!pairA && !pairB) return { impressions: 0, rewards: 0, ts: 0 };
+    if (!pairA) {
+      return {
+        impressions: Number(pairB?.impressions || 0),
+        rewards: Number(pairB?.rewards || 0),
+        ts: Math.max(0, Number(tsB || 0))
+      };
+    }
+    if (!pairB) {
+      return {
+        impressions: Number(pairA?.impressions || 0),
+        rewards: Number(pairA?.rewards || 0),
+        ts: Math.max(0, Number(tsA || 0))
+      };
+    }
+    const aImp = Number(pairA.impressions || 0);
+    const aRew = Number(pairA.rewards || 0);
+    const bImp = Number(pairB.impressions || 0);
+    const bRew = Number(pairB.rewards || 0);
+    const aT = Math.max(0, Number(tsA || 0));
+    const bT = Math.max(0, Number(tsB || 0));
+    const aActive = (aImp !== 0 || aRew !== 0 || aT > 0) ? 1 : 0;
+    const bActive = (bImp !== 0 || bRew !== 0 || bT > 0) ? 1 : 0;
+    if (bActive !== aActive) {
+      return bActive > aActive
+        ? { impressions: bImp, rewards: bRew, ts: bT }
+        : { impressions: aImp, rewards: aRew, ts: aT };
+    }
+    if (bT !== aT) {
+      return bT > aT
+        ? { impressions: bImp, rewards: bRew, ts: bT }
+        : { impressions: aImp, rewards: aRew, ts: aT };
+    }
+    if (bImp !== aImp) {
+      return bImp > aImp
+        ? { impressions: bImp, rewards: bRew, ts: bT }
+        : { impressions: aImp, rewards: aRew, ts: aT };
+    }
+    return bRew > aRew
+      ? { impressions: bImp, rewards: bRew, ts: bT }
+      : { impressions: aImp, rewards: aRew, ts: aT };
+  }
+
+  function decomposeUcbSource(srcObj, outerObj = null) {
+    const ownRaw = {};
+    const delta = {};
+    let hasAny = false;
+    if (!srcObj || typeof srcObj !== 'object') return { ownRaw, delta, hasAny };
+    const fallbackTs = resolveUcbTimestamp(srcObj, outerObj);
+    const srcUcb = (srcObj.ucbStats && typeof srcObj.ucbStats === 'object') ? srcObj.ucbStats : {};
+    const srcDeltas = (srcObj.ucbDeltas && typeof srcObj.ucbDeltas === 'object') ? srcObj.ucbDeltas : {};
+    const srcDeltaTs = (srcObj.ucbDeltaTs && typeof srcObj.ucbDeltaTs === 'object') ? srcObj.ucbDeltaTs : {};
+    if (srcObj.ucbRawSources && typeof srcObj.ucbRawSources === 'object') {
+      for (const [rt, st] of Object.entries(srcObj.ucbRawSources)) {
+        if (rt in LEGACY_TAG_MAP && st && typeof st === 'object') {
+          const entryTs = hasExplicitUcbTs(st) ? Number(st.ts) : fallbackTs;
+          const imp = Number(st.impressions || 0);
+          const rew = Number(st.rewards || 0);
+          if (imp !== 0 || rew !== 0 || entryTs > 0) {
+            ownRaw[rt] = { impressions: imp, rewards: rew, ts: entryTs };
+          }
+          hasAny = true;
+        }
+      }
+    }
+    for (const [rt, st] of Object.entries(srcUcb)) {
+      if (rt in LEGACY_TAG_MAP && st && typeof st === 'object') {
+        const entryTs = hasExplicitUcbTs(st) ? Number(st.ts) : fallbackTs;
+        const chosenRaw = pickAtomicUcbPair(ownRaw[rt], ownRaw[rt]?.ts ?? 0, st, entryTs);
+        if (chosenRaw.impressions !== 0 || chosenRaw.rewards !== 0 || chosenRaw.ts > 0) {
+          ownRaw[rt] = chosenRaw;
+        }
+        hasAny = true;
+      }
+    }
+    const foldedFromRaw = {};
+    for (const [rt, st] of Object.entries(ownRaw)) {
+      const mTag = LEGACY_TAG_MAP[rt];
+      if (!mTag) continue;
+      const prev = foldedFromRaw[mTag] || { impressions: 0, rewards: 0 };
+      foldedFromRaw[mTag] = {
+        impressions: prev.impressions + st.impressions,
+        rewards: prev.rewards + st.rewards
+      };
+    }
+    const v21Keys = new Set([
+      ...Object.keys(srcUcb).filter((k) => !(k in LEGACY_TAG_MAP) && ALLOWED_TAGS.includes(k)),
+      ...Object.keys(srcDeltas).filter((k) => ALLOWED_TAGS.includes(k))
+    ]);
+    for (const tag of v21Keys) {
+      const baseRaw = foldedFromRaw[tag] || { impressions: 0, rewards: 0 };
+      const st = srcUcb[tag];
+      const savedD = srcDeltas[tag];
+      const hasStat = Boolean(st && typeof st === 'object');
+      const hasSavedD = Boolean(savedD && typeof savedD === 'object');
+      let dImp = 0;
+      let dRew = 0;
+      let entryTs = 0;
+      if (hasSavedD) {
+        const sImp = Number(savedD.impressions || 0);
+        const sRew = Number(savedD.rewards || 0);
+        const expClampedImp = Math.max(0, Number((baseRaw.impressions + sImp).toFixed(4)));
+        const expClampedRew = Math.max(0, Number((baseRaw.rewards + sRew).toFixed(4)));
+        const savedExplicitTs = hasExplicitUcbTs(savedD)
+          ? Number(savedD.ts)
+          : (Number(srcDeltaTs[tag]) > 0 ? Number(srcDeltaTs[tag]) : fallbackTs);
+        if (!hasStat || (Number(st.impressions || 0) === expClampedImp && Number(st.rewards || 0) === expClampedRew)) {
+          dImp = sImp;
+          dRew = sRew;
+          entryTs = savedExplicitTs;
+        } else {
+          dImp = Number((Number(st.impressions || 0) - baseRaw.impressions).toFixed(4));
+          dRew = Number((Number(st.rewards || 0) - baseRaw.rewards).toFixed(4));
+          entryTs = Number(srcDeltaTs[tag]) > 0 ? Number(srcDeltaTs[tag]) : savedExplicitTs;
+        }
+      } else if (hasStat) {
+        dImp = Number((Number(st.impressions || 0) - baseRaw.impressions).toFixed(4));
+        dRew = Number((Number(st.rewards || 0) - baseRaw.rewards).toFixed(4));
+        entryTs = Number(srcDeltaTs[tag]) > 0
+          ? Number(srcDeltaTs[tag])
+          : ((dImp !== 0 || dRew !== 0 || !foldedFromRaw[tag]) ? fallbackTs : 0);
+      }
+      if (dImp !== 0 || dRew !== 0 || entryTs > 0) {
+        delta[tag] = { impressions: dImp, rewards: dRew, ts: entryTs };
+      }
+      hasAny = true;
+    }
+    return { ownRaw, delta, hasAny, fallbackTs };
+  }
+
+  function mergeUcbStates(baseObj, baseOuter, incObj, incOuter) {
+    const bDec = decomposeUcbSource(baseObj, baseOuter);
+    const iDec = incObj ? decomposeUcbSource(incObj, incOuter) : { ownRaw: {}, delta: {}, hasAny: false, fallbackTs: 0 };
+
+    const mergedRaw = {};
+    let maxSeenTs = 0;
+    const allRawKeys = new Set([...Object.keys(bDec.ownRaw), ...Object.keys(iDec.ownRaw)]);
+    for (const rt of allRawKeys) {
+      const bEntry = bDec.ownRaw[rt];
+      const iEntry = iDec.ownRaw[rt];
+      const chosen = pickAtomicUcbPair(bEntry, bEntry?.ts ?? 0, iEntry, iEntry?.ts ?? 0);
+      if (chosen.impressions !== 0 || chosen.rewards !== 0 || chosen.ts > 0) {
+        mergedRaw[rt] = chosen;
+      }
+      if (chosen.ts > maxSeenTs) maxSeenTs = chosen.ts;
+    }
+
+    const rawFoldedTotals = {};
+    for (const [rt, st] of Object.entries(mergedRaw)) {
+      const mTag = LEGACY_TAG_MAP[rt];
+      if (!ALLOWED_TAGS.includes(mTag)) continue;
+      const prev = rawFoldedTotals[mTag] || { impressions: 0, rewards: 0 };
+      rawFoldedTotals[mTag] = {
+        impressions: Number((prev.impressions + st.impressions).toFixed(4)),
+        rewards: Number((prev.rewards + st.rewards).toFixed(4))
+      };
+    }
+
+    const mergedUcb = {};
+    const mergedDeltas = {};
+    const mergedDeltaTs = {};
+    for (const mTag of ALLOWED_TAGS) {
+      const hasBase = Boolean(rawFoldedTotals[mTag]);
+      const cD = bDec.delta[mTag];
+      const iD = iDec.delta[mTag];
+      if (!hasBase && !cD && !iD) continue;
+      const baseImp = Number(rawFoldedTotals[mTag]?.impressions || 0);
+      const baseRew = Number(rawFoldedTotals[mTag]?.rewards || 0);
+      let chosen = { impressions: 0, rewards: 0, ts: 0 };
+      if (cD && iD) {
+        chosen = pickAtomicUcbPair(cD, Number(cD.ts || 0), iD, Number(iD.ts || 0));
+      } else if (cD) {
+        chosen = cD;
+      } else if (iD) {
+        chosen = iD;
+      }
+      if (chosen.impressions !== 0 || chosen.rewards !== 0 || chosen.ts > 0) {
+        mergedDeltas[mTag] = { impressions: chosen.impressions, rewards: chosen.rewards, ts: Number(chosen.ts || 0) };
+      }
+      if (chosen.ts > 0) {
+        mergedDeltaTs[mTag] = chosen.ts;
+        if (chosen.ts > maxSeenTs) maxSeenTs = chosen.ts;
+      }
+      mergedUcb[mTag] = {
+        impressions: Math.max(0, Number((baseImp + chosen.impressions).toFixed(4))),
+        rewards: Math.max(0, Number((baseRew + chosen.rewards).toFixed(4)))
+      };
+    }
+    return {
+      ucbStats: mergedUcb,
+      ucbRawSources: mergedRaw,
+      ucbDeltas: mergedDeltas,
+      ucbDeltaTs: mergedDeltaTs,
+      ucbSnapshotAt: maxSeenTs
+    };
+  }
+
   function loadUserState() {
     const nowTs = Date.now();
+    pendingLegacyPersist = false;
     const fallback = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       firstUsedAt: nowTs,
       lastBackupAt: 0,
       notesSinceBackup: 0,
@@ -260,60 +564,915 @@
       ucbStats: {},
       boostedCardIds: {},
       gapQuestions: [],
+      paperItems: {},
+      treeItems: {},
+      conflictHistory: {},
       items: {}
     };
     try {
-      const raw = localStorage.getItem(USER_STATE_KEY) || localStorage.getItem(LEGACY_STATE_KEY);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw);
+      const rawPrimary = localStorage.getItem(USER_STATE_KEY);
+      const rawLegacy = localStorage.getItem(LEGACY_STATE_KEY);
+      lastSyncedPrimaryRaw = rawPrimary;
+      lastSyncedLegacyRaw = rawLegacy;
+      if (!rawPrimary && !rawLegacy) return fallback;
 
-      const migratedItems = {};
-      if (parsed.items && typeof parsed.items === 'object') {
-        for (const [k, v] of Object.entries(parsed.items)) {
-          migratedItems[toApoId(k)] = v;
+      let parsedPrimary = null;
+      let parsedLegacy = null;
+      if (rawPrimary) {
+        try { parsedPrimary = JSON.parse(rawPrimary); } catch { parsedPrimary = null; }
+      }
+      if (rawLegacy) {
+        try { parsedLegacy = JSON.parse(rawLegacy); } catch { parsedLegacy = null; }
+      }
+      if (!parsedPrimary && !parsedLegacy) return fallback;
+
+      const legacySig = parsedLegacy ? computeLegacySig(rawLegacy) : '';
+      const shouldMergeLegacy = Boolean(
+        parsedLegacy && (!parsedPrimary || parsedPrimary.legacyMigratedSig !== legacySig)
+      );
+      if (shouldMergeLegacy) {
+        pendingLegacyPersist = true;
+      }
+
+      const parsed = parsedPrimary || parsedLegacy;
+      const extraLegacy = (parsedPrimary && shouldMergeLegacy) ? parsedLegacy : null;
+
+      const conflictHistory = (parsed.conflictHistory && typeof parsed.conflictHistory === 'object')
+        ? JSON.parse(JSON.stringify(parsed.conflictHistory))
+        : {};
+      if (extraLegacy && extraLegacy.conflictHistory && typeof extraLegacy.conflictHistory === 'object') {
+        for (const [ck, cv] of Object.entries(extraLegacy.conflictHistory)) {
+          if (Array.isArray(cv)) pushConflictSnapsIntoMap(conflictHistory, toApoId(ck), cv);
         }
       }
 
+      const reconcileStartupDuplicate = (bucket, normK, itemObj, isPaper) => {
+        mergeItemIntoBucketCRDT(bucket, normK, itemObj, isPaper, conflictHistory, true);
+      };
+
+      const paperItems = {};
+      const treeItems = {};
+      const ingestSourceBuckets = (src) => {
+        if (!src || typeof src !== 'object') return;
+        if (src.paperItems && typeof src.paperItems === 'object') {
+          for (const [k, v] of Object.entries(src.paperItems)) {
+            reconcileStartupDuplicate(paperItems, toApoId(k), v, true);
+          }
+        }
+        if (src.treeItems && typeof src.treeItems === 'object') {
+          for (const [k, v] of Object.entries(src.treeItems)) {
+            reconcileStartupDuplicate(treeItems, k, v, false);
+          }
+        }
+        if (src.items && typeof src.items === 'object') {
+          for (const [rawK, v] of Object.entries(src.items)) {
+            const k = toApoId(rawK);
+            if (k.startsWith('APO_')) {
+              reconcileStartupDuplicate(paperItems, k, v, true);
+            } else if (k.startsWith('TREE_')) {
+              reconcileStartupDuplicate(treeItems, k, v, false);
+            }
+          }
+        }
+      };
+
+      // Ingest primary store first, then reconcile any un-migrated legacy store (ep_user_state_v1) losslessly!
+      ingestSourceBuckets(parsed);
+      if (extraLegacy) {
+        ingestSourceBuckets(extraLegacy);
+      }
+
+      const {
+        ucbStats: migratedUcb,
+        ucbRawSources,
+        ucbDeltas,
+        ucbDeltaTs,
+        ucbSnapshotAt: resolvedUcbSnapshotAt
+      } = mergeUcbStates(parsed, null, extraLegacy, null);
+
       const migratedBoosts = {};
+      if (extraLegacy && extraLegacy.boostedCardIds && typeof extraLegacy.boostedCardIds === 'object') {
+        for (const [k, v] of Object.entries(extraLegacy.boostedCardIds)) {
+          migratedBoosts[toApoId(k)] = v;
+        }
+      }
       if (parsed.boostedCardIds && typeof parsed.boostedCardIds === 'object') {
         for (const [k, v] of Object.entries(parsed.boostedCardIds)) {
           migratedBoosts[toApoId(k)] = v;
         }
       }
 
-      const migratedCustom = Array.isArray(parsed.customCards)
-        ? parsed.customCards.map((c) => (c && c.id ? { ...c, id: toApoId(c.id) } : c))
-        : [];
-
-      return {
-        schemaVersion: 1,
-        firstUsedAt: Number(parsed.firstUsedAt || nowTs),
-        lastBackupAt: Number(parsed.lastBackupAt || 0),
-        notesSinceBackup: Number(parsed.notesSinceBackup || 0),
-        theme: parsed.theme === 'light' ? 'light' : 'dark',
-        customCards: migratedCustom,
-        profileTags: Array.isArray(parsed.profileTags) ? parsed.profileTags : [],
-        ucbStats: parsed.ucbStats && typeof parsed.ucbStats === 'object' ? parsed.ucbStats : {},
-        boostedCardIds: migratedBoosts,
-        gapQuestions: normalizeGapQuestions(parsed.gapQuestions),
-        items: migratedItems
+      const customMap = new Map();
+      const pushCustomList = (arr) => {
+        if (!Array.isArray(arr)) return;
+        for (const c of arr) {
+          if (c && c.id) {
+            const normId = toApoId(c.id);
+            customMap.set(normId, { ...c, id: normId });
+          }
+        }
       };
+      if (extraLegacy) pushCustomList(extraLegacy.customCards);
+      pushCustomList(parsed.customCards);
+      const migratedCustom = Array.from(customMap.values());
+
+      const pTagMap = new Map();
+      const pushProfileTags = (arr) => {
+        if (!Array.isArray(arr)) return;
+        for (const t of arr) {
+          if (t && typeof t === 'object' && t.text && !pTagMap.has(t.text)) {
+            pTagMap.set(t.text, t);
+          } else if (typeof t === 'string' && t && !pTagMap.has(t)) {
+            pTagMap.set(t, t);
+          }
+        }
+      };
+      pushProfileTags(parsed.profileTags);
+      if (extraLegacy) pushProfileTags(extraLegacy.profileTags);
+
+      const gapMap = new Map();
+      for (const g of normalizeGapQuestions(parsed.gapQuestions)) {
+        gapMap.set(g.id, g);
+      }
+      if (extraLegacy) {
+        for (const g of normalizeGapQuestions(extraLegacy.gapQuestions)) {
+          if (!gapMap.has(g.id)) gapMap.set(g.id, g);
+        }
+      }
+
+      const pFirst = Number(parsed.firstUsedAt || 0);
+      const lFirst = extraLegacy ? Number(extraLegacy.firstUsedAt || 0) : 0;
+      const resolvedFirst = (pFirst > 0 && lFirst > 0) ? Math.min(pFirst, lFirst) : (pFirst || lFirst || nowTs);
+      const resolvedTheme = (parsed.theme === 'light' || parsed.theme === 'dark')
+        ? parsed.theme
+        : (extraLegacy && extraLegacy.theme === 'light' ? 'light' : 'dark');
+
+      const outState = {
+        schemaVersion: 2,
+        firstUsedAt: resolvedFirst,
+        lastBackupAt: Math.max(Number(parsed.lastBackupAt || 0), extraLegacy ? Number(extraLegacy.lastBackupAt || 0) : 0),
+        notesSinceBackup: Math.max(Number(parsed.notesSinceBackup || 0), extraLegacy ? Number(extraLegacy.notesSinceBackup || 0) : 0),
+        theme: resolvedTheme,
+        customCards: migratedCustom,
+        profileTags: Array.from(pTagMap.values()),
+        ucbStats: migratedUcb,
+        ucbRawSources,
+        ucbDeltas,
+        ucbDeltaTs,
+        ucbSnapshotAt: resolvedUcbSnapshotAt,
+        boostedCardIds: migratedBoosts,
+        gapQuestions: Array.from(gapMap.values()),
+        paperItems,
+        treeItems,
+        conflictHistory,
+        items: { ...paperItems, ...treeItems }
+      };
+      if (legacySig) {
+        outState.legacyMigratedSig = legacySig;
+      } else if (parsed.legacyMigratedSig) {
+        outState.legacyMigratedSig = parsed.legacyMigratedSig;
+      }
+      return outState;
     } catch {
+      lastSyncedPrimaryRaw = null;
+      lastSyncedLegacyRaw = null;
       return fallback;
     }
   }
 
-  function saveUserState() {
+  function getNormVote(obj) {
+    if (!obj || typeof obj !== 'object') return 0;
+    return obj.vote === 1 ? 1 : (obj.vote === -1 ? -1 : 0);
+  }
+
+  function getVoteTs(obj) {
+    if (!obj || typeof obj !== 'object') return -1;
+    let vTs = -1;
+    if (
+      Object.prototype.hasOwnProperty.call(obj, 'voteUpdatedAt') &&
+      obj.voteUpdatedAt !== null &&
+      obj.voteUpdatedAt !== undefined &&
+      Number.isFinite(Number(obj.voteUpdatedAt))
+    ) {
+      vTs = Number(obj.voteUpdatedAt);
+    } else if (
+      Object.prototype.hasOwnProperty.call(obj, 'vote') &&
+      obj.vote !== undefined &&
+      obj.vote !== null &&
+      !obj.voteImplicit
+    ) {
+      vTs = Number(obj.updatedAt || 0);
+    }
+    if (
+      obj.voteNeutralizedTs !== undefined &&
+      obj.voteNeutralizedTs !== null &&
+      Number.isFinite(Number(obj.voteNeutralizedTs))
+    ) {
+      vTs = Math.max(vTs, Number(obj.voteNeutralizedTs));
+    }
+    return vTs;
+  }
+
+  function getPoolTs(obj) {
+    if (!obj || typeof obj !== 'object') return -1;
+    if (obj.poolImplicit) return -1;
+    if (
+      Object.prototype.hasOwnProperty.call(obj, 'poolUpdatedAt') &&
+      obj.poolUpdatedAt !== null &&
+      obj.poolUpdatedAt !== undefined &&
+      Number.isFinite(Number(obj.poolUpdatedAt))
+    ) {
+      return Number(obj.poolUpdatedAt);
+    }
+    if (
+      Object.prototype.hasOwnProperty.call(obj, 'inPool') &&
+      obj.inPool !== undefined &&
+      obj.inPool !== null
+    ) {
+      return Number(obj.updatedAt || 0);
+    }
+    return -1;
+  }
+
+  function getNoteTs(obj) {
+    if (!obj || typeof obj !== 'object') return -1;
+    if (
+      Object.prototype.hasOwnProperty.call(obj, 'noteUpdatedAt') &&
+      obj.noteUpdatedAt !== null &&
+      obj.noteUpdatedAt !== undefined &&
+      Number.isFinite(Number(obj.noteUpdatedAt))
+    ) {
+      return Number(obj.noteUpdatedAt);
+    }
+    if (String(obj.note || '').trim().length > 0) {
+      return Number(obj.updatedAt || 0);
+    }
+    return -1;
+  }
+
+  function getOwnPoolVal(obj) {
+    if (!obj || typeof obj !== 'object') return false;
+    if (
+      Object.prototype.hasOwnProperty.call(obj, 'treeOwnInPool') &&
+      obj.treeOwnInPool !== null &&
+      obj.treeOwnInPool !== undefined
+    ) {
+      return Boolean(obj.treeOwnInPool);
+    }
+    return Boolean(obj.inPool);
+  }
+
+  function getEffectivePoolEntry(obj) {
+    const rawPTs = getPoolTs(obj);
+    const rawVTs = getVoteTs(obj);
+    const rawVVal = getNormVote(obj);
+    if (rawVTs >= 0 && rawVVal === -1 && rawVTs > rawPTs) {
+      return { ts: rawVTs, val: false };
+    }
+    if (rawPTs >= 0) {
+      return { ts: rawPTs, val: getOwnPoolVal(obj) };
+    }
+    return { ts: -1, val: Boolean(obj?.inPool) };
+  }
+
+  function getNoteClearedAt(obj) {
+    if (!obj || typeof obj !== 'object') return -1;
+    if (
+      Object.prototype.hasOwnProperty.call(obj, 'noteClearedAt') &&
+      obj.noteClearedAt !== null &&
+      obj.noteClearedAt !== undefined &&
+      Number.isFinite(Number(obj.noteClearedAt))
+    ) {
+      return Number(obj.noteClearedAt);
+    }
+    return -1;
+  }
+
+  function extractNoteDelSegTs(obj) {
+    const out = {};
+    if (!obj || typeof obj !== 'object' || !obj.noteDelSegTs || typeof obj.noteDelSegTs !== 'object') return out;
+    for (const [rawSeg, rawTs] of Object.entries(obj.noteDelSegTs)) {
+      const seg = String(rawSeg || '').trim();
+      if (seg && Number.isFinite(Number(rawTs))) {
+        out[seg] = Math.max(out[seg] ?? -Infinity, Number(rawTs));
+      }
+    }
+    return out;
+  }
+
+  function extractNoteSegTs(obj) {
+    const out = {};
+    if (!obj || typeof obj !== 'object') return out;
+    const rawMap = (obj.noteSegTs && typeof obj.noteSegTs === 'object') ? obj.noteSegTs : null;
+    if (rawMap) {
+      for (const [rawSeg, rawTs] of Object.entries(rawMap)) {
+        const seg = String(rawSeg || '').trim();
+        if (seg && Number.isFinite(Number(rawTs))) {
+          out[seg] = Math.max(out[seg] ?? -Infinity, Number(rawTs));
+        }
+      }
+    }
+    const segs = splitNoteSegments(obj.note);
+    if (segs.length === 0) return out;
+    const fallbackTs = Math.max(0, getNoteTs(obj), Number(obj.updatedAt || 0));
+    for (const seg of segs) {
+      const explicitTs = rawMap && Object.prototype.hasOwnProperty.call(rawMap, seg) && Number.isFinite(Number(rawMap[seg]))
+        ? Number(rawMap[seg])
+        : fallbackTs;
+      out[seg] = Math.max(out[seg] ?? -Infinity, explicitTs);
+    }
+    return out;
+  }
+
+  function buildCanonicalNoteFromSegTs(segTsMap, delSegTsMap = {}, noteClearedAt = -1) {
+    const cleanAllAdd = {};
+    for (const [rawSeg, ts] of Object.entries(segTsMap || {})) {
+      const seg = String(rawSeg || '').trim();
+      if (seg && Number.isFinite(Number(ts))) {
+        cleanAllAdd[seg] = Math.max(cleanAllAdd[seg] ?? -Infinity, Number(ts));
+      }
+    }
+    const aliveEntries = Object.entries(cleanAllAdd).filter(([seg, addTs]) => {
+      const killTs = Math.max(
+        Number.isFinite(Number(delSegTsMap?.[seg])) ? Number(delSegTsMap[seg]) : -1,
+        Number.isFinite(Number(noteClearedAt)) ? Number(noteClearedAt) : -1
+      );
+      return Number(addTs) > killTs;
+    });
+    aliveEntries.sort((a, b) => {
+      const diff = Number(b[1]) - Number(a[1]);
+      if (diff !== 0) return diff;
+      return a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0);
+    });
+    const maxAddTs = Object.values(cleanAllAdd).length > 0
+      ? Math.max(...Object.values(cleanAllAdd))
+      : -1;
+    const maxDelTs = Object.values(delSegTsMap || {}).length > 0
+      ? Math.max(...Object.values(delSegTsMap).map(Number).filter(Number.isFinite))
+      : -1;
+    return {
+      note: aliveEntries.map(([seg]) => seg).join(' ｜ '),
+      noteSegTs: cleanAllAdd,
+      maxNoteTs: Math.max(-1, maxAddTs, maxDelTs, Number(noteClearedAt ?? -1))
+    };
+  }
+
+  function normalizeSingleItemCRDT(rawObj, isPaperBucket = false) {
+    if (!rawObj || typeof rawObj !== 'object') return rawObj;
+    const ts = Number(rawObj.updatedAt || 0);
+    const vTs = getVoteTs(rawObj);
+    const neutralTs = (
+      rawObj.voteNeutralizedTs !== undefined &&
+      rawObj.voteNeutralizedTs !== null &&
+      Number.isFinite(Number(rawObj.voteNeutralizedTs))
+    ) ? Number(rawObj.voteNeutralizedTs) : -1;
+    const effVVal = (vTs >= 0 && neutralTs === vTs) ? 0 : (vTs >= 0 ? getNormVote(rawObj) : 0);
+    const effPool = getEffectivePoolEntry(rawObj);
+    const hasSeparateTreeOwn = !isPaperBucket &&
+      Object.prototype.hasOwnProperty.call(rawObj, 'treeOwnInPool') &&
+      rawObj.treeOwnInPool !== null &&
+      rawObj.treeOwnInPool !== undefined;
+    const segTsMap = extractNoteSegTs(rawObj);
+    const delSegTsMap = extractNoteDelSegTs(rawObj);
+    const clearedAt = getNoteClearedAt(rawObj);
+    const canonSingleNote = buildCanonicalNoteFromSegTs(segTsMap, delSegTsMap, clearedAt);
+    const nTs = Math.max(getNoteTs(rawObj), canonSingleNote.maxNoteTs);
+    const rawTrimNote = String(rawObj.note || '').trim();
+    const effectiveNoteStr = (clearedAt >= 0 || Object.keys(delSegTsMap).length > 0)
+      ? canonSingleNote.note
+      : rawTrimNote;
+    const out = {
+      ...rawObj,
+      read: Boolean(rawObj.read),
+      taboo: Boolean(rawObj.taboo),
+      inPool: hasSeparateTreeOwn ? Boolean(rawObj.inPool) : effPool.val,
+      vote: effVVal,
+      note: effectiveNoteStr,
+      noteSegTs: canonSingleNote.noteSegTs,
+      noteDelSegTs: delSegTsMap,
+      noteClearedAt: clearedAt,
+      updatedAt: ts,
+      voteUpdatedAt: vTs,
+      poolUpdatedAt: effPool.ts,
+      noteUpdatedAt: nTs
+    };
+    if (!isPaperBucket && effPool.ts >= 0) {
+      out.treeOwnInPool = effPool.val;
+    } else {
+      delete out.treeOwnInPool;
+    }
+    if (vTs >= 0) delete out.voteImplicit;
+    else out.voteImplicit = true;
+    if (effPool.ts >= 0) delete out.poolImplicit;
+    else out.poolImplicit = true;
+    if (vTs >= 0 && neutralTs === vTs) out.voteNeutralizedTs = vTs;
+    else delete out.voteNeutralizedTs;
+    return out;
+  }
+
+  function pushConflictSnapsIntoMap(conflictMap, targetKey, snapshots) {
+    if (!conflictMap || typeof conflictMap !== 'object' || !Array.isArray(snapshots)) return;
+    const prev = Array.isArray(conflictMap[targetKey]) ? conflictMap[targetKey].slice() : [];
+    const bySig = new Map(
+      prev.map((h) => [`${h.paperId || ''}|${getNormVote(h)}|${h.inPool ? 1 : 0}|${String(h.note || '').trim()}`, h])
+    );
+    for (const s of snapshots) {
+      if (!s || typeof s !== 'object') continue;
+      const pid = s.paperId ? String(s.paperId) : '';
+      const v = getNormVote(s);
+      const ip = Boolean(s.inPool);
+      const nt = String(s.note || '').trim();
+      const sVTs = getVoteTs(s);
+      const sPTs = getPoolTs(s);
+      const sNTs = getNoteTs(s);
+      const sSegMap = extractNoteSegTs(s);
+      const hk = `${pid}|${v}|${ip ? 1 : 0}|${nt}`;
+      const existing = bySig.get(hk);
+      if (existing) {
+        existing.updatedAt = Math.max(Number(existing.updatedAt || 0), Number(s.updatedAt || 0));
+        if (sVTs >= 0) {
+          const exVTs = Object.prototype.hasOwnProperty.call(existing, 'voteUpdatedAt') ? Number(existing.voteUpdatedAt) : -1;
+          existing.voteUpdatedAt = Math.max(exVTs, sVTs);
+        }
+        if (sPTs >= 0) {
+          const exPTs = Object.prototype.hasOwnProperty.call(existing, 'poolUpdatedAt') ? Number(existing.poolUpdatedAt) : -1;
+          existing.poolUpdatedAt = Math.max(exPTs, sPTs);
+        }
+        if (sNTs >= 0) {
+          const exNTs = Object.prototype.hasOwnProperty.call(existing, 'noteUpdatedAt') ? Number(existing.noteUpdatedAt) : -1;
+          existing.noteUpdatedAt = Math.max(exNTs, sNTs);
+        }
+        if (Object.keys(sSegMap).length > 0) {
+          const exMap = (existing.noteSegTs && typeof existing.noteSegTs === 'object') ? { ...existing.noteSegTs } : extractNoteSegTs(existing);
+          for (const [seg, ts] of Object.entries(sSegMap)) {
+            exMap[seg] = Math.max(exMap[seg] ?? -Infinity, Number(ts));
+          }
+          existing.noteSegTs = exMap;
+        }
+        continue;
+      }
+      const entry = { vote: v, inPool: ip, note: nt, updatedAt: Number(s.updatedAt || 0) };
+      if (sVTs >= 0) entry.voteUpdatedAt = sVTs;
+      if (sPTs >= 0) entry.poolUpdatedAt = sPTs;
+      if (sNTs >= 0) entry.noteUpdatedAt = sNTs;
+      if (Object.keys(sSegMap).length > 0) entry.noteSegTs = sSegMap;
+      if (pid) entry.paperId = pid;
+      bySig.set(hk, entry);
+      prev.push(entry);
+    }
+    prev.sort((a, b) => {
+      const ka = `${a.paperId || ''}|${a.vote || 0}|${a.inPool ? 1 : 0}|${String(a.note || '').trim()}`;
+      const kb = `${b.paperId || ''}|${b.vote || 0}|${b.inPool ? 1 : 0}|${String(b.note || '').trim()}`;
+      return ka < kb ? -1 : (ka > kb ? 1 : 0);
+    });
+    conflictMap[targetKey] = prev;
+  }
+
+  function mergeItemIntoBucketCRDT(bucket, normCid, item, isPaperBucket = false, conflictMap = null, recordConflicts = true) {
+    if (!item || typeof item !== 'object') return;
+    const incN = normalizeSingleItemCRDT(item, isPaperBucket);
+    const rawCur = bucket[normCid];
+    if (!rawCur) {
+      bucket[normCid] = incN;
+      return;
+    }
+    const curN = normalizeSingleItemCRDT(rawCur, isPaperBucket);
+
+    const curVote = curN.vote;
+    const incVote = incN.vote;
+    const curVTs = curN.voteUpdatedAt;
+    const incVTs = incN.voteUpdatedAt;
+    const curPTs = curN.poolUpdatedAt;
+    const incPTs = incN.poolUpdatedAt;
+    const curOwnPool = curPTs >= 0 ? getOwnPoolVal(curN) : Boolean(curN.inPool);
+    const incOwnPool = incPTs >= 0 ? getOwnPoolVal(incN) : Boolean(incN.inPool);
+
+    const voteDiff = curVTs >= 0 && incVTs >= 0 && curVote !== incVote;
+    const poolDiff = curPTs >= 0 && incPTs >= 0 && curOwnPool !== incOwnPool;
+    const curNote = curN.note;
+    const incNote = incN.note;
+    const sameNoteSet = hasAllNoteSegments(curNote, incNote) && hasAllNoteSegments(incNote, curNote);
+    const noteDiff = Boolean(curNote && incNote && !sameNoteSet);
+
+    if (recordConflicts && conflictMap && (voteDiff || poolDiff || noteDiff)) {
+      const snapsToPush = [];
+      if (curN.voteNeutralizedTs === undefined) {
+        snapsToPush.push(isPaperBucket ? { ...curN, inPool: curOwnPool, paperId: normCid } : { ...curN, inPool: curOwnPool });
+      }
+      if (incN.voteNeutralizedTs === undefined) {
+        snapsToPush.push(isPaperBucket ? { ...incN, inPool: incOwnPool, paperId: normCid } : { ...incN, inPool: incOwnPool });
+      }
+      if (snapsToPush.length > 0) {
+        pushConflictSnapsIntoMap(conflictMap, normCid, snapsToPush);
+      }
+    }
+
+    const curNeutralTs = curN.voteNeutralizedTs !== undefined ? Number(curN.voteNeutralizedTs) : -1;
+    const incNeutralTs = incN.voteNeutralizedTs !== undefined ? Number(incN.voteNeutralizedTs) : -1;
+    const histArr = (conflictMap && Array.isArray(conflictMap[normCid])) ? conflictMap[normCid] : [];
+    const matchScope = (h) => isPaperBucket ? (!h?.paperId || h.paperId === normCid) : !h?.paperId;
+    const snapVTs = (h) => (
+      Object.prototype.hasOwnProperty.call(h || {}, 'voteUpdatedAt') && Number.isFinite(Number(h.voteUpdatedAt))
+        ? Number(h.voteUpdatedAt)
+        : Number(h?.updatedAt || 0)
+    );
+    const hasHistBothAt = (tsVal) => tsVal >= 0 &&
+      histArr.some((h) => matchScope(h) && snapVTs(h) === tsVal && Number(h?.vote) === 1) &&
+      histArr.some((h) => matchScope(h) && snapVTs(h) === tsVal && Number(h?.vote) === -1);
+
+    let resolvedVote = 0;
+    let nextVTs = -1;
+    let nextNeutralTs = -1;
+    if (curVTs < 0 && incVTs < 0) {
+      resolvedVote = 0;
+      nextVTs = -1;
+      nextNeutralTs = -1;
+    } else if (curVTs === incVTs) {
+      const voteConflict = curVote !== 0 && incVote !== 0 && curVote !== incVote;
+      const neutralized = Boolean(voteConflict || curNeutralTs === curVTs || incNeutralTs === curVTs || hasHistBothAt(curVTs));
+      resolvedVote = neutralized ? 0 : (incVote !== 0 ? incVote : curVote);
+      nextVTs = curVTs;
+      nextNeutralTs = neutralized ? curVTs : -1;
+    } else if (incVTs > curVTs) {
+      const neutralized = Boolean(incNeutralTs === incVTs || hasHistBothAt(incVTs));
+      resolvedVote = neutralized ? 0 : incVote;
+      nextVTs = incVTs;
+      nextNeutralTs = neutralized ? incVTs : -1;
+    } else {
+      const neutralized = Boolean(curNeutralTs === curVTs || hasHistBothAt(curVTs));
+      resolvedVote = neutralized ? 0 : curVote;
+      nextVTs = curVTs;
+      nextNeutralTs = neutralized ? curVTs : -1;
+    }
+
+    let resolvedOwnPool = false;
+    let nextPTs = -1;
+    if (curPTs < 0 && incPTs < 0) {
+      resolvedOwnPool = Boolean(curOwnPool || incOwnPool);
+      nextPTs = -1;
+    } else if (curPTs === incPTs) {
+      resolvedOwnPool = Boolean(curOwnPool || incOwnPool);
+      nextPTs = curPTs;
+    } else if (incPTs > curPTs) {
+      resolvedOwnPool = Boolean(incOwnPool);
+      nextPTs = incPTs;
+    } else {
+      resolvedOwnPool = Boolean(curOwnPool);
+      nextPTs = curPTs;
+    }
+
+    const joinedSegTs = {};
+    for (const [seg, ts] of Object.entries(curN.noteSegTs || {})) {
+      joinedSegTs[seg] = Math.max(joinedSegTs[seg] ?? -Infinity, Number(ts));
+    }
+    for (const [seg, ts] of Object.entries(incN.noteSegTs || {})) {
+      joinedSegTs[seg] = Math.max(joinedSegTs[seg] ?? -Infinity, Number(ts));
+    }
+    const joinedDelSegTs = {};
+    for (const [seg, ts] of Object.entries(curN.noteDelSegTs || {})) {
+      joinedDelSegTs[seg] = Math.max(joinedDelSegTs[seg] ?? -Infinity, Number(ts));
+    }
+    for (const [seg, ts] of Object.entries(incN.noteDelSegTs || {})) {
+      joinedDelSegTs[seg] = Math.max(joinedDelSegTs[seg] ?? -Infinity, Number(ts));
+    }
+    const joinedClearedAt = Math.max(getNoteClearedAt(curN), getNoteClearedAt(incN));
+    const canonNote = buildCanonicalNoteFromSegTs(joinedSegTs, joinedDelSegTs, joinedClearedAt);
+    const nextNTs = Math.max(curN.noteUpdatedAt, incN.noteUpdatedAt, canonNote.maxNoteTs);
+
+    const curUpdated = Number(curN.updatedAt || 0);
+    const incUpdated = Number(incN.updatedAt || 0);
+    const incNewerOverall = incUpdated !== curUpdated
+      ? incUpdated > curUpdated
+      : canonicalJson(incN) >= canonicalJson(curN);
+    const mergedFolded = Array.from(new Set([
+      ...(Array.isArray(curN.foldedBranchIds) ? curN.foldedBranchIds : []),
+      ...(Array.isArray(incN.foldedBranchIds) ? incN.foldedBranchIds : [])
+    ])).sort();
+    const mergedProjPools = Array.from(new Set([
+      ...(Array.isArray(curN.projectedPaperPoolIds) ? curN.projectedPaperPoolIds : []),
+      ...(Array.isArray(incN.projectedPaperPoolIds) ? incN.projectedPaperPoolIds : [])
+    ])).sort();
+    const mergedProjNotes = Array.from(new Set([
+      ...(Array.isArray(curN.projectedPaperNoteKeys) ? curN.projectedPaperNoteKeys : []),
+      ...(Array.isArray(incN.projectedPaperNoteKeys) ? incN.projectedPaperNoteKeys : [])
+    ])).sort();
+
+    const mergedObj = {
+      ...(incNewerOverall ? curN : incN),
+      ...(incNewerOverall ? incN : curN),
+      read: Boolean(curN.read || incN.read),
+      taboo: Boolean(curN.taboo || incN.taboo),
+      inPool: resolvedOwnPool,
+      vote: resolvedVote,
+      note: canonNote.note,
+      noteSegTs: canonNote.noteSegTs,
+      noteDelSegTs: joinedDelSegTs,
+      noteClearedAt: joinedClearedAt,
+      updatedAt: Math.max(curUpdated, incUpdated),
+      voteUpdatedAt: nextVTs,
+      poolUpdatedAt: nextPTs,
+      noteUpdatedAt: nextNTs
+    };
+    if (!isPaperBucket && nextPTs >= 0) {
+      mergedObj.treeOwnInPool = resolvedOwnPool;
+    } else {
+      delete mergedObj.treeOwnInPool;
+    }
+    if (mergedFolded.length > 0 || Array.isArray(curN.foldedBranchIds) || Array.isArray(incN.foldedBranchIds)) {
+      mergedObj.foldedBranchIds = mergedFolded;
+    }
+    if (mergedProjPools.length > 0 || Array.isArray(curN.projectedPaperPoolIds) || Array.isArray(incN.projectedPaperPoolIds)) {
+      mergedObj.projectedPaperPoolIds = mergedProjPools;
+    }
+    if (mergedProjNotes.length > 0 || Array.isArray(curN.projectedPaperNoteKeys) || Array.isArray(incN.projectedPaperNoteKeys)) {
+      mergedObj.projectedPaperNoteKeys = mergedProjNotes;
+    }
+    if (nextVTs >= 0) delete mergedObj.voteImplicit;
+    else mergedObj.voteImplicit = true;
+    if (nextPTs >= 0) delete mergedObj.poolImplicit;
+    else mergedObj.poolImplicit = true;
+    if (nextNeutralTs >= 0) mergedObj.voteNeutralizedTs = nextNeutralTs;
+    else delete mergedObj.voteNeutralizedTs;
+    bucket[normCid] = mergedObj;
+  }
+
+  function mergeConflictItemIntoBucket(bucket, normCid, item, isPaperBucket = false, recordConflicts = true) {
+    if (recordConflicts && state && state.userState && !state.userState.conflictHistory) {
+      state.userState.conflictHistory = {};
+    }
+    const cMap = (state && state.userState) ? state.userState.conflictHistory : null;
+    mergeItemIntoBucketCRDT(bucket, normCid, item, isPaperBucket, cMap, recordConflicts);
+  }
+
+  function extractNormalizedStateBuckets(src, recordConflicts = false) {
+    const pBucket = {};
+    const tBucket = {};
+    if (!src || typeof src !== 'object') return { paperItems: pBucket, treeItems: tBucket };
+    if (src.paperItems && typeof src.paperItems === 'object') {
+      for (const [rawK, v] of Object.entries(src.paperItems)) {
+        if (v && typeof v === 'object') {
+          mergeConflictItemIntoBucket(pBucket, toApoId(rawK), v, true, recordConflicts);
+        }
+      }
+    }
+    if (src.treeItems && typeof src.treeItems === 'object') {
+      for (const [k, v] of Object.entries(src.treeItems)) {
+        if (v && typeof v === 'object') {
+          mergeConflictItemIntoBucket(tBucket, k, v, false, recordConflicts);
+        }
+      }
+    }
+    if (src.items && typeof src.items === 'object') {
+      for (const [rawK, v] of Object.entries(src.items)) {
+        if (!v || typeof v !== 'object') continue;
+        const k = toApoId(rawK);
+        if (k.startsWith('APO_')) {
+          mergeConflictItemIntoBucket(pBucket, k, v, true, recordConflicts);
+        } else if (k.startsWith('TREE_')) {
+          mergeConflictItemIntoBucket(tBucket, k, v, false, recordConflicts);
+        }
+      }
+    }
+    return { paperItems: pBucket, treeItems: tBucket };
+  }
+
+  function canonicalJson(val) {
+    if (val === null || val === undefined || typeof val !== 'object') {
+      return JSON.stringify(val ?? null);
+    }
+    if (Array.isArray(val)) {
+      return `[${val.map((item) => canonicalJson(item)).join(',')}]`;
+    }
+    const keys = Object.keys(val).sort();
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(val[k])}`).join(',')}}`;
+  }
+
+  function reconcileExternalDiskState(options = {}) {
+    if (!state || !state.userState) return false;
+    let curPrimary = null;
+    let curLegacy = null;
     try {
-      localStorage.setItem(USER_STATE_KEY, JSON.stringify(state.userState));
+      curPrimary = localStorage.getItem(USER_STATE_KEY);
+      curLegacy = localStorage.getItem(LEGACY_STATE_KEY);
     } catch {
-      showToast('本地存储空间不足，建议立即导出备份');
+      return false;
+    }
+    const primaryChanged = curPrimary !== lastSyncedPrimaryRaw;
+    const legacyChanged = curLegacy !== lastSyncedLegacyRaw;
+    if (!primaryChanged && !legacyChanged) return false;
+
+    let baseObj = null;
+    if (lastSyncedPrimaryRaw) {
+      try { baseObj = JSON.parse(lastSyncedPrimaryRaw); } catch { baseObj = null; }
+    }
+    let theirsPrimary = null;
+    if (primaryChanged && curPrimary) {
+      try { theirsPrimary = JSON.parse(curPrimary); } catch { theirsPrimary = null; }
+    }
+    let theirsLegacy = null;
+    if (legacyChanged && curLegacy) {
+      try { theirsLegacy = JSON.parse(curLegacy); } catch { theirsLegacy = null; }
+    }
+
+    if (!state.userState.paperItems) state.userState.paperItems = {};
+    if (!state.userState.treeItems) state.userState.treeItems = {};
+    if (!state.userState.conflictHistory) state.userState.conflictHistory = {};
+
+    if (theirsPrimary && typeof theirsPrimary === 'object') {
+      if (theirsPrimary.conflictHistory && typeof theirsPrimary.conflictHistory === 'object') {
+        for (const [ck, cv] of Object.entries(theirsPrimary.conflictHistory)) {
+          if (Array.isArray(cv)) appendConflictSnapshots(toApoId(ck), cv);
+        }
+      }
+      const baseB = extractNormalizedStateBuckets(baseObj, false);
+      const theirB = extractNormalizedStateBuckets(theirsPrimary, true);
+      const mergeBucket3Way = (oursMap, baseMap, theirMap, isPaper) => {
+        const allKeys = new Set([
+          ...Object.keys(oursMap || {}),
+          ...Object.keys(baseMap || {}),
+          ...Object.keys(theirMap || {})
+        ]);
+        for (const k of allKeys) {
+          const oVal = oursMap[k];
+          const bVal = baseMap[k];
+          const tVal = theirMap[k];
+          if (!tVal || typeof tVal !== 'object') {
+            // Never delete existing entries when an older/partial snapshot omits keys
+            continue;
+          }
+          if (!oVal || typeof oVal !== 'object') {
+            oursMap[k] = normalizeSingleItemCRDT(tVal, isPaper);
+            continue;
+          }
+          const oJson = canonicalJson(oVal);
+          const bJson = canonicalJson(bVal ?? null);
+          const tJson = canonicalJson(tVal);
+          if (oJson === bJson) {
+            if (tJson === bJson) continue;
+            mergeConflictItemIntoBucket(oursMap, k, tVal, isPaper, true);
+          } else if (tJson === bJson) {
+            // Ours modified since base while theirs did not -> keep ours verbatim
+          } else {
+            mergeConflictItemIntoBucket(oursMap, k, tVal, isPaper, true);
+          }
+        }
+      };
+      mergeBucket3Way(state.userState.paperItems, baseB.paperItems, theirB.paperItems, true);
+      mergeBucket3Way(state.userState.treeItems, baseB.treeItems, theirB.treeItems, false);
+      for (const [tk, tv] of Object.entries(theirB.treeItems)) {
+        const wasPooled = Boolean(baseB.treeItems[tk]?.inPool);
+        const nowPooled = Boolean(state.userState.treeItems[tk]?.inPool);
+        if (!wasPooled && Boolean(tv?.inPool) && nowPooled) {
+          state.checkedPoolIds.add(tk);
+        } else if (wasPooled && !Boolean(tv?.inPool) && !nowPooled) {
+          state.checkedPoolIds.delete(tk);
+        }
+      }
+
+      const mergedUcb = mergeUcbStates(state.userState, null, theirsPrimary, null);
+      state.userState.ucbStats = mergedUcb.ucbStats;
+      state.userState.ucbRawSources = mergedUcb.ucbRawSources;
+      state.userState.ucbDeltas = mergedUcb.ucbDeltas;
+      state.userState.ucbDeltaTs = mergedUcb.ucbDeltaTs;
+      state.userState.ucbSnapshotAt = mergedUcb.ucbSnapshotAt;
+
+      if (Array.isArray(theirsPrimary.customCards)) {
+        const cMap = new Map((state.userState.customCards || []).map((c) => [toApoId(c.id), { ...c, id: toApoId(c.id) }]));
+        for (const c of theirsPrimary.customCards) {
+          if (c && c.id) {
+            const nid = toApoId(c.id);
+            const normC = { ...c, id: nid };
+            const prevC = cMap.get(nid);
+            if (!prevC) {
+              cMap.set(nid, normC);
+            } else {
+              const pTs = Number(prevC.updatedAt || prevC.createdAt || 0);
+              const nTs = Number(normC.updatedAt || normC.createdAt || 0);
+              if (nTs > pTs || (nTs === pTs && canonicalJson(normC) > canonicalJson(prevC))) {
+                cMap.set(nid, normC);
+              }
+            }
+          }
+        }
+        state.userState.customCards = Array.from(cMap.values());
+      }
+      if (Array.isArray(theirsPrimary.profileTags)) {
+        const pMap = new Map((state.userState.profileTags || []).map((t) => [t.text || t, t]));
+        for (const t of theirsPrimary.profileTags) {
+          const tk = t && typeof t === 'object' ? t.text : t;
+          if (!tk) continue;
+          const prevT = pMap.get(tk);
+          if (!prevT) {
+            pMap.set(tk, t);
+          } else if (typeof prevT === 'object' && typeof t === 'object') {
+            pMap.set(tk, { ...prevT, ...t, text: tk, active: Boolean(prevT.active || t.active) });
+          }
+        }
+        state.userState.profileTags = Array.from(pMap.values());
+      }
+      if (theirsPrimary.boostedCardIds && typeof theirsPrimary.boostedCardIds === 'object') {
+        const nextBoosts = { ...(state.userState.boostedCardIds || {}) };
+        for (const [bk, bv] of Object.entries(theirsPrimary.boostedCardIds)) {
+          const nbk = toApoId(bk);
+          nextBoosts[nbk] = Math.max(Number(nextBoosts[nbk] || 0), Number(bv || 0));
+        }
+        state.userState.boostedCardIds = nextBoosts;
+      }
+      const theirGaps = normalizeGapQuestions(theirsPrimary.gapQuestions || []);
+      if (theirGaps.length > 0) {
+        const gMap = new Map(normalizeGapQuestions(state.userState.gapQuestions).map((g) => [g.id, g]));
+        for (const g of theirGaps) {
+          if (!gMap.has(g.id)) gMap.set(g.id, g);
+        }
+        state.userState.gapQuestions = Array.from(gMap.values());
+      }
+      state.userState.lastBackupAt = Math.max(
+        Number(state.userState.lastBackupAt || 0),
+        Number(theirsPrimary.lastBackupAt || 0)
+      );
+      if (theirsPrimary.legacyMigratedSig && !state.userState.legacyMigratedSig) {
+        state.userState.legacyMigratedSig = theirsPrimary.legacyMigratedSig;
+      }
+    }
+
+    if (theirsLegacy && typeof theirsLegacy === 'object') {
+      const legSig = computeLegacySig(curLegacy);
+      if (state.userState.legacyMigratedSig !== legSig) {
+        if (theirsLegacy.conflictHistory && typeof theirsLegacy.conflictHistory === 'object') {
+          for (const [ck, cv] of Object.entries(theirsLegacy.conflictHistory)) {
+            if (Array.isArray(cv)) appendConflictSnapshots(toApoId(ck), cv);
+          }
+        }
+        const legB = extractNormalizedStateBuckets(theirsLegacy, true);
+        for (const [k, v] of Object.entries(legB.paperItems)) {
+          mergeConflictItemIntoBucket(state.userState.paperItems, k, v, true);
+        }
+        for (const [k, v] of Object.entries(legB.treeItems)) {
+          mergeConflictItemIntoBucket(state.userState.treeItems, k, v, false);
+        }
+        const mergedLegUcb = mergeUcbStates(state.userState, null, theirsLegacy, null);
+        state.userState.ucbStats = mergedLegUcb.ucbStats;
+        state.userState.ucbRawSources = mergedLegUcb.ucbRawSources;
+        state.userState.ucbDeltas = mergedLegUcb.ucbDeltas;
+        state.userState.ucbDeltaTs = mergedLegUcb.ucbDeltaTs;
+        state.userState.ucbSnapshotAt = mergedLegUcb.ucbSnapshotAt;
+        state.userState.legacyMigratedSig = legSig;
+      }
+    }
+
+    state.userState.items = {
+      ...(state.userState.paperItems || {}),
+      ...(state.userState.treeItems || {})
+    };
+    lastSyncedPrimaryRaw = curPrimary;
+    lastSyncedLegacyRaw = curLegacy;
+    if (options.projectTrees !== false && state.rawTreesBundle) {
+      hydrateTreesBundle(state.rawTreesBundle, { skipSave: true });
+      state.userState.items = {
+        ...(state.userState.paperItems || {}),
+        ...(state.userState.treeItems || {})
+      };
+    }
+    if (!options.skipHealPersist && (curPrimary !== null || curLegacy !== null)) {
+      const diskObj = primaryChanged ? theirsPrimary : baseObj;
+      if (!curPrimary || canonicalJson(state.userState) !== canonicalJson(diskObj)) {
+        saveUserState({ skipDiskReconcile: true, silentToast: true });
+      }
+    }
+    return true;
+  }
+
+  function saveUserState(options = {}) {
+    if (!options.skipDiskReconcile) {
+      reconcileExternalDiskState({
+        projectTrees: Boolean(state.rawTreesBundle && !options.insideHydrate),
+        skipHealPersist: true
+      });
+    }
+    state.userState.items = {
+      ...(state.userState.paperItems || {}),
+      ...(state.userState.treeItems || {})
+    };
+    let saved = false;
+    try {
+      const serialized = JSON.stringify(state.userState);
+      localStorage.setItem(USER_STATE_KEY, serialized);
+      lastSyncedPrimaryRaw = serialized;
+      try { lastSyncedLegacyRaw = localStorage.getItem(LEGACY_STATE_KEY); } catch { /* ignore */ }
+      saved = true;
+    } catch {
+      if (!options.silentToast) {
+        showToast('本地存储空间不足，更改未能写入本地存储');
+      }
     }
     updateBackupIndicator();
+    return saved;
   }
 
   function getItemState(cardId) {
-    const existing = state.userState.items[cardId];
+    const isTree = String(cardId || '').startsWith('TREE_');
+    const bucket = isTree ? (state.userState.treeItems || {}) : (state.userState.paperItems || {});
+    const existing = bucket[cardId] || state.userState.items[cardId];
     if (existing) {
       const vote = existing.vote === 1 ? 1 : (existing.vote === -1 ? -1 : 0);
       return {
@@ -322,6 +1481,9 @@
         vote: 0,
         taboo: false,
         note: '',
+        foldedBranchIds: [],
+        projectedPaperPoolIds: [],
+        projectedPaperNoteKeys: [],
         updatedAt: 0,
         ...existing,
         vote
@@ -333,21 +1495,128 @@
       vote: 0,
       taboo: false,
       note: '',
+      foldedBranchIds: [],
+      projectedPaperPoolIds: [],
+      projectedPaperNoteKeys: [],
       updatedAt: 0
     };
   }
 
-  function patchItemState(cardId, patch, countForBackup = false) {
+  function patchItemState(cardId, patch, countForBackup = false, options = {}) {
+    const prevSyncPrimary = lastSyncedPrimaryRaw;
+    const prevSyncLegacy = lastSyncedLegacyRaw;
+    const prevFullSnapshot = !options.skipSave ? JSON.stringify(state.userState) : null;
+    const extMerged = !options.skipSave ? reconcileExternalDiskState({ projectTrees: true, skipHealPersist: true }) : false;
+
+    const isTree = String(cardId || '').startsWith('TREE_');
+    if (isTree && !state.userState.treeItems) state.userState.treeItems = {};
+    if (!isTree && !state.userState.paperItems) state.userState.paperItems = {};
+    const bucket = isTree ? state.userState.treeItems : state.userState.paperItems;
+    const hadPrev = Object.prototype.hasOwnProperty.call(bucket, cardId);
+    const prevRaw = hadPrev ? { ...bucket[cardId] } : undefined;
+    const hadPrevItem = Object.prototype.hasOwnProperty.call(state.userState.items, cardId);
+    const prevItemRaw = hadPrevItem ? { ...state.userState.items[cardId] } : undefined;
+    const prevNotesCnt = state.userState.notesSinceBackup || 0;
+
     const prev = getItemState(cardId);
-    state.userState.items[cardId] = {
+    if (extMerged && hadPrev) {
+      const prevVote = prev.vote === 1 ? 1 : (prev.vote === -1 ? -1 : 0);
+      const nextVote = patch.vote !== undefined ? (patch.vote === 1 ? 1 : (patch.vote === -1 ? -1 : 0)) : prevVote;
+      const prevNote = String(prev.note || '').trim();
+      const nextNote = patch.note !== undefined ? String(patch.note || '').trim() : prevNote;
+      if ((prevVote !== 0 && nextVote !== prevVote) || (prevNote && nextNote !== prevNote)) {
+        appendConflictSnapshots(cardId, [isTree ? { ...prev } : { ...prev, paperId: cardId }]);
+      }
+    }
+    const prevVoteTs = hadPrev && prevRaw ? getVoteTs(prevRaw) : -1;
+    const prevPoolEntry = hadPrev && prevRaw ? getEffectivePoolEntry(prevRaw) : { ts: -1, val: false };
+    const prevNoteTs = hadPrev && prevRaw ? getNoteTs(prevRaw) : -1;
+    const prevSegMap = hadPrev && prevRaw ? extractNoteSegTs(prevRaw) : {};
+    const prevDelSegMap = hadPrev && prevRaw ? extractNoteDelSegTs(prevRaw) : {};
+    const prevClearedAt = hadPrev && prevRaw ? getNoteClearedAt(prevRaw) : -1;
+    const nextTs = Math.max(Date.now(), Number(prev.updatedAt || 0) + 1);
+    let nextPoolTs = prevPoolEntry.ts;
+    let nextOwnPoolVal = prevPoolEntry.val;
+    if (patch.inPool !== undefined) {
+      nextPoolTs = nextTs;
+      nextOwnPoolVal = Boolean(patch.inPool);
+    } else if (patch.vote === -1) {
+      nextPoolTs = nextTs;
+      nextOwnPoolVal = false;
+    }
+    let nextNoteSegTs = { ...prevSegMap };
+    let nextNoteDelSegTs = { ...prevDelSegMap };
+    let nextNoteClearedAt = prevClearedAt;
+    if (patch.note !== undefined) {
+      const newSegs = splitNoteSegments(patch.note);
+      const newSegSet = new Set(newSegs);
+      for (const oldSeg of new Set([...Object.keys(prevSegMap), ...splitNoteSegments(prev.note)])) {
+        if (oldSeg && !newSegSet.has(oldSeg)) {
+          nextNoteDelSegTs[oldSeg] = nextTs;
+        }
+      }
+      if (newSegs.length === 0) {
+        nextNoteClearedAt = nextTs;
+      }
+      nextNoteSegTs = { ...prevSegMap };
+      for (const seg of newSegs) {
+        const minAliveTs = Math.max(nextNoteDelSegTs[seg] ?? -1, nextNoteClearedAt) + 1;
+        const prevAddTs = Object.prototype.hasOwnProperty.call(prevSegMap, seg) ? Number(prevSegMap[seg]) : -1;
+        nextNoteSegTs[seg] = prevAddTs >= minAliveTs ? prevAddTs : Math.max(nextTs, minAliveTs);
+      }
+    }
+    const nextObj = {
       ...prev,
       ...patch,
-      updatedAt: Date.now()
+      noteSegTs: nextNoteSegTs,
+      noteDelSegTs: nextNoteDelSegTs,
+      noteClearedAt: nextNoteClearedAt,
+      updatedAt: nextTs,
+      voteUpdatedAt: patch.vote !== undefined ? nextTs : prevVoteTs,
+      poolUpdatedAt: nextPoolTs,
+      noteUpdatedAt: patch.note !== undefined ? nextTs : prevNoteTs
     };
-    if (countForBackup) {
-      state.userState.notesSinceBackup = (state.userState.notesSinceBackup || 0) + 1;
+    if (isTree && nextPoolTs >= 0) {
+      nextObj.treeOwnInPool = nextOwnPoolVal;
+    } else {
+      delete nextObj.treeOwnInPool;
     }
-    saveUserState();
+    if (nextObj.voteUpdatedAt >= 0) {
+      delete nextObj.voteImplicit;
+    } else {
+      nextObj.voteImplicit = true;
+    }
+    if (nextObj.poolUpdatedAt >= 0) {
+      delete nextObj.poolImplicit;
+    } else {
+      nextObj.poolImplicit = true;
+    }
+    if (patch.vote !== undefined) {
+      delete nextObj.voteNeutralizedTs;
+    }
+    bucket[cardId] = nextObj;
+    state.userState.items[cardId] = nextObj;
+    if (countForBackup) {
+      state.userState.notesSinceBackup = prevNotesCnt + 1;
+    }
+    if (options.skipSave) return true;
+    const saved = saveUserState();
+    if (!saved) {
+      if (prevFullSnapshot) {
+        state.userState = JSON.parse(prevFullSnapshot);
+      } else {
+        if (hadPrev) bucket[cardId] = prevRaw;
+        else delete bucket[cardId];
+        if (hadPrevItem) state.userState.items[cardId] = prevItemRaw;
+        else delete state.userState.items[cardId];
+        state.userState.notesSinceBackup = prevNotesCnt;
+      }
+      lastSyncedPrimaryRaw = prevSyncPrimary;
+      lastSyncedLegacyRaw = prevSyncLegacy;
+      updateBackupIndicator();
+      return false;
+    }
+    return true;
   }
 
   function updateBackupIndicator() {
@@ -361,12 +1630,14 @@
     dot.classList.toggle('hidden', !(count >= 10 && overdue));
   }
 
-  function applyTheme(theme) {
+  function applyTheme(theme, options = {}) {
     const resolved = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', resolved);
     $('meta-theme-color').setAttribute('content', resolved === 'light' ? '#F6F8FA' : '#0E1014');
     state.userState.theme = resolved;
-    saveUserState();
+    if (!options.skipSave) {
+      saveUserState();
+    }
   }
 
   function showToast(msg, opts = null) {
@@ -414,54 +1685,293 @@
 
   function resolveCanonicalCardId(rawId) {
     const clean = toApoId(String(rawId || '').trim().replace(/^#/, ''));
-    return state.mergedAliasMap.get(clean) || clean;
+    if (clean.startsWith('TREE_')) return clean;
+    return state.paperToTreeMap.get(clean) || state.mergedAliasMap.get(clean) || clean;
   }
 
-  function mergeCards(packCards) {
-    const map = new Map();
-    const aliasMap = new Map();
-    for (const c of packCards) {
-      if (c && c.id) {
-        map.set(c.id, c);
-        if (Array.isArray(c.mergedFromIds)) {
-          c.mergedFromIds.forEach((oldId) => {
-            if (oldId) aliasMap.set(toApoId(oldId), c.id);
+  function splitNoteSegments(raw) {
+    return String(raw || '')
+      .split(' ｜ ')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function hasExactNoteSegment(combinedStr, candidateNote) {
+    const cand = String(candidateNote || '').trim();
+    if (!cand) return true;
+    return splitNoteSegments(combinedStr).some((seg) => seg === cand);
+  }
+
+  function hasAllNoteSegments(supersetStr, subsetStr) {
+    const subSegs = splitNoteSegments(subsetStr);
+    if (subSegs.length === 0) return true;
+    const supSet = new Set(splitNoteSegments(supersetStr));
+    return subSegs.every((seg) => supSet.has(seg));
+  }
+
+  function hasProjectedTreeNote(combinedTreeNote, pid, paperNote) {
+    const cand = String(paperNote || '').trim();
+    if (!cand) return true;
+    const tagged = `[#${String(pid || '').slice(4, 8)}] ${cand}`;
+    return splitNoteSegments(combinedTreeNote).some((seg) => seg === cand || seg === tagged);
+  }
+
+  function mergeNoteStrings(primaryStr, secondaryStr) {
+    const out = splitNoteSegments(primaryStr);
+    for (const seg of splitNoteSegments(secondaryStr)) {
+      if (!hasExactNoteSegment(out.join(' ｜ '), seg)) {
+        out.push(seg);
+      }
+    }
+    return out.join(' ｜ ');
+  }
+
+  function appendConflictSnapshots(targetKey, snapshots) {
+    if (!state.userState.conflictHistory) state.userState.conflictHistory = {};
+    pushConflictSnapsIntoMap(state.userState.conflictHistory, targetKey, snapshots);
+  }
+
+  function hydrateTreesBundle(bundle, options = {}) {
+    const trees = Array.isArray(bundle?.trees) ? bundle.trees : [];
+    const papersObj = (bundle && bundle.papers && typeof bundle.papers === 'object') ? bundle.papers : {};
+    const p2tObj = (bundle && bundle.paperToTreeMap && typeof bundle.paperToTreeMap === 'object') ? bundle.paperToTreeMap : {};
+
+    const pMap = new Map();
+    for (const [pid, pobj] of Object.entries(papersObj)) {
+      pMap.set(pid, pobj);
+    }
+    const p2t = new Map();
+    for (const [pid, tid] of Object.entries(p2tObj)) {
+      p2t.set(pid, tid);
+    }
+    trees.forEach((t) => {
+      (t.allPaperIds || []).forEach((pid) => {
+        if (!p2t.has(pid)) p2t.set(pid, t.id);
+      });
+    });
+
+    state.papersMap = pMap;
+    state.paperToTreeMap = p2t;
+    state.mergedAliasMap = p2t;
+    state.cards = trees;
+
+    // Lossless idempotent v21 state projection:
+    // 1. NEVER delete paperItems[APO_xxx] or userState.items[APO_xxx]!
+    // 2. New tree vote starts at 0 (never overwrites or swallows conflicting +1/-1 paper votes);
+    // 3. Project legacy inPool & notes onto treeItems[treeId] if treeItems[treeId] was not yet touched,
+    //    and record any conflicting paper votes/notes in conflictHistory[treeId].
+    if (!state.userState.paperItems) state.userState.paperItems = {};
+    if (!state.userState.treeItems) state.userState.treeItems = {};
+    if (!state.userState.conflictHistory) state.userState.conflictHistory = {};
+
+    for (const [k, v] of Object.entries(state.userState.items || {})) {
+      const normK = toApoId(k);
+      if (normK.startsWith('APO_') && !state.userState.paperItems[normK]) {
+        state.userState.paperItems[normK] = normalizeSingleItemCRDT(v, true);
+      }
+    }
+
+    let changed = pendingLegacyPersist;
+    for (const t of trees) {
+      const memberStates = (t.allPaperIds || [])
+        .map((pid) => ({ pid, st: state.userState.paperItems[pid] }))
+        .filter((x) => Boolean(x.st));
+      const perPaperConflicts = [];
+      (t.allPaperIds || []).forEach((pid) => {
+        const ch = state.userState.conflictHistory[pid];
+        if (Array.isArray(ch)) {
+          ch.forEach((snap) => perPaperConflicts.push({ paperId: pid, ...snap }));
+        }
+      });
+      const existingTreeSt = state.userState.treeItems[t.id];
+      if (memberStates.length === 0 && perPaperConflicts.length === 0 && !existingTreeSt) continue;
+
+      // Pure join-semilattice projection:
+      // - treeOwnInPool + poolUpdatedAt store ONLY explicit tree-level pool actions (never mutated by paper projection!)
+      // - effective tree inPool is a pure function of (treeOwnEntry, maxActivePaperPoolTs, treeVoteVal)
+      const pooledPaperEntries = memberStates.filter((x) => Boolean(x.st.inPool));
+      const pooledPaperIds = Array.from(new Set(pooledPaperEntries.map((x) => x.pid)));
+      const anyPool = pooledPaperIds.length > 0;
+      const maxActivePaperPoolTs = pooledPaperEntries.length > 0
+        ? Math.max(...pooledPaperEntries.map((x) => Math.max(0, getEffectivePoolEntry(x.st).ts)))
+        : -1;
+
+      const noteByPair = new Map();
+      const pushNoteObj = (pid, srcObj) => {
+        const segMap = extractNoteSegTs(srcObj);
+        const voteVal = getNormVote(srcObj);
+        for (const [cleanN, segTs] of Object.entries(segMap)) {
+          if (!cleanN) continue;
+          const key = `${pid}::${cleanN}`;
+          const prevEntry = noteByPair.get(key);
+          if (prevEntry) {
+            prevEntry.ts = Math.max(prevEntry.ts, Number(segTs));
+          } else {
+            noteByPair.set(key, { pid, note: cleanN, vote: voteVal, ts: Number(segTs) });
+          }
+        }
+      };
+      memberStates.forEach((x) => pushNoteObj(x.pid, x.st));
+      perPaperConflicts.forEach((c) => pushNoteObj(c.paperId, c));
+      const notes = Array.from(noteByPair.values());
+
+      const distinctVotes = new Set([
+        ...memberStates.map((x) => x.st.vote || 0).filter((v) => v !== 0),
+        ...perPaperConflicts.map((c) => c.vote || 0).filter((v) => v !== 0)
+      ]);
+
+      if (distinctVotes.size > 1 || notes.length > 1 || perPaperConflicts.length > 0) {
+        const historyEntries = [];
+        perPaperConflicts.forEach((c) => {
+          historyEntries.push({
+            ...c,
+            paperId: c.paperId,
+            vote: getNormVote(c),
+            inPool: Boolean(c.inPool),
+            note: String(c.note || '').trim(),
+            updatedAt: Number(c.updatedAt || 0)
           });
+        });
+        memberStates.forEach((x) => {
+          historyEntries.push({
+            ...x.st,
+            paperId: x.pid,
+            vote: getNormVote(x.st),
+            inPool: Boolean(x.st.inPool),
+            note: String(x.st.note || '').trim(),
+            updatedAt: Number(x.st.updatedAt || 0)
+          });
+        });
+        appendConflictSnapshots(t.id, historyEntries);
+        changed = true;
+      }
+
+      const maxMemberTs = Math.max(
+        0,
+        ...memberStates.map((x) => Number(x.st.updatedAt || 0)),
+        ...perPaperConflicts.map((c) => Number(c.updatedAt || 0))
+      );
+      const anyRead = memberStates.some((x) => Boolean(x.st.read));
+      const isMultiPaperTree = (t.allPaperIds || []).length > 1;
+      const formatProjectedNote = (n) => isMultiPaperTree
+        ? `[#${n.pid.slice(4, 8)}] ${n.note}`
+        : n.note;
+      const noteKeysAll = notes.map((n) => `${n.pid}::${n.note}`).sort();
+      if (!existingTreeSt) {
+        if (anyRead || anyPool || notes.length > 0) {
+          const projSegTs = {};
+          for (const n of notes) {
+            const formatted = formatProjectedNote(n);
+            projSegTs[formatted] = Math.max(projSegTs[formatted] ?? -Infinity, n.ts);
+          }
+          const canonProj = buildCanonicalNoteFromSegTs(projSegTs);
+          state.userState.treeItems[t.id] = {
+            read: anyRead,
+            inPool: anyPool,
+            poolImplicit: true,
+            poolUpdatedAt: -1,
+            vote: 0,
+            voteImplicit: true,
+            voteUpdatedAt: -1,
+            noteUpdatedAt: canonProj.maxNoteTs,
+            taboo: false,
+            note: canonProj.note,
+            noteSegTs: canonProj.noteSegTs,
+            foldedBranchIds: [],
+            projectedPaperPoolIds: pooledPaperIds.slice().sort(),
+            projectedPaperNoteKeys: noteKeysAll,
+            updatedAt: maxMemberTs
+          };
+          if (anyPool) state.checkedPoolIds.add(t.id);
+          changed = true;
+        }
+      } else {
+        let treePatched = false;
+        const nextTreeRead = Boolean(existingTreeSt.read || anyRead);
+        if (Boolean(existingTreeSt.read) !== nextTreeRead) {
+          existingTreeSt.read = nextTreeRead;
+          treePatched = true;
+        }
+        const ownEntry = getEffectivePoolEntry(existingTreeSt);
+        const treeVoteVal = getNormVote(existingTreeSt);
+        const treeDismissTs = (treeVoteVal === -1 && getVoteTs(existingTreeSt) >= 0)
+          ? getVoteTs(existingTreeSt)
+          : -1;
+        const candPoolTs = Math.max(ownEntry.ts, maxActivePaperPoolTs);
+        let candPoolVal = false;
+        if (ownEntry.ts < 0 && maxActivePaperPoolTs < 0) {
+          candPoolVal = false;
+        } else if (maxActivePaperPoolTs > ownEntry.ts) {
+          candPoolVal = true;
+        } else if (maxActivePaperPoolTs === ownEntry.ts) {
+          candPoolVal = Boolean(ownEntry.val || maxActivePaperPoolTs >= 0);
+        } else {
+          candPoolVal = Boolean(ownEntry.val);
+        }
+        const resolvedTreeInPool = candPoolVal && (
+          treeDismissTs < 0 ||
+          candPoolTs > treeDismissTs ||
+          (ownEntry.ts === treeDismissTs && Boolean(ownEntry.val))
+        );
+        const sortedPooledIds = pooledPaperIds.slice().sort();
+        const prevProjIds = Array.isArray(existingTreeSt.projectedPaperPoolIds) ? existingTreeSt.projectedPaperPoolIds : [];
+        if (Boolean(existingTreeSt.inPool) !== resolvedTreeInPool || prevProjIds.join(',') !== sortedPooledIds.join(',')) {
+          existingTreeSt.inPool = resolvedTreeInPool;
+          existingTreeSt.projectedPaperPoolIds = sortedPooledIds;
+          if (ownEntry.ts >= 0) {
+            existingTreeSt.treeOwnInPool = ownEntry.val;
+            existingTreeSt.poolUpdatedAt = ownEntry.ts;
+            delete existingTreeSt.poolImplicit;
+          } else {
+            delete existingTreeSt.treeOwnInPool;
+            existingTreeSt.poolUpdatedAt = -1;
+            existingTreeSt.poolImplicit = true;
+          }
+          if (resolvedTreeInPool) state.checkedPoolIds.add(t.id);
+          else state.checkedPoolIds.delete(t.id);
+          treePatched = true;
+        }
+        if (notes.length > 0) {
+          const alreadyProjectedNotes = new Set([
+            ...(Array.isArray(existingTreeSt.projectedPaperNoteKeys) ? existingTreeSt.projectedPaperNoteKeys : []),
+            ...noteKeysAll
+          ]);
+          const mergedTreeSegTs = { ...extractNoteSegTs(existingTreeSt) };
+          for (const n of notes) {
+            const formatted = formatProjectedNote(n);
+            mergedTreeSegTs[formatted] = Math.max(mergedTreeSegTs[formatted] ?? -Infinity, n.ts);
+          }
+          const treeDelMap = extractNoteDelSegTs(existingTreeSt);
+          const treeClearedAt = getNoteClearedAt(existingTreeSt);
+          const canonTreeNote = buildCanonicalNoteFromSegTs(mergedTreeSegTs, treeDelMap, treeClearedAt);
+          const nextProjNoteKeys = Array.from(alreadyProjectedNotes).sort();
+          const prevProjNoteKeys = Array.isArray(existingTreeSt.projectedPaperNoteKeys) ? existingTreeSt.projectedPaperNoteKeys : [];
+          if (
+            canonTreeNote.note !== String(existingTreeSt.note || '').trim() ||
+            canonicalJson(canonTreeNote.noteSegTs) !== canonicalJson(existingTreeSt.noteSegTs || {}) ||
+            prevProjNoteKeys.join(',') !== nextProjNoteKeys.join(',')
+          ) {
+            existingTreeSt.projectedPaperNoteKeys = nextProjNoteKeys;
+            existingTreeSt.note = canonTreeNote.note;
+            existingTreeSt.noteSegTs = canonTreeNote.noteSegTs;
+            existingTreeSt.noteDelSegTs = treeDelMap;
+            existingTreeSt.noteClearedAt = treeClearedAt;
+            existingTreeSt.noteUpdatedAt = Math.max(getNoteTs(existingTreeSt), canonTreeNote.maxNoteTs);
+            treePatched = true;
+          }
+        }
+        if (treePatched) {
+          existingTreeSt.updatedAt = Math.max(Number(existingTreeSt.updatedAt || 0), maxMemberTs);
+          state.userState.treeItems[t.id] = normalizeSingleItemCRDT(existingTreeSt, false);
+          changed = true;
         }
       }
     }
-    for (const c of state.userState.customCards || []) {
-      if (c && c.id && !map.has(c.id) && !aliasMap.has(c.id)) {
-        map.set(c.id, c);
+    if (changed && !options.skipSave) {
+      if (saveUserState({ insideHydrate: true })) {
+        pendingLegacyPersist = false;
       }
     }
-    state.mergedAliasMap = aliasMap;
-    state.cards = Array.from(map.values());
-
-    // Migrate any user pool/note state from absorbed sibling IDs onto the surviving Master Card
-    let migrated = false;
-    aliasMap.forEach((primaryId, oldId) => {
-      const oldSt = state.userState.items[oldId];
-      if (!oldSt) return;
-      const curSt = getItemState(primaryId);
-      const mergedNote = [curSt.note, oldSt.note].map((s) => (s || '').trim()).filter(Boolean);
-      const dedupNote = Array.from(new Set(mergedNote)).join('；');
-      const nextInPool = Boolean(curSt.inPool || oldSt.inPool);
-      const nextVote = (curSt.vote === 1 || oldSt.vote === 1)
-        ? 1
-        : ((!nextInPool && (curSt.vote === -1 || oldSt.vote === -1)) ? -1 : 0);
-      state.userState.items[primaryId] = {
-        ...curSt,
-        read: Boolean(curSt.read || oldSt.read),
-        inPool: nextInPool,
-        vote: nextVote,
-        note: dedupNote,
-        updatedAt: Math.max(Number(curSt.updatedAt || 0), Number(oldSt.updatedAt || 0), Date.now())
-      };
-      delete state.userState.items[oldId];
-      migrated = true;
-    });
-    if (migrated) saveUserState();
   }
 
   // Decayed Split-Tag UCB1 + Multi-Axis Sliding-Window MMR Cooldown (v15)
@@ -470,6 +1980,10 @@
     if (!state.userState.ucbStats) state.userState.ucbStats = {};
     if (!state.userState.boostedCardIds) state.userState.boostedCardIds = {};
 
+    const nowBehaviorTs = Date.now();
+    if (!state.userState.ucbDeltaTs) state.userState.ucbDeltaTs = {};
+    if (!state.userState.ucbDeltas) state.userState.ucbDeltas = {};
+    const rawSrcMap = state.userState.ucbRawSources || {};
     const share = 1 / card.tags.length;
     card.tags.forEach((tag) => {
       const cur = state.userState.ucbStats[tag] || { impressions: 0, rewards: 0 };
@@ -481,7 +1995,22 @@
         cur.rewards = Math.max(0, Number((cur.rewards + rewardDelta * share).toFixed(4)));
       }
       state.userState.ucbStats[tag] = cur;
+      let rawImp = 0;
+      let rawRew = 0;
+      for (const [rt, st] of Object.entries(rawSrcMap)) {
+        if (LEGACY_TAG_MAP[rt] === tag && st) {
+          rawImp += Number(st.impressions || 0);
+          rawRew += Number(st.rewards || 0);
+        }
+      }
+      state.userState.ucbDeltas[tag] = {
+        impressions: Number((cur.impressions - rawImp).toFixed(4)),
+        rewards: Number((cur.rewards - rawRew).toFixed(4)),
+        ts: nowBehaviorTs
+      };
+      state.userState.ucbDeltaTs[tag] = nowBehaviorTs;
     });
+    state.userState.ucbSnapshotAt = nowBehaviorTs;
 
     // Mild neighbor affinity (capped at 0.18 so it never overrides semantic/outcome cooldowns)
     if (rewardDelta >= 1.0 && Array.isArray(card.similarIds)) {
@@ -667,12 +2196,17 @@
     const clearPackBtn = $('btn-clear-pack');
     const groupEl = filterBtn ? filterBtn.closest('.filter-pill-group') : null;
     const activePack = state.feedPackId ? QUICK_PACKS.find((p) => p.id === state.feedPackId) : null;
+    const hasRoi = state.feedRoiSet.size > 0;
     if (filterBtn) {
-      const hasExtra = Boolean(activePack) || state.feedLikedOnly || state.feedTier === '全部' || state.feedPopSet.size > 0 || state.feedTagSet.size > 0;
+      const hasExtra = Boolean(activePack) || hasRoi || state.feedLikedOnly || state.feedTier === '全部' || state.feedPopSet.size > 0 || state.feedTagSet.size > 0;
       filterBtn.classList.toggle('has-filter', hasExtra);
       if (activePack) {
         filterBtn.textContent = activePack.short;
         filterBtn.setAttribute('aria-label', `当前速查包：${activePack.label}（点击打开筛选面板）`);
+      } else if (hasRoi) {
+        const firstRoi = ROI_FILTER_LABELS[Array.from(state.feedRoiSet)[0]] || '高性价比';
+        filterBtn.textContent = state.feedRoiSet.size > 1 ? `${firstRoi}+${state.feedRoiSet.size - 1}` : firstRoi;
+        filterBtn.setAttribute('aria-label', '当前已启用高性价比四维筛选（点击打开筛选面板）');
       } else if (state.feedLikedOnly) {
         filterBtn.textContent = '只看赞过';
         filterBtn.setAttribute('aria-label', '当前筛选：只看赞过（点击打开筛选面板）');
@@ -681,17 +2215,30 @@
         filterBtn.setAttribute('aria-label', '打开多维客观筛选面板');
       }
     }
+    const hasQuickClear = Boolean(activePack) || hasRoi;
     if (groupEl) {
-      groupEl.classList.toggle('has-pack', Boolean(activePack));
+      groupEl.classList.toggle('has-pack', hasQuickClear);
     }
     if (clearPackBtn) {
-      clearPackBtn.classList.toggle('hidden', !activePack);
+      clearPackBtn.classList.toggle('hidden', !hasQuickClear);
     }
   }
 
   function renderFeedFilterPanel() {
     const panel = $('feed-filter-panel');
     if (!panel) return;
+
+    document.querySelectorAll('#ff-roi-chips .ff-roi-chip').forEach((btn) => {
+      const key = btn.dataset.roi;
+      const singleSet = new Set([key]);
+      const matchCnt = state.cards.filter((c) => getItemState(c.id).vote !== -1 && treeMatchesRoiSet(c, singleSet).hit).length;
+      const baseTitle = ROI_FILTER_LABELS[key] || key;
+      const icon = key === 'zeroCost' ? '💸 ' : (key === 'quick5m' ? '⏱ ' : (key === 'nullDebunk' ? '🛡 ' : '🏛 '));
+      btn.textContent = `${icon}${baseTitle} (${matchCnt})`;
+      const isAct = state.feedRoiSet.has(key);
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', String(isAct));
+    });
 
     const packWrap = $('ff-pack-chips');
     if (packWrap) {
@@ -777,7 +2324,7 @@
 
     const cntEl = $('ff-match-count');
     if (cntEl) {
-      cntEl.textContent = `当前筛选匹配 ${state.queue.length} / ${state.cards.length} 张主卡`;
+      cntEl.textContent = `当前筛选匹配 ${state.queue.length} / ${state.cards.length} 棵命题树`;
     }
     syncTopLaneButtons();
   }
@@ -789,12 +2336,16 @@
       if (state.feedLikedOnly && itemSt.vote !== 1) return false;
       const cLane = normalizeLane(c.lane || c.tier);
       if (state.feedTier !== '全部' && cLane !== state.feedTier) return false;
-      if (state.feedPopSet.size > 0 && !state.feedPopSet.has(c.popCategory || '常规成人')) return false;
+      if (state.feedPopSet.size > 0) {
+        const pops = Array.isArray(c.popCategories) && c.popCategories.length > 0 ? c.popCategories : [c.popCategory || '常规成人'];
+        if (!pops.some((p) => state.feedPopSet.has(p))) return false;
+      }
       if (state.feedTagSet.size > 0) {
         const hit = (c.tags || []).some((t) => state.feedTagSet.has(t));
         if (!hit) return false;
       }
       if (state.feedPackId && !matchesQuickPack(c, state.feedPackId)) return false;
+      if (state.feedRoiSet.size > 0 && !treeMatchesRoiSet(c, state.feedRoiSet).hit) return false;
       return true;
     });
 
@@ -864,13 +2415,43 @@
     return true;
   }
 
-  function jumpToCardById(cardId) {
-    const canonId = resolveCanonicalCardId(cardId);
-    const target = state.cards.find((c) => c.id === canonId);
+  function jumpToCardById(cardId, preferredTreeId = null) {
+    let rawInput = String(cardId || '').trim();
+    let explicitTree = preferredTreeId ? String(preferredTreeId).trim() : '';
+    if (rawInput.includes('card=')) {
+      const qIdx = rawInput.indexOf('?');
+      const sp = new URLSearchParams(qIdx >= 0 ? rawInput.slice(qIdx + 1) : rawInput);
+      rawInput = sp.get('card') || rawInput;
+      if (!explicitTree && sp.get('tree')) explicitTree = sp.get('tree');
+    }
+    const rawClean = toApoId(rawInput.replace(/^#/, ''));
+    let target = null;
+    if (explicitTree) {
+      const prefT = state.cards.find((c) => c.id === explicitTree);
+      if (prefT && (prefT.id === rawClean || (prefT.allPaperIds || []).includes(rawClean))) {
+        target = prefT;
+      }
+    }
+    if (!target) {
+      const canonId = resolveCanonicalCardId(rawClean);
+      target = state.cards.find((c) => c.id === canonId) || null;
+    }
     if (!target) {
       showToast(`未在当前题库找到卡片 #${cardId}`);
       return false;
     }
+
+    // If caller jumped via a specific constituent paper APO_xxx, preserve exact paper identity AND pre-select branch!
+    if (rawClean.startsWith('APO_') && (target.allPaperIds || []).includes(rawClean)) {
+      state.selectedPaperByTree.set(target.id, rawClean);
+      const bIdx = Array.isArray(target.branches)
+        ? target.branches.findIndex((b) => Array.isArray(b.paperIds) && b.paperIds.includes(rawClean))
+        : -1;
+      state.selectedBranchByTree.set(target.id, bIdx >= 0 ? bIdx : -1);
+    } else {
+      state.selectedPaperByTree.delete(target.id);
+    }
+
     const targetSt = getItemState(target.id);
     const ffPanel = $('feed-filter-panel');
     if (ffPanel) ffPanel.classList.add('hidden');
@@ -892,8 +2473,12 @@
     if (state.feedLikedOnly && targetSt.vote !== 1) {
       state.feedLikedOnly = false;
     }
-    if (state.feedPopSet.size > 0 && !state.feedPopSet.has(target.popCategory || '常规成人')) {
-      state.feedPopSet.clear();
+    if (state.feedRoiSet.size > 0 && !treeMatchesRoiSet(target, state.feedRoiSet).hit) {
+      state.feedRoiSet.clear();
+    }
+    if (state.feedPopSet.size > 0) {
+      const pops = Array.isArray(target.popCategories) && target.popCategories.length > 0 ? target.popCategories : [target.popCategory || '常规成人'];
+      if (!pops.some((p) => state.feedPopSet.has(p))) state.feedPopSet.clear();
     }
     if (state.feedTagSet.size > 0 && !(target.tags || []).some((t) => state.feedTagSet.has(t))) {
       state.feedTagSet.clear();
@@ -903,13 +2488,38 @@
     }
     rebuildQueue(target.id);
     renderCurrentCard(true);
-    showToast(`已跳转至文献卡 #${target.id}`);
+    showToast(`已跳转至命题树 #${target.id}`);
     return true;
   }
 
   function updatePoolCountBadge() {
     const poolCount = state.cards.filter((c) => getItemState(c.id).inPool).length;
     $('pool-count').textContent = String(poolCount);
+  }
+
+  function getActivePaperForTree(tree) {
+    if (!tree) return null;
+    const selIdx = state.selectedBranchByTree.has(tree.id) ? state.selectedBranchByTree.get(tree.id) : -1;
+    const branches = Array.isArray(tree.branches) ? tree.branches : [];
+    const pinnedPid = state.selectedPaperByTree.get(tree.id);
+    if (pinnedPid && (tree.allPaperIds || []).includes(pinnedPid) && state.papersMap.has(pinnedPid)) {
+      if (selIdx >= 0 && selIdx < branches.length) {
+        if ((branches[selIdx].paperIds || []).includes(pinnedPid)) {
+          return state.papersMap.get(pinnedPid);
+        }
+      } else {
+        return state.papersMap.get(pinnedPid);
+      }
+    }
+    if (selIdx >= 0 && selIdx < branches.length) {
+      const bPid = (branches[selIdx].paperIds || [])[0];
+      if (bPid && state.papersMap.has(bPid)) return state.papersMap.get(bPid);
+    }
+    if (tree.primaryPaperId && state.papersMap.has(tree.primaryPaperId)) {
+      return state.papersMap.get(tree.primaryPaperId);
+    }
+    const firstPid = (tree.allPaperIds || [])[0];
+    return (firstPid && state.papersMap.get(firstPid)) || null;
   }
 
   function renderCurrentCard(animateFlash = false) {
@@ -922,23 +2532,72 @@
       updatePoolCountBadge();
       if (!card) {
         if (feedView) feedView.classList.remove('is-explore-card');
-        $('card-tier-badge').textContent = '空';
+        const tierBadgeEl = $('card-tier-badge');
+        if (tierBadgeEl) {
+          tierBadgeEl.textContent = '空';
+          tierBadgeEl.className = 'badge badge-robust';
+        }
         const dBadge = $('card-design-badge');
         if (dBadge) dBadge.textContent = '无匹配';
-        $('card-sample-badge').textContent = '当前筛选下暂无卡片';
-        $('card-headline').textContent = '当前筛选条件无匹配文献，请点击顶栏「筛选」重置条件';
+        $('card-sample-badge').textContent = '当前筛选下暂无命题树';
+        const sFlag = $('card-status-flag');
+        if (sFlag) {
+          sFlag.className = 'status-flag';
+          sFlag.textContent = '—';
+        }
+        $('card-headline').textContent = '当前筛选条件无匹配命题，请点击顶栏「筛选」重置条件';
         const expBar = $('explore-warning-bar');
         if (expBar) expBar.classList.add('hidden');
-        $('slot-label-1').textContent = '怎么测的';
-        $('slot-label-2').textContent = '结果反差';
+        const sumRowEl = $('slot-row-1');
+        if (sumRowEl) sumRowEl.classList.remove('is-branch-preview');
+        const backRootEl = $('btn-back-to-root');
+        if (backRootEl) backRootEl.classList.add('hidden');
+        const hitPillEl = $('card-filter-hit');
+        if (hitPillEl) {
+          hitPillEl.textContent = '';
+          hitPillEl.classList.add('hidden');
+        }
+        $('slot-label-1').textContent = '主干短摘要';
         $('slot-val-1').textContent = '—';
-        $('slot-val-2').textContent = '—';
+        const fundEl = $('card-funding-badge');
+        if (fundEl) {
+          fundEl.className = 'funding-stamp';
+          fundEl.textContent = '—';
+        }
         $('card-tags').innerHTML = '';
         $('card-citation').textContent = '';
-        const cav = $('card-caveat-bar');
-        if (cav) cav.textContent = '学术文献客观参数摘录，非医疗或行动建议';
+        const treeTitleEmpty = $('tree-zone-title');
+        if (treeTitleEmpty) treeTitleEmpty.textContent = '🌿 同族条件分支';
+        const bList = $('tree-branch-list');
+        if (bList) bList.innerHTML = '';
+        const caveatBarEmpty = $('card-caveat-bar');
+        if (caveatBarEmpty) caveatBarEmpty.textContent = '';
+        const caveatEmpty = $('card-caveat');
+        if (caveatEmpty) caveatEmpty.textContent = '';
         const foilBox = $('card-foil-box');
         if (foilBox) foilBox.classList.add('hidden');
+        const notePrevEl = $('card-note-preview');
+        if (notePrevEl) {
+          notePrevEl.textContent = '当前无匹配命题';
+          notePrevEl.classList.add('empty');
+        }
+        const vUp = $('btn-vote-up');
+        if (vUp) {
+          vUp.classList.remove('active');
+          vUp.setAttribute('aria-pressed', 'false');
+          vUp.textContent = '👍 赞';
+        }
+        const vDown = $('btn-vote-down');
+        if (vDown) {
+          vDown.classList.remove('active');
+          vDown.setAttribute('aria-pressed', 'false');
+          vDown.textContent = '👎 折叠';
+        }
+        const pBtn = $('btn-pool-toggle');
+        if (pBtn) {
+          pBtn.classList.remove('active');
+          pBtn.textContent = '☆ 入池';
+        }
         $('card-index-flag').textContent = '0/0';
         return;
       }
@@ -948,12 +2607,20 @@
       if (!isFoilView) {
         state.laneCursors[state.feedTier] = card.id;
       }
-      const cLane = normalizeLane(card.lane || cLaneFallback(card));
-      function cLaneFallback(c) { return c.tier; }
-      const isExplore = cLane === '前沿探索';
+      const cLane = normalizeLane(card.lane || card.tier);
+      const isExplore = cLane === '前沿探索' || !card.root;
       if (feedView) {
         feedView.classList.toggle('is-explore-card', isExplore);
       }
+
+      // Check ROI filter match & optionally auto-focus matched branch if root didn't match
+      const roiMatch = treeMatchesRoiSet(card, state.feedRoiSet);
+      if (!state.selectedBranchByTree.has(card.id)) {
+        state.selectedBranchByTree.set(card.id, roiMatch.matchedBranchIdx >= 0 ? roiMatch.matchedBranchIdx : -1);
+      }
+      const branches = Array.isArray(card.branches) ? card.branches : [];
+      let selIdx = state.selectedBranchByTree.get(card.id) ?? -1;
+      if (selIdx >= branches.length) selIdx = -1;
 
       const tierBadge = $('card-tier-badge');
       tierBadge.textContent = cLane;
@@ -961,10 +2628,14 @@
 
       const designBadge = $('card-design-badge');
       if (designBadge) {
-        designBadge.textContent = card.designBadge || '实证研究';
+        const pCnt = Number(card.paperCount || 1);
+        const sgCnt = Number(card.sampleGroupCount || pCnt);
+        designBadge.textContent = pCnt > 1
+          ? (sgCnt < pCnt ? `聚合 ${pCnt} 篇·${sgCnt}组样本` : `聚合 ${pCnt} 篇实证`)
+          : (card.designBadge || '实证研究');
       }
 
-      $('card-sample-badge').textContent = card.popBadge || card.sampleBadge || '';
+      $('card-sample-badge').textContent = card.costLabel || card.popCategory || '';
       $('card-index-flag').textContent = isFoilView
         ? '关联对照'
         : `${state.currentIndex + 1}/${state.queue.length}`;
@@ -999,30 +2670,67 @@
       // Golden anchor headline (strictly locked at top: 88px)
       $('card-headline').textContent = card.headline || '';
 
-      // Persistent crimson warning banner for Frontier Exploration cards
+      // Persistent crimson warning banner for Frontier Exploration trees (root === null)
       const expBar = $('explore-warning-bar');
       if (expBar) {
         if (isExplore) {
-          const reasonHead = String(card.caveatNote || '').split('｜')[0] || '小样本或特殊条件试验记录 · 尚未形成广泛共识';
-          expBar.textContent = `⚠️ ${reasonHead}（非日常行动建议）`;
+          expBar.textContent = '⚠️ 尚无大样本共识主干 · 以下为探索性实测分支（非日常行动建议）';
           expBar.classList.remove('hidden');
         } else {
           expBar.classList.add('hidden');
         }
       }
 
-      // Human-language two-box experiment story (怎么测的 + 结果反差)
-      $('slot-label-1').textContent = '怎么测的';
-      $('slot-label-2').textContent = '结果反差';
-      $('slot-val-1').textContent = card.methodText || card.protocol || '—';
-      $('slot-val-2').textContent = card.resultText || card.boundary || '—';
+      // Upper Root Short Summary (or in-place selected branch preview — zero vertical height shift!)
+      const sumRow = $('slot-row-1');
+      const backRootBtn = $('btn-back-to-root');
+      const hitPill = $('card-filter-hit');
+      const fundStamp = $('card-funding-badge');
 
-      const cavBar = $('card-caveat-bar');
-      if (cavBar) {
-        const rawCav = String(card.caveatNote || '学术文献客观参数摘录，非医疗或行动建议');
-        cavBar.textContent = isExplore && rawCav.includes('｜')
-          ? rawCav.split('｜').slice(1).join('｜')
-          : rawCav;
+      if (hitPill) {
+        const displayedMeta = (selIdx >= 0 && branches[selIdx])
+          ? branches[selIdx].actionMeta
+          : (card.root ? card.root.actionMeta : null);
+        const activeNodeMatches = state.feedRoiSet.size > 0 && (
+          displayedMeta
+            ? nodeMatchesRoiSet(displayedMeta, card, state.feedRoiSet)
+            : (selIdx < 0 && !card.root && roiMatch.hit && roiMatch.matchedBranchIdx < 0)
+        );
+        if (activeNodeMatches && roiMatch.hitLabels.length > 0) {
+          hitPill.textContent = `✓ ${roiMatch.hitLabels.join('·')}`;
+          hitPill.classList.remove('hidden');
+        } else {
+          hitPill.classList.add('hidden');
+        }
+      }
+
+      const activePaper = getActivePaperForTree(card);
+      if (selIdx >= 0 && branches[selIdx]) {
+        const br = branches[selIdx];
+        if (sumRow) sumRow.classList.add('is-branch-preview');
+        $('slot-label-1').textContent = `分支实测 · ${br.axisTag}（${br.branchTier}）`;
+        $('slot-val-1').textContent = br.detail || br.label || '—';
+        if (backRootBtn) backRootBtn.classList.remove('hidden');
+      } else {
+        if (sumRow) sumRow.classList.remove('is-branch-preview');
+        $('slot-label-1').textContent = isExplore ? '探索实测概览（尚无共识根）' : '主干短摘要';
+        $('slot-val-1').textContent = card.root ? card.root.statement : (card.exploreSummary || '—');
+        if (backRootBtn) backRootBtn.classList.add('hidden');
+      }
+
+      if (fundStamp) {
+        const fObj = activePaper && activePaper.funding ? activePaper.funding : null;
+        fundStamp.className = 'funding-stamp';
+        if (selIdx < 0 && card.strictIndepRoot) {
+          fundStamp.textContent = '🏛 公共科研经费主干';
+          fundStamp.classList.add('is-indep');
+        } else if (fObj) {
+          fundStamp.textContent = fObj.badge || '公开库未录经费披露';
+          if (fObj.independentStrict) fundStamp.classList.add('is-indep');
+          else if (String(fObj.status || '').startsWith('commercial')) fundStamp.classList.add('is-comm');
+        } else {
+          fundStamp.textContent = '公开库未录经费披露';
+        }
       }
 
       const tagsEl = $('card-tags');
@@ -1034,16 +2742,14 @@
         tagsEl.appendChild(span);
       });
 
-      const suppCount = Array.isArray(card.supportingRefs) ? card.supportingRefs.length : 0;
-      const suppLabel = suppCount > 0 ? ` · 聚合 ${suppCount + 1} 篇实证` : '';
-      const citedNum = Number(card.citedCount || 0);
-      const citedLabel = citedNum > 0 ? ` · 被引 ${citedNum} 次` : '';
-      $('card-citation').textContent = `${card.journal || ''}${citedLabel}${suppLabel}`;
+      const pCite = activePaper ? `${activePaper.journal || ''}` : '';
+      $('card-citation').textContent = pCite;
 
-      // Counter-evidence / boundary foil links (max 2 symmetric objective foil pills)
+      // Counter-evidence / cross-tree foil links (shown on tall viewports >= 760px; always inside abstract drawer)
       const foilBox = $('card-foil-box');
       if (foilBox) {
-        const foils = Array.isArray(card.foils) ? card.foils.slice(0, 2) : [];
+        const allowStageFoils = window.innerHeight >= 760;
+        const foils = allowStageFoils && Array.isArray(card.foils) ? card.foils.slice(0, 1) : [];
         foilBox.innerHTML = '';
         if (foils.length > 0) {
           foils.forEach((f) => {
@@ -1052,10 +2758,10 @@
             btn.className = 'foil-item-btn';
             const relSpan = document.createElement('span');
             relSpan.className = 'foil-rel-tag';
-            relSpan.textContent = `⇄ ${f.rel || '边界对照'}`;
+            relSpan.textContent = `⇄ ${f.rel || '跨树对照'}`;
             const capSpan = document.createElement('span');
             capSpan.className = 'foil-caption-text';
-            capSpan.textContent = f.caption || '查看库内关联边界研究';
+            capSpan.textContent = f.caption || '查看关联命题对照树';
             const arrSpan = document.createElement('span');
             arrSpan.className = 'foil-arrow';
             arrSpan.textContent = '对照 →';
@@ -1074,7 +2780,7 @@
         }
       }
 
-      // Personal note preview & vote controls
+      // Personal note preview & vote controls (must paint BEFORE measuring lowerZone top!)
       const notePreview = $('card-note-preview');
       if (st.note && st.note.trim()) {
         notePreview.textContent = `批注：${st.note.trim()}`;
@@ -1102,6 +2808,99 @@
       const poolToggleBtn = $('btn-pool-toggle');
       poolToggleBtn.classList.toggle('active', Boolean(st.inPool));
       poolToggleBtn.textContent = st.inPool ? '★ 已入池' : '☆ 入池';
+
+      // Render Lower Evidence Tree Zone with dynamic viewport slot budget (375->3, 390->4, 412->5, 0px overflow!)
+      const treeZone = $('card-tree-zone');
+      const branchListEl = $('tree-branch-list');
+      const treeTitleEl = $('tree-zone-title');
+      if (treeZone && branchListEl) {
+        const stageRect = stage.getBoundingClientRect();
+        const factsBottomRel = $('card-facts-zone').getBoundingClientRect().bottom - stageRect.top;
+        const lowerTopRel = $('card-lower-zone').getBoundingClientRect().top - stageRect.top;
+        const treeTop = Math.round(factsBottomRel + 8);
+        treeZone.style.top = `${treeTop}px`;
+
+        const vh = window.innerHeight || 915;
+        const tierCap = vh < 740 ? 3 : (vh < 880 ? 4 : 5);
+        const availForRows = Math.max(44, lowerTopRel - treeTop - 44);
+        const slotBudget = Math.max(1, Math.min(tierCap, Math.floor(availForRows / 44)));
+
+        if (treeTitleEl) {
+          treeTitleEl.textContent = `🌿 同族条件分支 (${branches.length} 枝 · 轻点看实测细节)`;
+        }
+
+        branchListEl.innerHTML = '';
+        const hasOverflow = branches.length > slotBudget && slotBudget >= 2;
+        const visibleCount = hasOverflow ? (slotBudget - 1) : Math.min(branches.length, slotBudget);
+        const indicesToShow = [];
+        for (let i = 0; i < visibleCount; i += 1) indicesToShow.push(i);
+        if (hasOverflow && selIdx >= visibleCount && selIdx < branches.length) {
+          indicesToShow[visibleCount - 1] = selIdx;
+        }
+
+        indicesToShow.forEach((bIdx) => {
+          const br = branches[bIdx];
+          if (!br) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isAct = selIdx === bIdx;
+          const isExpBr = br.branchTier === '探索级';
+          btn.className = `tree-branch-btn${isAct ? ' active' : ''}${isExpBr ? ' is-explore-branch' : ''}`;
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', String(isAct));
+
+          const axSpan = document.createElement('span');
+          axSpan.className = 'branch-axis-tag';
+          axSpan.textContent = br.axisTag || '条件分叉';
+
+          const lblSpan = document.createElement('span');
+          lblSpan.className = 'branch-label-text';
+          lblSpan.textContent = br.label || '—';
+
+          btn.appendChild(axSpan);
+          btn.appendChild(lblSpan);
+
+          if (br.commercialDisclosed) {
+            const cPill = document.createElement('span');
+            cPill.className = 'branch-flag-pill is-comm';
+            cPill.textContent = '企资';
+            cPill.title = '原文披露含商业机构资助或厂商署名';
+            btn.appendChild(cPill);
+          } else if (isExpBr && !isExplore) {
+            const ePill = document.createElement('span');
+            ePill.className = 'branch-flag-pill';
+            ePill.textContent = '探索';
+            btn.appendChild(ePill);
+          }
+
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            state.selectedPaperByTree.delete(card.id);
+            const curSel = state.selectedBranchByTree.get(card.id) ?? -1;
+            state.selectedBranchByTree.set(card.id, curSel === bIdx ? -1 : bIdx);
+            renderCurrentCard(false);
+          });
+          branchListEl.appendChild(btn);
+        });
+
+        if (branches.length > visibleCount) {
+          const hiddenCnt = branches.length - visibleCount;
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = 'tree-branch-btn is-overflow-btn';
+          moreBtn.textContent = `+${hiddenCnt} 条细分研究 · 展开全树与原摘要 →`;
+          moreBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openAbstractDrawer();
+          });
+          branchListEl.appendChild(moreBtn);
+        }
+      }
+
+      const cavBar = $('card-caveat-bar');
+      if (cavBar) {
+        cavBar.textContent = activePaper?.caveatNote || '公开学术文献客观参数摘录，非医疗处方或行动建议';
+      }
 
       // Exposure >= 600ms marks card as read without moving queue position
       if (!st.read) {
@@ -1156,17 +2955,48 @@
     renderCurrentCard(true);
   }
 
+  function ensureCardVisibleInFeed(target) {
+    if (!target) return;
+    const targetLane = normalizeLane(target.lane || target.tier);
+    if (state.feedTier !== '全部' && state.feedTier !== targetLane) {
+      state.feedTier = targetLane;
+    }
+    const targetSt = getItemState(target.id);
+    if (state.feedLikedOnly && targetSt.vote !== 1) {
+      state.feedLikedOnly = false;
+    }
+    if (state.feedRoiSet.size > 0 && !treeMatchesRoiSet(target, state.feedRoiSet).hit) {
+      state.feedRoiSet.clear();
+    }
+    if (state.feedPopSet.size > 0) {
+      const pops = Array.isArray(target.popCategories) && target.popCategories.length > 0 ? target.popCategories : [target.popCategory || '常规成人'];
+      if (!pops.some((p) => state.feedPopSet.has(p))) state.feedPopSet.clear();
+    }
+    if (state.feedTagSet.size > 0 && !(target.tags || []).some((t) => state.feedTagSet.has(t))) {
+      state.feedTagSet.clear();
+    }
+    if (state.feedPackId && !matchesQuickPack(target, state.feedPackId)) {
+      state.feedPackId = null;
+    }
+  }
+
   function toggleCurrentPool(fromGesture = false) {
     const card = currentCard();
     if (!card) return;
     const prev = getItemState(card.id);
     const nextInPool = !prev.inPool;
-    const nextVote = (nextInPool && prev.vote === -1) ? 0 : prev.vote;
-    patchItemState(card.id, { inPool: nextInPool, vote: nextVote }, nextInPool);
+    const poolPatch = (nextInPool && prev.vote === -1)
+      ? { inPool: nextInPool, vote: 0 }
+      : { inPool: nextInPool };
+    if (!patchItemState(card.id, poolPatch, nextInPool)) return;
     if (nextInPool) {
       state.checkedPoolIds.add(card.id);
       recordBehavior(card, 2.0);
-      if (prev.vote === -1) rebuildQueue(card.id);
+      if (prev.vote === -1) {
+        state.foilTrail = [];
+        ensureCardVisibleInFeed(card);
+        rebuildQueue(card.id);
+      }
       if (fromGesture) showPoolBurst(true);
       else showToast('已收入便签池');
     } else {
@@ -1181,14 +3011,16 @@
   function undoLastDismiss() {
     const snap = state.lastDismissed;
     if (!snap || !snap.id) return;
+    if (!patchItemState(snap.id, { vote: snap.prevVote || 0, inPool: Boolean(snap.prevInPool) }, false)) return;
     state.lastDismissed = null;
-    patchItemState(snap.id, { vote: snap.prevVote || 0, inPool: Boolean(snap.prevInPool) }, false);
     if (snap.wasChecked) state.checkedPoolIds.add(snap.id);
     if (state.userState.boostedCardIds) {
       delete state.userState.boostedCardIds[snap.id];
       saveUserState();
     }
     state.foilTrail = [];
+    const targetCard = state.cards.find((c) => c.id === snap.id);
+    if (targetCard) ensureCardVisibleInFeed(targetCard);
     rebuildQueue(snap.id);
     renderCurrentCard(true);
     if ($('pool-sheet').classList.contains('open')) renderPoolSheet();
@@ -1203,10 +3035,11 @@
 
     if (targetVote === 1) {
       const nextVote = prev.vote === 1 ? 0 : 1;
-      patchItemState(card.id, { vote: nextVote }, nextVote === 1);
+      if (!patchItemState(card.id, { vote: nextVote }, nextVote === 1)) return;
       recordBehavior(card, nextVote === 1 ? 1.4 : -0.8);
       if (prev.vote === -1) {
         state.foilTrail = [];
+        ensureCardVisibleInFeed(card);
         rebuildQueue(card.id);
       } else if (state.feedLikedOnly && nextVote === 0) {
         const nextNeighbor = state.queue.length > 1 ? state.queue[(state.currentIndex + 1) % state.queue.length] : null;
@@ -1221,10 +3054,11 @@
     }
 
     if (targetVote === -1) {
-      // Un-dismiss if already folded (e.g., inspecting via search or folded list)
+      // Un-dismiss if already folded (e.g., inspecting via ?card= deep-link, search, or folded list)
       if (prev.vote === -1) {
-        patchItemState(card.id, { vote: 0 }, false);
+        if (!patchItemState(card.id, { vote: 0 }, false)) return;
         state.foilTrail = [];
+        ensureCardVisibleInFeed(card);
         rebuildQueue(card.id);
         renderCurrentCard(false);
         if ($('pool-sheet').classList.contains('open')) renderPoolSheet();
@@ -1242,13 +3076,14 @@
         if (nextCard && nextCard.id !== card.id) nextPreserveId = nextCard.id;
       }
 
-      state.lastDismissed = {
+      const dismissSnap = {
         id: card.id,
         prevVote: prev.vote || 0,
         prevInPool: Boolean(prev.inPool),
         wasChecked: state.checkedPoolIds.has(card.id)
       };
-      patchItemState(card.id, { vote: -1, inPool: false, read: true }, false);
+      if (!patchItemState(card.id, { vote: -1, inPool: false, read: true }, false)) return;
+      state.lastDismissed = dismissSnap;
       state.checkedPoolIds.delete(card.id);
       applyClusterDismissPenalty(card);
 
@@ -1264,22 +3099,191 @@
     }
   }
 
-  // Abstract drawer
-  function openAbstractDrawer() {
+  // Abstract drawer (supports full untruncated Evidence Tree branch switching + verbatim English abstracts)
+  function renderDrawerPaperContent(card, activePid) {
+    const allIds = Array.isArray(card.allPaperIds) && card.allPaperIds.length > 0
+      ? card.allPaperIds
+      : (card.primaryPaperId ? [card.primaryPaperId] : []);
+    const p = (activePid && state.papersMap.get(activePid))
+      || getActivePaperForTree(card)
+      || (allIds[0] && state.papersMap.get(allIds[0]))
+      || card;
+    if (!p) return;
+    state.drawerActivePaperId = p.id;
+
+    // Build branch-and-paper switcher bar so EVERY branch (even branches sharing a review paper or hidden behind +N) is individually selectable
+    const branches = Array.isArray(card.branches) ? card.branches : [];
+    const curSelBranch = state.selectedBranchByTree.has(card.id) ? state.selectedBranchByTree.get(card.id) : -1;
+    const barEl = $('abs-tree-papers-bar');
+    if (barEl) {
+      barEl.innerHTML = '';
+      const rootBasisList = (card.root && Array.isArray(card.root.basisPaperIds)) ? card.root.basisPaperIds : [];
+      const drawerEntries = [];
+      const coveredPids = new Set();
+
+      rootBasisList.forEach((pid) => {
+        const pObj = state.papersMap.get(pid);
+        if (!pObj) return;
+        coveredPids.add(pid);
+        drawerEntries.push({
+          pid,
+          bIdx: -1,
+          tagText: '主干依据',
+          titleText: pObj.headline || card.headline || ''
+        });
+      });
+
+      branches.forEach((br, bIdx) => {
+        const bpids = (Array.isArray(br.paperIds) ? br.paperIds : []).filter((x) => state.papersMap.has(x));
+        const usePids = bpids.length > 0 ? bpids : (p && p.id ? [p.id] : []);
+        usePids.forEach((pid) => {
+          coveredPids.add(pid);
+          const pObj = state.papersMap.get(pid);
+          drawerEntries.push({
+            pid,
+            bIdx,
+            tagText: br.axisTag || `分支${bIdx + 1}`,
+            titleText: br.label || (pObj ? pObj.headline : '') || ''
+          });
+        });
+      });
+
+      allIds.forEach((pid, idx) => {
+        if (coveredPids.has(pid)) return;
+        const pObj = state.papersMap.get(pid);
+        if (!pObj) return;
+        drawerEntries.push({
+          pid,
+          bIdx: -1,
+          tagText: `文献${idx + 1}`,
+          titleText: pObj.headline || ''
+        });
+      });
+
+      let activeEntryIdx = drawerEntries.findIndex((e) => e.pid === p.id && e.bIdx === curSelBranch);
+      if (activeEntryIdx < 0) activeEntryIdx = drawerEntries.findIndex((e) => e.pid === p.id);
+
+      if (drawerEntries.length > 0) {
+        barEl.classList.remove('hidden');
+        const titleEl = document.createElement('div');
+        titleEl.className = 'abs-tree-papers-title';
+        const sgCnt = Number(card.sampleGroupCount || allIds.length);
+        const sgHint = sgCnt < allIds.length ? ` · 源自 ${sgCnt} 组独立样本` : '';
+        titleEl.textContent = `🌿 本命题全部分支与实证文献（${branches.length} 枝 / ${allIds.length} 篇${sgHint} · 点选切换）`;
+        barEl.appendChild(titleEl);
+
+        drawerEntries.forEach((entry, eIdx) => {
+          const pObj = state.papersMap.get(entry.pid);
+          if (!pObj) return;
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = `abs-paper-tab${eIdx === activeEntryIdx ? ' active' : ''}`;
+          tab.dataset.branchIdx = String(entry.bIdx);
+          tab.dataset.paperId = entry.pid;
+
+          const tagSpan = document.createElement('span');
+          tagSpan.className = 'branch-axis-tag';
+          tagSpan.textContent = entry.tagText;
+
+          const txtSpan = document.createElement('span');
+          txtSpan.className = 'abs-paper-tab-txt';
+          txtSpan.textContent = `${entry.titleText}（${pObj.designBadge || '实证'}）`;
+
+          tab.appendChild(tagSpan);
+          tab.appendChild(txtSpan);
+          if (pObj.funding && String(pObj.funding.status || '').startsWith('commercial')) {
+            const cPill = document.createElement('span');
+            cPill.className = 'branch-flag-pill is-comm';
+            cPill.textContent = '企资';
+            tab.appendChild(cPill);
+          }
+
+          tab.addEventListener('click', () => {
+            state.selectedPaperByTree.set(card.id, entry.pid);
+            state.selectedBranchByTree.set(card.id, entry.bIdx);
+            renderCurrentCard(false);
+            renderDrawerPaperContent(card, entry.pid);
+          });
+          barEl.appendChild(tab);
+        });
+      } else {
+        barEl.classList.add('hidden');
+      }
+    }
+
+    const oaBadge = $('abs-oa-badge');
+    oaBadge.textContent = p.isOpenAccess ? 'Open Access' : 'Indexed Abstract';
+    oaBadge.className = p.isOpenAccess ? 'abs-badge' : 'abs-badge subtle';
+
+    const fundPill = $('abs-funding-pill');
+    if (fundPill) {
+      const fObj = p.funding || null;
+      fundPill.textContent = fObj && fObj.badge ? fObj.badge : '公开库未录经费披露';
+      fundPill.className = (fObj && fObj.independentStrict) ? 'abs-badge' : 'abs-badge subtle';
+    }
+
+    $('abs-id-badge').textContent = `${p.id}${p.pmid ? ' · PMID ' + p.pmid : ''}`;
+    $('abs-en-title').textContent = p.enTitle || '';
+    $('abs-en-authors').textContent = p.enAuthors || '';
+    const absCited = Number(p.citedCount || 0);
+    $('abs-journal-cite').textContent = `${p.journal || ''}${p.designBadge ? ' · ' + p.designBadge : ''}${absCited > 0 ? ' · Cited ' + absCited : ''}`;
+    $('abs-en-text').textContent = p.enAbstract || '';
+
+    // Show structured Chinese recap of active paper + any untruncated branch details inside #abs-supporting-wrap
+    const suppWrap = $('abs-supporting-wrap');
+    if (suppWrap) {
+      suppWrap.innerHTML = '';
+      suppWrap.classList.remove('hidden');
+      const titleEl = document.createElement('div');
+      titleEl.className = 'abs-supporting-title';
+      titleEl.textContent = `当前选中文献实验提炼（#${p.id}）`;
+      suppWrap.appendChild(titleEl);
+
+      const item = document.createElement('div');
+      item.className = 'abs-supporting-item';
+      const hl = document.createElement('div');
+      hl.className = 'abs-supporting-hl';
+      hl.textContent = p.headline || '';
+      item.appendChild(hl);
+      if (curSelBranch >= 0 && branches[curSelBranch]) {
+        const bEl = document.createElement('div');
+        bEl.className = 'abs-supporting-proto';
+        bEl.textContent = `当前分支实测（${branches[curSelBranch].axisTag}）：${branches[curSelBranch].detail || branches[curSelBranch].label || '—'}`;
+        item.appendChild(bEl);
+      }
+      const mEl = document.createElement('div');
+      mEl.className = 'abs-supporting-proto';
+      mEl.textContent = `怎么测的：${p.methodText || '—'}`;
+      const rEl = document.createElement('div');
+      rEl.className = 'abs-supporting-proto';
+      rEl.textContent = `实测结果：${p.resultText || '—'}`;
+      item.appendChild(mEl);
+      item.appendChild(rEl);
+      suppWrap.appendChild(item);
+    }
+
+    const doiLink = $('abs-doi-link');
+    doiLink.href = p.doiUrl || (p.doi ? `https://doi.org/${p.doi}` : '#');
+
+    const pmidLink = $('abs-pmid-link');
+    if (p.pmid) {
+      pmidLink.href = `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`;
+      pmidLink.classList.remove('hidden');
+    } else {
+      pmidLink.classList.add('hidden');
+    }
+  }
+
+  function openAbstractDrawer(preferredPaperId = null) {
     const card = currentCard();
     if (!card) return;
     clearTimeout(state.exposureTimer);
     recordBehavior(card, 1.0);
 
-    const oaBadge = $('abs-oa-badge');
-    oaBadge.textContent = card.isOpenAccess ? 'Open Access' : 'Abstract Only';
-    oaBadge.className = card.isOpenAccess ? 'abs-badge' : 'abs-badge subtle';
-    $('abs-id-badge').textContent = `${card.id}${card.pmid ? ' · PMID ' + card.pmid : ''}`;
-    $('abs-en-title').textContent = card.enTitle || '';
-    $('abs-en-authors').textContent = card.enAuthors || '';
-    const absCited = Number(card.citedCount || 0);
-    $('abs-journal-cite').textContent = `${card.journal || ''}${absCited > 0 ? ' · Cited ' + absCited : ''}`;
-    $('abs-en-text').textContent = card.enAbstract || '';
+    const pid = (typeof preferredPaperId === 'string' && state.papersMap.has(preferredPaperId))
+      ? preferredPaperId
+      : (getActivePaperForTree(card)?.id || null);
+    renderDrawerPaperContent(card, pid);
 
     const foilsWrap = $('abs-foils-wrap');
     if (foilsWrap) {
@@ -1289,17 +3293,17 @@
         foilsWrap.classList.remove('hidden');
         const ft = document.createElement('div');
         ft.className = 'abs-supporting-title';
-        ft.textContent = `⇄ 库内关联边界 / 反向实测对照（${foils.length} 篇）`;
+        ft.textContent = `⇄ 跨命题树关联对照（${foils.length} 棵）`;
         foilsWrap.appendChild(ft);
         foils.forEach((f) => {
-          const fc = state.cards.find((x) => x.id === f.withId);
+          const fc = state.cards.find((x) => x.id === resolveCanonicalCardId(f.withId));
           if (!fc) return;
           const row = document.createElement('div');
           row.className = 'abs-supporting-item';
           const hd = document.createElement('div');
           hd.className = 'abs-supporting-head';
           const sp = document.createElement('span');
-          sp.textContent = `[${f.rel}] #${fc.id} · ${fc.tier} · ${fc.designBadge || ''}`;
+          sp.textContent = `[${f.rel}] #${fc.id} · ${normalizeLane(fc.lane || fc.tier)}`;
           const jBtn = document.createElement('button');
           jBtn.type = 'button';
           jBtn.className = 'pool-mini-btn';
@@ -1323,64 +3327,6 @@
       }
     }
 
-    const suppWrap = $('abs-supporting-wrap');
-    if (suppWrap) {
-      const refs = Array.isArray(card.supportingRefs) ? card.supportingRefs : [];
-      suppWrap.innerHTML = '';
-      if (refs.length > 0) {
-        suppWrap.classList.remove('hidden');
-        const titleEl = document.createElement('div');
-        titleEl.className = 'abs-supporting-title';
-        titleEl.textContent = `同方向已合并佐证研究（共 ${refs.length} 篇相近试验，已去重聚合）`;
-        suppWrap.appendChild(titleEl);
-        refs.forEach((r) => {
-          const item = document.createElement('div');
-          item.className = 'abs-supporting-item';
-
-          const head = document.createElement('div');
-          head.className = 'abs-supporting-head';
-          const metaSpan = document.createElement('span');
-          metaSpan.textContent = `[${r.tier || '实证'}] ${r.designBadge || r.sampleBadge || ''} · ${r.journal || ''} · Cited ${Number(r.citedCount || 0)}`;
-          head.appendChild(metaSpan);
-          if (r.doiUrl) {
-            const link = document.createElement('a');
-            link.className = 'abs-supporting-link';
-            link.href = r.doiUrl;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = 'DOI ↗';
-            head.appendChild(link);
-          }
-
-          const hl = document.createElement('div');
-          hl.className = 'abs-supporting-hl';
-          hl.textContent = r.headline || r.enTitle || '';
-
-          const proto = document.createElement('div');
-          proto.className = 'abs-supporting-proto';
-          proto.textContent = `实验细节：${r.methodText || r.protocol || '—'}`;
-
-          item.appendChild(head);
-          item.appendChild(hl);
-          item.appendChild(proto);
-          suppWrap.appendChild(item);
-        });
-      } else {
-        suppWrap.classList.add('hidden');
-      }
-    }
-
-    const doiLink = $('abs-doi-link');
-    doiLink.href = card.doiUrl || (card.doi ? `https://doi.org/${card.doi}` : '#');
-
-    const pmidLink = $('abs-pmid-link');
-    if (card.pmid) {
-      pmidLink.href = `https://pubmed.ncbi.nlm.nih.gov/${card.pmid}/`;
-      pmidLink.classList.remove('hidden');
-    } else {
-      pmidLink.classList.add('hidden');
-    }
-
     const drawer = $('abstract-drawer');
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
@@ -1395,10 +3341,12 @@
 
   // Note Modal
   function openNoteModal(cardId) {
+    reconcileExternalDiskState({ projectTrees: true });
     const card = state.cards.find((c) => c.id === cardId);
     if (!card) return;
     state.editingNoteCardId = cardId;
     const st = getItemState(cardId);
+    state.editingNoteBaseText = String(st.note || '').trim();
     $('note-modal-headline').textContent = card.headline;
     $('note-textarea').value = st.note || '';
     $('note-modal').classList.remove('hidden');
@@ -1408,17 +3356,36 @@
   function closeNoteModal() {
     $('note-modal').classList.add('hidden');
     state.editingNoteCardId = null;
+    state.editingNoteBaseText = '';
   }
 
   function saveNoteFromModal() {
     const cid = state.editingNoteCardId;
     if (!cid) return;
-    const text = $('note-textarea').value.trim();
+    const openedBaseNote = String(state.editingNoteBaseText || '').trim();
+    reconcileExternalDiskState({ projectTrees: true, skipHealPersist: true });
+    const draftText = $('note-textarea').value.trim();
     const prev = getItemState(cid);
-    const shouldCount = Boolean(text && text !== (prev.note || '').trim());
-    const nextVote = (text && prev.vote === -1) ? 0 : prev.vote;
+    const liveNote = String(prev.note || '').trim();
+    let text = draftText;
+    if (liveNote !== openedBaseNote) {
+      const isTree = String(cid).startsWith('TREE_');
+      const snaps = [isTree ? { ...prev } : { ...prev, paperId: cid }];
+      if (draftText) {
+        snaps.push(isTree ? { ...prev, note: draftText, inPool: true } : { ...prev, paperId: cid, note: draftText, inPool: true });
+      }
+      appendConflictSnapshots(cid, snaps);
+      const unseenExternalSegs = splitNoteSegments(liveNote).filter((seg) => !hasAllNoteSegments(openedBaseNote, seg));
+      if (unseenExternalSegs.length > 0) {
+        text = mergeNoteStrings(draftText, unseenExternalSegs.join(' ｜ '));
+      }
+    }
+    const shouldCount = Boolean(text && text !== liveNote);
+    const notePatch = { note: text };
+    if (text) notePatch.inPool = true;
+    if (text && prev.vote === -1) notePatch.vote = 0;
     // Writing a note optionally keeps/auto-pools if text is non-empty
-    patchItemState(cid, { note: text, inPool: text ? true : prev.inPool, vote: nextVote }, shouldCount);
+    if (!patchItemState(cid, notePatch, shouldCount)) return;
     if (text) {
       state.checkedPoolIds.add(cid);
       const cardObj = state.cards.find((c) => c.id === cid);
@@ -1468,8 +3435,11 @@
         usedIds.add(c.id);
       }
     }
+    const prevStateJson = JSON.stringify(state.userState);
+    const prevChecked = new Set(state.checkedPoolIds);
     picked.forEach((c) => {
-      patchItemState(c.id, { inPool: true }, true);
+      const curSt = getItemState(c.id);
+      patchItemState(c.id, curSt.vote === -1 ? { inPool: true, vote: 0 } : { inPool: true }, true, { skipSave: true });
       state.checkedPoolIds.add(c.id);
     });
     if ((!state.userState.gapQuestions || state.userState.gapQuestions.length === 0) && state.gapResolutions.length > 0) {
@@ -1479,7 +3449,11 @@
         question: res.question,
         createdAt: Date.now()
       }));
-      saveUserState();
+    }
+    if (!saveUserState()) {
+      state.userState = JSON.parse(prevStateJson);
+      state.checkedPoolIds = prevChecked;
+      return;
     }
     renderPoolSheet();
     renderCurrentCard(false);
@@ -1544,13 +3518,19 @@
     });
     if (byQuestion) return byQuestion;
 
-    const itemSet = new Set(gapItem.anchorCardIds || []);
+    const rawItemSet = new Set((gapItem.anchorCardIds || []).map(toApoId));
+    const canonItemSet = new Set((gapItem.anchorCardIds || []).map(resolveCanonicalCardId));
     let best = null;
     let bestOverlap = 0;
     state.gapResolutions.forEach((r) => {
-      const overlap = (r.anchorCardIds || []).filter((id) => itemSet.has(id)).length;
-      if (overlap >= 2 && overlap > bestOverlap) {
-        bestOverlap = overlap;
+      const rAnchors = (r.anchorCardIds || []).map(toApoId);
+      const rawOverlap = rAnchors.filter((id) => rawItemSet.has(id)).length;
+      const canonAnchors = Array.from(new Set(rAnchors.map(resolveCanonicalCardId)));
+      const canonOverlap = canonAnchors.filter((id) => canonItemSet.has(id)).length;
+      const score = Math.max(rawOverlap, canonOverlap);
+      const minNeeded = canonAnchors.length === 1 ? 1 : 2;
+      if (score >= minNeeded && score > bestOverlap) {
+        bestOverlap = score;
         best = r;
       }
     });
@@ -1575,7 +3555,7 @@
         const axisTitle = (CONFLICT_AXIS_LABELS[axis] && CONFLICT_AXIS_LABELS[axis].title) || axis;
         suggestions.push({
           axis,
-          label: `${axisTitle}（#${pair[0].slice(4, 8)}×#${pair[1].slice(4, 8)}）`,
+          label: `${axisTitle}（#${pair[0].slice(5, 9)}×#${pair[1].slice(5, 9)}）`,
           question,
           anchors: pair
         });
@@ -1587,13 +3567,14 @@
       state.gapResolutions.forEach((r) => {
         if (suggestions.length >= 3) return;
         if (suggestions.some((s) => normalizeQuestionText(s.question) === normalizeQuestionText(r.question))) return;
-        const overlaps = (r.anchorCardIds || []).filter((id) => checkedIds.has(id));
+        const canonAnchors = Array.from(new Set((r.anchorCardIds || []).map(resolveCanonicalCardId)));
+        const overlaps = canonAnchors.filter((id) => checkedIds.has(id));
         if (overlaps.length >= 1) {
           suggestions.push({
             axis: r.id,
             label: r.status === 'resolved' ? '经典疑问·已回填实证' : '经典疑问·科学空白',
             question: r.question,
-            anchors: r.anchorCardIds.slice(0, 4)
+            anchors: canonAnchors.slice(0, 4)
           });
         }
       });
@@ -1836,6 +3817,7 @@
   }
 
   function compileGapResearchBrief() {
+    reconcileExternalDiskState({ projectTrees: true });
     const list = normalizeGapQuestions(state.userState.gapQuestions);
     if (list.length === 0) {
       return { markdown: '', count: 0 };
@@ -1861,9 +3843,14 @@
       }
       lines.push('- **锚定已有实证文献**：');
       g.anchorCardIds.forEach((aid) => {
-        const c = cardMap.get(aid);
-        if (c) {
-          lines.push(`  - [#${aid}] ${c.headline}（${c.journal || ''} | ${c.doiUrl || ''}）`);
+        const cleanAid = toApoId(aid);
+        const p = state.papersMap.get(cleanAid);
+        const c = cardMap.get(resolveCanonicalCardId(cleanAid));
+        if (p) {
+          lines.push(`  - [#${p.id}] ${p.headline}（${p.journal || ''} | ${p.doiUrl || ''}）`);
+        } else if (c) {
+          const cp = getActivePaperForTree(c);
+          lines.push(`  - [#${c.id}] ${c.headline}（代表文献 #${cp ? cp.id : ''} ${cp ? cp.journal || '' : ''} | ${cp ? cp.doiUrl || '' : ''}）`);
         } else {
           lines.push(`  - [#${aid}]`);
         }
@@ -1872,9 +3859,13 @@
       if (matched && matched.status === 'resolved' && Array.isArray(matched.resolvedCardIds) && matched.resolvedCardIds.length > 0) {
         lines.push('- **已回填直接实证文献**：');
         matched.resolvedCardIds.forEach((rid) => {
-          const rc = cardMap.get(rid);
-          if (rc) {
-            lines.push(`  - [#${rid}] ${rc.headline} | 方案：${rc.protocol}（${rc.journal || ''} | ${rc.doiUrl || ''}）`);
+          const cleanRid = toApoId(rid);
+          const rp = state.papersMap.get(cleanRid);
+          const rc = cardMap.get(resolveCanonicalCardId(cleanRid));
+          if (rp) {
+            lines.push(`  - [#${rp.id}] ${rp.headline} | 怎么测的：${rp.methodText || ''}（${rp.journal || ''} | ${rp.doiUrl || ''}）`);
+          } else if (rc) {
+            lines.push(`  - [#${rc.id}] ${rc.headline}`);
           } else {
             lines.push(`  - [#${rid}]`);
           }
@@ -1967,6 +3958,7 @@
   }
 
   function compileMarkdownPacket() {
+    reconcileExternalDiskState({ projectTrees: true });
     const visible = getFilteredPoolCards();
     const selected = visible.filter((c) => state.checkedPoolIds.has(c.id));
     const selectedIdSet = new Set(selected.map((c) => c.id));
@@ -1978,17 +3970,16 @@
     );
 
     const lines = [];
-    // 1. 中立合规文献参数包说明头（纯客观研究参数摘录与外部工具交叉核查说明）
-    lines.push('# 同行评审文献客观参数汇总包（供个人笔记或外部工具交叉核查）');
+    lines.push('# 命题证据树与同行评审文献参数汇总包（供个人笔记或外部 AI 交叉核查）');
     lines.push('');
     lines.push('## 1. 文献参数说明与交叉核查要求');
-    lines.push('本数据包内全部条目均忠实摘录自**公开同行评审学术期刊论文**，附有确切作者、期刊年份、研究设计（Meta分析 / RCT 等）、样本规模及可核验的 `PMID` / `DOI` 永久学术标识符（仅作公开科研文献客观参数整理，非医疗处方或平台推荐）。');
-    lines.push('若将本参数包交由外部分析工具进行日程错峰或文献对比，请遵循以下客观核查准则：');
-    lines.push('- **严格区分证据等级**：将 `[主干实证]`（多项干预研究荟萃分析或大样本常规成人 RCT）与 `[前沿探索]`（单篇小样本初探 / 特种环境 / 队列荟萃·仅相关 / 观察队列 / 动物机制）严格区分，不得将相关性观察队列或小样本记录夸大为普适因果结论，每处引用须标注 `[#APO_xxx｜期刊·年份]`。');
-    lines.push('- **交叉核对生理拮抗与半衰期冲突**：逐条核对原始实验剂量与时间窗，主动识别条目间的生理拮抗、吸收干扰或半衰期叠加冲突（如练后冷水浸泡钝化肌肥大信号、咖啡因半衰期影响夜间睡眠、粘性膳食纤维延缓同期营养素吸收等）。');
-    lines.push('- **受试样本边界核查**：逐条检查各文献的「受试样本与分类」，若原研究局限于特定性别、年龄段、运动水平或特种环境，请明确提示样本外推局限。');
+    lines.push('本数据包按「一卡一命题证据树 (`#TREE_xxx`)」聚合公开同行评审论文（`#APO_xxx`），完整保留主干共识、各条件分叉（剂量/时机/人群/基线/长短期）以及可核验的 `PMID` / `DOI` 与经费披露状态（仅作客观文献参数整理，非医疗处方或平台推荐）。');
+    lines.push('若将本参数包交由外部 AI 进行日常高性价比排期或文献对比，请遵循以下准则：');
+    lines.push('- **严格区分证据等级与经费背景**：将 `[主干实证]`（大样本 RCT 或干预荟萃共识根）与 `[前沿探索]`（尚无共识主干或探索级分支）严格区分，同时留意商业机构资助披露标签，每处引用须标注 `[#APO_xxx｜期刊·年份]`。');
+    lines.push('- **交叉核对生理拮抗与半衰期冲突**：逐条核对原始实验剂量与时间窗，主动识别条目间的生理拮抗、吸收干扰或半衰期叠加冲突（如练后冷水浸泡钝化肌肥大信号、咖啡因半衰期影响夜间深睡等）。');
+    lines.push('- **高性价比取舍**：优先识别零额外花费、每次耗时短、证据扎实的主干动作，并明确标出大规模试验显示无净获益的反面避坑项。');
     lines.push('- **证据空白探测**：若两项研究之间存在现有实验尚未覆盖的中间参数或时间窗断层，请在末尾单独列出 **`【证据空白提示】`**。');
-    lines.push('- **排表回执代码块（可选，用于一键同步回本地卡片批注）**：若生成时间窗笔记，可在末尾附 ```json 代码块：`{"notes":[{"id":"APO_xxx","note":"<=36字个人备忘"}],"gaps":[{"anchorCardIds":["APO_xxx","APO_yyy"],"question":"跨文献参数疑问"}]}`。');
+    lines.push('- **排表回执代码块（可选，用于一键同步回本地卡片批注）**：若生成时间窗笔记，可在末尾附 ```json 代码块：`{"notes":[{"id":"TREE_xxx","note":"<=36字个人备忘"}],"gaps":[{"anchorCardIds":["TREE_xxx","TREE_yyy"],"question":"跨文献参数疑问"}]}`。');
     if (activeProfileTags.length > 0) {
       lines.push(`- **个体化动态适配要求**：请结合用户当前启用的个人状态标签（${activeProfileTags.map((t) => '`' + t.text + '`').join('、')}），针对性折算剂量、调整作息窗口或规避敏感风险。`);
     }
@@ -1999,21 +3990,22 @@
     }
     lines.push('');
 
-    // Hook C: 跨卡中间值 / 边界疑问动态段落（联动离线鉴真与回填实证卡）
     if (linkedGaps.length > 0) {
       const cardMap = new Map(state.cards.map((c) => [c.id, c]));
       lines.push('## 【我重点追问的跨卡中间值 / 边界疑问】');
-      lines.push('请结合底层英文原摘要实验参数与生理学机制，重点推演以下跨卡疑问的合理安全区间或试错建议：');
+      lines.push('请结合底层英文原摘要实验参数与生理学机制，重点推演以下跨卡疑问的合理安全区间或试错边界：');
       linkedGaps.forEach((g, idx) => {
         lines.push(`${idx + 1}. **[${g.anchorCardIds.map((id) => '#' + resolveCanonicalCardId(id)).join(' × ')}]**：${g.question}`);
         const matched = matchGapResolution(g);
         if (matched) {
           if (matched.status === 'resolved' && Array.isArray(matched.resolvedCardIds) && matched.resolvedCardIds.length > 0) {
             const refNotes = matched.resolvedCardIds.map((rid) => {
+              const rp = state.papersMap.get(toApoId(rid));
+              if (rp) return `#${rp.id}(${rp.headline}｜DOI:${rp.doi})`;
               const rc = cardMap.get(resolveCanonicalCardId(rid));
-              return rc ? `#${rc.id}(${rc.headline}｜${rc.protocol}｜DOI:${rc.doi})` : `#${rid}`;
+              return rc ? `#${rc.id}(${rc.headline})` : `#${rid}`;
             }).join('、');
-            lines.push(`   - [离线核验：已回填实证卡 ${refNotes} — ${matched.resolutionNote || ''}]`);
+            lines.push(`   - [离线核验：已回填实证 ${refNotes} — ${matched.resolutionNote || ''}]`);
           } else {
             const picoHint = matched.pico && matched.pico.title ? `｜参考PICO草案：${matched.pico.title}` : '';
             lines.push(`   - [离线核验：确认文献空白 — ${matched.resolutionNote || ''}${picoHint}]`);
@@ -2023,49 +4015,65 @@
       lines.push('');
     }
 
-    // 2. 已选文献客观参数汇总
-    lines.push(`## 2. 已选文献客观参数清单（共 ${selected.length} 篇主文献）`);
+    const includedPapers = [];
+    const seenPaperIds = new Set();
+
+    lines.push(`## 2. 已选命题证据树清单（共 ${selected.length} 棵命题树）`);
     if (selected.length === 0) {
-      lines.push('_（当前未勾选任何文献，请在便签池勾选后重新导出）_');
+      lines.push('_（当前未勾选任何命题树，请在便签池勾选后重新导出）_');
     } else {
       selected.forEach((c, idx) => {
         const st = getItemState(c.id);
         const tagStr = (c.tags || []).join(' ');
         const cLane = normalizeLane(c.lane || c.tier);
-        const pmidPart = c.pmid ? ` | PMID: ${c.pmid}` : '';
-        const doiPart = c.doiUrl ? ` | DOI: ${c.doiUrl}` : '';
-        lines.push(`${idx + 1}. **[#${c.id}] [${cLane}｜${c.designBadge || c.sampleBadge}] ${c.headline}**`);
-        lines.push(`   - **文献依据**：${c.enAuthors || 'Authors'} (*${c.journal || 'Journal'}*，被引 ${Number(c.citedCount || 0)} 次)${pmidPart}${doiPart}`);
-        lines.push(`   - **受试样本与分类**：${tagStr} ｜ 人群分类：${c.popCategory || '常规成人'}（${c.popBadge || c.subject}）`);
-        lines.push(`   - **怎么测的**：${c.methodText || c.protocol}`);
-        lines.push(`   - **结果反差**：${c.resultText || c.boundary}`);
-        lines.push(`   - **原文披露边界**：${c.caveatNote || '学术文献客观参数摘录，非医疗或行动建议'}`);
-        if (Array.isArray(c.supportingRefs) && c.supportingRefs.length > 0) {
-          const suppBrief = c.supportingRefs
-            .slice(0, 4)
-            .map((r) => `${r.journal || ''}《${r.headline}》(${r.protocol}${r.doi ? ' | DOI:' + r.doi : ''})`)
-            .join('；');
-          lines.push(`   - **聚合同向佐证（另含 ${c.supportingRefs.length} 篇相近独立研究）**：${suppBrief}`);
+        const pCnt = Number(c.paperCount || (c.allPaperIds || []).length || 1);
+        const sgCnt = Number(c.sampleGroupCount || pCnt);
+        const sgNote = sgCnt < pCnt ? `，源自 ${sgCnt} 组独立样本` : '';
+        lines.push(`${idx + 1}. **[#${c.id}] [${cLane}｜聚合 ${pCnt} 篇实证${sgNote}] ${c.headline}**`);
+        lines.push(`   - **场景与投入**：${tagStr} ｜ 成本：${c.costLabel || '—'} ｜ 涵盖人群：${(c.popCategories || [c.popCategory || '常规成人']).join('、')}`);
+        if (c.root) {
+          const basisStr = Array.isArray(c.root.basisPaperIds) && c.root.basisPaperIds.length > 0
+            ? `（主干依据：${c.root.basisPaperIds.map((x) => '#' + x).join(', ')}）`
+            : '';
+          lines.push(`   - **主干短摘要**：${c.root.statement}${basisStr}`);
+        } else {
+          lines.push(`   - **探索实测概览（尚无共识主干）**：${c.exploreSummary || '—'}`);
+        }
+        const branches = Array.isArray(c.branches) ? c.branches : [];
+        if (branches.length > 0) {
+          lines.push(`   - **同族条件分支（全量 ${branches.length} 枝）**：`);
+          branches.forEach((br) => {
+            const commFlag = br.commercialDisclosed ? '｜含商业资助披露' : '';
+            const pids = (br.paperIds || []).map((x) => '#' + x).join(', ');
+            const bLbl = String(br.label || '').trim();
+            const bDet = String(br.detail || '').trim();
+            const bFull = (bLbl && bDet && !bDet.includes(bLbl)) ? `${bLbl} —— ${bDet}` : (bDet || bLbl);
+            lines.push(`     - [${br.axisTag || '分支'}｜${br.branchTier || '实证'}${commFlag}] ${bFull} （${br.designBadge || ''}${pids ? ' · ' + pids : ''}）`);
+          });
         }
         if (st.note && st.note.trim()) {
           lines.push(`   - **个人批注 / 既有偏好**：${st.note.trim()}`);
         }
+
+        (c.allPaperIds || []).forEach((pid) => {
+          if (!seenPaperIds.has(pid) && state.papersMap.has(pid)) {
+            seenPaperIds.add(pid);
+            includedPapers.push({ treeId: c.id, paper: state.papersMap.get(pid) });
+          }
+        });
       });
     }
     lines.push('');
 
-    // 3. 底层原始英文实验摘要库
-    if (includeAbs && selected.length > 0) {
-      lines.push('## 3. 底层原始英文实验摘要库（供核对精确实验参数、样本特征与统计学边界）');
-      selected.forEach((c) => {
-        const pmidPart = c.pmid ? ` | PMID: ${c.pmid}` : '';
-        const oaPart = c.isOpenAccess ? 'Open Access' : 'Indexed Abstract';
-        lines.push(`### [#${c.id}] ${c.enTitle}`);
-        lines.push(`- **Provenance**: ${c.enAuthors || 'Unknown'} | ${c.journal} | Study: ${c.sampleBadge} | Cited: ${c.citedCount} | ${oaPart}${pmidPart} | ${c.doiUrl}`);
-        lines.push(`- **Abstract**: ${c.enAbstract}`);
-        if (Array.isArray(c.supportingRefs) && c.supportingRefs.length > 0) {
-          lines.push(`- **Consolidated Sibling Studies (${c.supportingRefs.length})**: ` + c.supportingRefs.map((r) => `[${r.journal}] ${r.enTitle} (${r.doiUrl || r.doi || ''})`).join(' ; '));
-        }
+    if (includeAbs && includedPapers.length > 0) {
+      lines.push(`## 3. 底层原始英文实验摘要库（共 ${includedPapers.length} 篇独立文献 · 供核对精确剂量、样本与统计学边界）`);
+      includedPapers.forEach(({ treeId, paper: p }) => {
+        const pmidPart = p.pmid ? ` | PMID: ${p.pmid}` : '';
+        const oaPart = p.isOpenAccess ? 'Open Access' : 'Indexed Abstract';
+        const fundPart = p.funding && p.funding.badge ? ` | Funding: ${p.funding.badge}` : '';
+        lines.push(`### [#${p.id} · 所属 #${treeId}] ${p.enTitle}`);
+        lines.push(`- **Provenance**: ${p.enAuthors || 'Authors'} | ${p.journal || ''} | Study: ${p.designBadge || p.sampleBadge || ''}${fundPart} | ${oaPart}${pmidPart} | ${p.doiUrl || ''}`);
+        lines.push(`- **Abstract**: ${p.enAbstract || ''}`);
         lines.push('');
       });
     }
@@ -2075,7 +4083,7 @@
     if (activeProfileTags.length > 0) {
       lines.push(`- **已启用个人状态与目标标签**：${activeProfileTags.map((t) => t.text).join(' | ')}`);
     } else {
-      lines.push('- **默认个体基线**：当前未额外指定特殊限制标签，请按「无重大慢性病与药物冲突的常规成年人作息」编排，并在方案开头用 1-2 句话提醒用户需自行核对排除的基础生理禁忌（如血压、胃肠耐受、孕哺或用药交互）。');
+      lines.push('- **默认个体基线**：当前未额外指定特殊限制标签，请按「无重大慢性病与药物冲突的常规成年人日常作息」整理，并在开头用 1-2 句话提醒需自行核对排除的基础生理禁忌（如血压、胃肠耐受、孕哺或用药交互）。');
     }
     lines.push('');
 
@@ -2115,7 +4123,7 @@
     const fenceRe = /```(?:json)?\s*([\s\S]*?)```/gi;
     let match;
     while ((match = fenceRe.exec(text)) !== null) {
-      if (match[1] && match[1].includes('APO_')) {
+      if (match[1] && (match[1].includes('TREE_') || match[1].includes('APO_') || match[1].includes('PUB_'))) {
         candidates.push(match[1].trim());
       }
     }
@@ -2159,16 +4167,31 @@
     if (!payload) {
       return { ok: false, updatedNotes: 0, addedGaps: 0 };
     }
+    const prevStateJson = JSON.stringify(state.userState);
+    const prevSyncPrimary = lastSyncedPrimaryRaw;
+    const prevSyncLegacy = lastSyncedLegacyRaw;
+    const prevChecked = new Set(state.checkedPoolIds);
+    reconcileExternalDiskState({ projectTrees: true });
     const cardMap = new Map(state.cards.map((c) => [c.id, c]));
     let updatedNotes = 0;
     let addedGaps = 0;
 
     payload.notes.forEach((entry) => {
       if (!entry || typeof entry !== 'object') return;
-      const cid = resolveCanonicalCardId(entry.id || entry.cardId || '');
+      const rawId = toApoId(String(entry.id || entry.cardId || '').trim().replace(/^#/, ''));
+      const cid = resolveCanonicalCardId(rawId);
       const note = String(entry.note || '').trim().slice(0, 120);
       if (!cardMap.has(cid) || !note) return;
-      patchItemState(cid, { note, inPool: true }, true);
+      if (rawId.startsWith('APO_') && state.papersMap.has(rawId)) {
+        const prevP = getItemState(rawId);
+        const mergedPNote = mergeNoteStrings(note, prevP.note || '');
+        const pPatch = prevP.vote === -1 ? { note: mergedPNote, inPool: true, vote: 0 } : { note: mergedPNote, inPool: true };
+        patchItemState(rawId, pPatch, false, { skipSave: true });
+      }
+      const prevT = getItemState(cid);
+      const mergedTNote = mergeNoteStrings(note, prevT.note || '');
+      const tPatch = prevT.vote === -1 ? { note: mergedTNote, inPool: true, vote: 0 } : { note: mergedTNote, inPool: true };
+      patchItemState(cid, tPatch, true, { skipSave: true });
       state.checkedPoolIds.add(cid);
       updatedNotes += 1;
     });
@@ -2206,7 +4229,13 @@
     if (updatedNotes === 0 && addedGaps === 0) {
       return { ok: false, updatedNotes: 0, addedGaps: 0 };
     }
-    saveUserState();
+    if (!saveUserState()) {
+      state.userState = JSON.parse(prevStateJson);
+      lastSyncedPrimaryRaw = prevSyncPrimary;
+      lastSyncedLegacyRaw = prevSyncLegacy;
+      state.checkedPoolIds = prevChecked;
+      return { ok: false, error: 'quota', updatedNotes: 0, addedGaps: 0 };
+    }
     if ($('pool-sheet').classList.contains('open')) {
       renderPoolSheet();
     }
@@ -2214,7 +4243,7 @@
     return { ok: true, updatedNotes, addedGaps };
   }
 
-  // Proposal C: Full-Pack Instant Search inside Pool Sheet
+  // Proposal C: Full-Pack Instant Search across all Evidence Trees AND constituent APO_ papers
   function searchAllCards(rawQuery, limit = 25) {
     const q = String(rawQuery || '').trim().toLowerCase();
     if (!q) return { total: 0, hits: [] };
@@ -2223,24 +4252,25 @@
 
     for (const c of state.cards) {
       const idStr = (c.id || '').toLowerCase();
-      const doiStr = (c.doi || '').toLowerCase();
-      const pmidStr = String(c.pmid || '').toLowerCase();
       const hlStr = (c.headline || '').toLowerCase();
       const tagStr = (c.tags || []).join(' ').toLowerCase();
-      const bodyStr = `${c.designBadge || ''} ${c.popCategory || ''} ${c.popBadge || ''} ${c.methodText || ''} ${c.resultText || ''} ${c.subject || ''} ${c.protocol || ''} ${c.enTitle || ''} ${c.journal || ''}`.toLowerCase();
-      const suppBlob = Array.isArray(c.supportingRefs)
-        ? c.supportingRefs.map((r) => `${r.id || ''} ${r.pmid || ''} ${r.doi || ''} ${r.headline || ''} ${r.protocol || ''} ${r.enTitle || ''}`).join(' ').toLowerCase()
-        : '';
-      const fullBlob = `${idStr} ${pmidStr} ${doiStr} ${normalizeLane(c.lane || c.tier)} ${hlStr} ${tagStr} ${bodyStr} ${suppBlob}`;
+      const tBlob = `${c.costLabel || ''} ${(c.popCategories || []).join(' ')} ${treeBlob(c)}`.toLowerCase();
+      const papersList = (c.allPaperIds || []).map((pid) => state.papersMap.get(pid)).filter(Boolean);
+      const papersIdBlob = papersList.map((p) => `${p.id || ''} ${p.pmid || ''} ${p.doi || ''}`).join(' ').toLowerCase();
+      const papersTextBlob = papersList
+        .map((p) => `${p.headline || ''} ${p.methodText || ''} ${p.resultText || ''} ${p.enTitle || ''} ${p.journal || ''}`)
+        .join(' ')
+        .toLowerCase();
+      const fullBlob = `${idStr} ${normalizeLane(c.lane || c.tier).toLowerCase()} ${hlStr} ${tagStr} ${tBlob} ${papersIdBlob} ${papersTextBlob}`;
 
       if (!terms.every((t) => fullBlob.includes(t))) continue;
 
       let score = Math.min(5, Number(c.citedCount || 0) / 200);
       for (const t of terms) {
-        if (idStr.includes(t) || pmidStr === t || doiStr.includes(t)) score += 100;
+        if (idStr.includes(t) || papersIdBlob.includes(t)) score += 100;
         if (hlStr.includes(t)) score += 20;
         if (tagStr.includes(t)) score += 10;
-        if (bodyStr.includes(t)) score += 5;
+        if (tBlob.includes(t) || papersTextBlob.includes(t)) score += 5;
       }
       scored.push({ card: c, score });
     }
@@ -2261,14 +4291,14 @@
     const q = inp.value.trim();
     resEl.innerHTML = '';
     if (!q) {
-      metaEl.textContent = `输入中英文关键词毫秒级检索全部 ${state.cards.length} 张实证卡，可一键入池或跳转阅读`;
+      metaEl.textContent = `输入中英文关键词/PMID/DOI，毫秒级检索全部 ${state.cards.length} 棵命题树（涵盖 ${state.papersMap.size} 篇实证文献）`;
       return;
     }
 
     const { total, hits } = searchAllCards(q, 25);
     metaEl.textContent = total === 0
-      ? `未找到匹配「${q}」的卡片`
-      : `共找到 ${total} 张匹配实证卡${total > hits.length ? `（展示前 ${hits.length} 张）` : ''}`;
+      ? `未找到匹配「${q}」的命题树`
+      : `共找到 ${total} 棵匹配命题树${total > hits.length ? `（展示前 ${hits.length} 棵）` : ''}`;
 
     hits.forEach((card) => {
       const st = getItemState(card.id);
@@ -2283,7 +4313,8 @@
       tier.textContent = cLane;
       const dSpan = document.createElement('span');
       dSpan.className = 'badge badge-design';
-      dSpan.textContent = card.designBadge || card.popBadge || '实证';
+      const pCnt = Number(card.paperCount || 1);
+      dSpan.textContent = pCnt > 1 ? `聚合 ${pCnt} 篇` : (card.designBadge || '实证');
       const cidBtn = document.createElement('button');
       cidBtn.type = 'button';
       cidBtn.className = 'pool-item-id';
@@ -2311,7 +4342,9 @@
 
       const proto = document.createElement('div');
       proto.className = 'search-hit-proto';
-      proto.textContent = `实测：${card.resultText || card.protocol}`;
+      proto.textContent = card.root
+        ? `主干：${card.root.statement}`
+        : `探索概览：${card.exploreSummary || ''}`;
 
       const actions = document.createElement('div');
       actions.className = 'pool-item-actions';
@@ -2319,13 +4352,13 @@
       const viewBtn = document.createElement('button');
       viewBtn.type = 'button';
       viewBtn.className = 'pool-mini-btn';
-      viewBtn.textContent = '查看原卡';
+      viewBtn.textContent = '查看命题树';
       viewBtn.addEventListener('click', () => jumpToCardById(card.id));
 
       const expBtn = document.createElement('button');
       expBtn.type = 'button';
       expBtn.className = 'pool-mini-btn share-mini-btn';
-      expBtn.textContent = '📤 导单卡';
+      expBtn.textContent = '📤 导卡片';
       expBtn.addEventListener('click', () => openSingleExportModal(card.id));
 
       const poolBtn = document.createElement('button');
@@ -2335,8 +4368,10 @@
       poolBtn.addEventListener('click', () => {
         const cur = getItemState(card.id);
         const nextPool = !cur.inPool;
-        const nextVote = (nextPool && cur.vote === -1) ? 0 : cur.vote;
-        patchItemState(card.id, { inPool: nextPool, vote: nextVote }, nextPool);
+        const sPatch = (nextPool && cur.vote === -1)
+          ? { inPool: nextPool, vote: 0 }
+          : { inPool: nextPool };
+        patchItemState(card.id, sPatch, nextPool);
         if (nextPool) {
           state.checkedPoolIds.add(card.id);
           recordBehavior(card, 2.0);
@@ -2436,7 +4471,8 @@
 
       const title = document.createElement('div');
       title.className = 'dismissed-item-title';
-      title.textContent = `#${card.id.slice(4, 8)} · ${card.headline}`;
+      const shortCode = String(card.id || '').replace(/^(TREE_|APO_)/, '').slice(0, 4);
+      title.textContent = `#${shortCode} · ${card.headline}`;
       title.title = card.headline;
 
       const actions = document.createElement('div');
@@ -2536,12 +4572,13 @@
       tier.textContent = cLane;
       const dSpan = document.createElement('span');
       dSpan.className = 'badge badge-design';
-      dSpan.textContent = card.designBadge || card.popBadge || '实证';
+      const pCnt = Number(card.paperCount || 1);
+      dSpan.textContent = pCnt > 1 ? `聚合 ${pCnt} 篇` : (card.designBadge || '实证');
       const cidSpan = document.createElement('button');
       cidSpan.type = 'button';
       cidSpan.className = 'pool-item-id';
       cidSpan.textContent = `#${card.id}`;
-      cidSpan.title = '点击返回主视图查看此卡片';
+      cidSpan.title = '点击返回主视图查看此命题树';
       cidSpan.addEventListener('click', () => jumpToCardById(card.id));
       top.appendChild(tier);
       top.appendChild(dSpan);
@@ -2560,10 +4597,12 @@
       body.appendChild(top);
       body.appendChild(hl);
 
-      if (state.poolMode === 'folder' && card.resultText) {
+      const digestTxt = card.root ? card.root.statement : (card.exploreSummary || card.resultText || '');
+      if (state.poolMode === 'folder' && digestTxt) {
         const dig = document.createElement('div');
         dig.className = 'pool-item-digest';
-        dig.textContent = `实测反差：${card.resultText}`;
+        const brLen = Array.isArray(card.branches) ? card.branches.length : 0;
+        dig.textContent = `${card.root ? '主干：' : '探索：'}${digestTxt}${brLen > 0 ? `（含 ${brLen} 条条件分支）` : ''}`;
         body.appendChild(dig);
       }
 
@@ -2586,7 +4625,7 @@
       const shareBtn = document.createElement('button');
       shareBtn.type = 'button';
       shareBtn.className = 'pool-mini-btn share-mini-btn';
-      shareBtn.textContent = '📤 导单卡';
+      shareBtn.textContent = '📤 导卡片';
       shareBtn.addEventListener('click', () => openSingleExportModal(card.id));
 
       const editBtn = document.createElement('button');
@@ -2639,90 +4678,186 @@
   }
 
   // Single-Card Structured Source Packet Generator (optimized for DeepSeek / AI comprehension & web retrieval)
-  function getCardDeepLinkUrl(cardId) {
+  function getCardDeepLinkUrl(cardId, treeContextId = null) {
     const base = window.location.origin && window.location.origin !== 'null'
       ? `${window.location.origin}${window.location.pathname}`
       : 'https://chendechuan117-create.github.io/paper-cards-pwa/';
-    return `${base}?card=${encodeURIComponent(cardId)}`;
+    const extraTree = (treeContextId && String(cardId || '').startsWith('APO_'))
+      ? `&tree=${encodeURIComponent(treeContextId)}`
+      : '';
+    return `${base}?card=${encodeURIComponent(cardId)}${extraTree}`;
   }
 
-  function compileSingleCardPacket(rawCardOrId, includePrompt = true) {
-    const card = typeof rawCardOrId === 'string'
-      ? state.cards.find((c) => c.id === resolveCanonicalCardId(rawCardOrId))
-      : rawCardOrId;
-    if (!card) return { markdown: '', tokens: 0, card: null };
+  function compileSingleCardPacket(rawCardOrId, includePrompt = true, scopeOverride = null) {
+    reconcileExternalDiskState({ projectTrees: true });
+    let rawClean = '';
+    let card = null;
+    if (typeof rawCardOrId === 'string') {
+      rawClean = toApoId(rawCardOrId.trim().replace(/^#/, ''));
+      const canonId = resolveCanonicalCardId(rawClean);
+      card = state.cards.find((c) => c.id === canonId) || null;
+    } else if (rawCardOrId && typeof rawCardOrId === 'object') {
+      if (String(rawCardOrId.id || '').startsWith('TREE_')) {
+        card = rawCardOrId;
+      } else if (rawCardOrId.id) {
+        rawClean = toApoId(rawCardOrId.id);
+        card = state.cards.find((c) => c.id === resolveCanonicalCardId(rawClean)) || null;
+      }
+    }
+    if (!card) return { markdown: '', tokens: 0, card: null, paperCount: 0 };
 
+    const scope = scopeOverride || state.singleExportScope || 'tree';
     const st = getItemState(card.id);
     const cLane = normalizeLane(card.lane || card.tier);
-    const isPreprint = String(card.doi || '').toLowerCase().startsWith('10.1101/') || String(card.designBadge || '').includes('预印本');
-    const doiUrl = card.doiUrl || (card.doi ? `https://doi.org/${card.doi}` : '');
-    const pmidUrl = card.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${card.pmid}/` : '';
-    const citedNum = Number(card.citedCount || 0);
-    const oaLabel = card.isOpenAccess ? 'Open Access 开放获取' : '期刊索引摘要';
-    const searchKey = `"${card.enTitle || card.headline}"${card.doi ? ' ' + card.doi : (card.pmid ? ' PMID ' + card.pmid : '')}`;
     const cardMap = new Map(state.cards.map((c) => [c.id, c]));
     const activeProfileTags = getActiveProfileTags();
 
+    const allPapers = (card.allPaperIds || [])
+      .map((pid) => state.papersMap.get(pid))
+      .filter(Boolean);
+
+    // Determine active single paper when scope === 'paper'
+    let targetPaper = null;
+    if (rawClean.startsWith('APO_') && state.papersMap.has(rawClean)) {
+      targetPaper = state.papersMap.get(rawClean);
+    } else if (state.singleExportPaperId && (card.allPaperIds || []).includes(state.singleExportPaperId)) {
+      targetPaper = state.papersMap.get(state.singleExportPaperId);
+    } else {
+      targetPaper = getActivePaperForTree(card) || allPapers[0] || null;
+    }
+
     const lines = [];
-    lines.push(`# 单篇实证文献资料卡 [#${card.id}]`);
-    lines.push(`> **核心发现摘录**：${card.headline}`);
-    lines.push('');
-    lines.push('## 1. 原文溯源与联网检索地址（供检索全文核验）');
-    lines.push(`- **英文原题 (Exact Title)**：${card.enTitle || '—'}`);
-    lines.push(`- **作者与发表来源**：${card.enAuthors || 'Authors'} ｜ *${card.journal || 'Academic Journal'}*${isPreprint ? ' [预印本]' : ''}`);
-    lines.push(`- **研究设计与等级**：${cLane} · ${card.designBadge || '实证研究'} · 入库被引 ${citedNum} 次 · ${oaLabel}`);
-    lines.push(`- **受试人群与样本**：${card.popCategory || '常规成人'}（${card.popBadge || card.subject || '—'}） ｜ 主题：${(card.tags || []).join('、')}`);
-    if (doiUrl) {
-      lines.push(`- **DOI 原文地址**：${doiUrl}${card.doi ? ` （DOI: \`${card.doi}\`）` : ''}`);
-    }
-    if (pmidUrl) {
-      lines.push(`- **PubMed 官方档案**：${pmidUrl} （PMID: \`${card.pmid}\`）`);
-    }
-    lines.push(`- **精确联网检索串**：\`${searchKey}\``);
-    lines.push(`- **卡片回溯链接**：${getCardDeepLinkUrl(card.id)}`);
-    lines.push('');
 
-    lines.push('## 2. 卡片结构化实验提炼');
-    lines.push(`- **怎么测的**：${card.methodText || card.protocol || '—'}`);
-    lines.push(`- **结果反差**：${card.resultText || card.boundary || '—'}`);
-    lines.push(`- **原文披露边界**：${card.caveatNote || '学术文献客观参数摘录，非医疗或行动建议'}`);
-    if (st.note && st.note.trim()) {
-      lines.push(`- **我的个人批注**：${st.note.trim()}`);
-    }
-    lines.push('');
+    if (scope === 'paper' && targetPaper) {
+      const p = targetPaper;
+      const pSt = getItemState(p.id);
+      const isPreprint = String(p.doi || '').toLowerCase().startsWith('10.1101/') || String(p.designBadge || '').includes('预印本');
+      const doiUrl = p.doiUrl || (p.doi ? `https://doi.org/${p.doi}` : '');
+      const pmidUrl = p.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/` : '';
+      const citedNum = Number(p.citedCount || 0);
+      const oaLabel = p.isOpenAccess ? 'Open Access 开放获取' : '期刊索引摘要';
+      const searchKey = `"${p.enTitle || p.headline}"${p.doi ? ' ' + p.doi : (p.pmid ? ' PMID ' + p.pmid : '')}`;
 
-    lines.push('## 3. 英文原始实验摘要全文 (Original Abstract)');
-    lines.push(card.enAbstract || '（当前条目无英文摘要正文，请通过上方 DOI / PubMed 地址联网调阅原文）');
-    lines.push('');
-
-    const foils = Array.isArray(card.foils) ? card.foils : [];
-    const suppRefs = Array.isArray(card.supportingRefs) ? card.supportingRefs : [];
-    if (foils.length > 0 || suppRefs.length > 0) {
-      lines.push('## 4. 库内关联边界对照与同向独立文献');
-      foils.forEach((f) => {
-        const fc = cardMap.get(resolveCanonicalCardId(f.withId));
-        if (fc) {
-          const fDoi = fc.doiUrl || (fc.doi ? `https://doi.org/${fc.doi}` : '');
-          lines.push(`- **对台戏/边界对照 [${f.rel || '边界对照'}]** [#${fc.id}]：${fc.headline}（*${fc.journal || ''}*${fDoi ? ' | ' + fDoi : ''}）— ${f.caption || ''}`);
+      lines.push(`# 单篇实证文献资料卡 [#${p.id}]（所属命题树 #${card.id}）`);
+      lines.push(`> **核心发现摘录**：${p.headline}`);
+      lines.push('');
+      lines.push('## 1. 原文溯源与联网检索地址（供检索全文核验）');
+      lines.push(`- **英文原题 (Exact Title)**：${p.enTitle || '—'}`);
+      lines.push(`- **作者与发表来源**：${p.enAuthors || 'Authors'} ｜ *${p.journal || 'Academic Journal'}*${isPreprint ? ' [预印本]' : ''}`);
+      lines.push(`- **研究设计与经费披露**：${normalizeLane(p.lane || p.tier)} · ${p.designBadge || '实证研究'} · 经费：${p.funding?.badge || '公开库未录经费披露'} · 入库被引 ${citedNum} 次 · ${oaLabel}`);
+      lines.push(`- **受试人群与样本**：${p.popCategory || '常规成人'}（${p.popBadge || '—'}） ｜ 场景：${(card.tags || []).join('、')}`);
+      if (doiUrl) lines.push(`- **DOI 原文地址**：${doiUrl}${p.doi ? ` （DOI: \`${p.doi}\`）` : ''}`);
+      if (pmidUrl) lines.push(`- **PubMed 官方档案**：${pmidUrl} （PMID: \`${p.pmid}\`）`);
+      lines.push(`- **精确联网检索串**：\`${searchKey}\``);
+      lines.push(`- **卡片回溯链接**：${getCardDeepLinkUrl(p.id, card.id)}`);
+      lines.push('');
+      lines.push('## 2. 卡片结构化实验提炼');
+      lines.push(`- **怎么测的**：${p.methodText || '—'}`);
+      lines.push(`- **实测结果**：${p.resultText || '—'}`);
+      lines.push(`- **原文披露边界**：${p.caveatNote || '学术文献客观参数摘录，非医疗或行动建议'}`);
+      const ownTag = `[#${p.id.slice(4, 8)}]`;
+      const siblingNotes = new Set();
+      (card.allPaperIds || []).forEach((sibId) => {
+        if (sibId === p.id) return;
+        for (const sSeg of splitNoteSegments(getItemState(sibId).note)) {
+          if (sSeg) siblingNotes.add(sSeg);
         }
       });
-      suppRefs.slice(0, 5).forEach((r) => {
-        const rDoi = r.doiUrl || (r.doi ? `https://doi.org/${r.doi}` : '');
-        lines.push(`- **同向独立佐证**：${r.enTitle || r.headline}（*${r.journal || ''}*${rDoi ? ' | ' + rDoi : ''}）`);
-      });
+      const singleNoteSegs = [];
+      for (const seg of splitNoteSegments(pSt.note)) {
+        if (seg && !singleNoteSegs.includes(seg)) singleNoteSegs.push(seg);
+      }
+      for (const tSeg of splitNoteSegments(st.note)) {
+        if (!tSeg) continue;
+        if (tSeg.startsWith(ownTag)) {
+          const stripped = tSeg.slice(ownTag.length).trim();
+          if (stripped && !singleNoteSegs.includes(stripped)) singleNoteSegs.push(stripped);
+        } else if (!/^\[#[0-9A-Za-z]{4}\]/.test(tSeg) && !siblingNotes.has(tSeg)) {
+          if (!singleNoteSegs.includes(tSeg)) singleNoteSegs.push(tSeg);
+        }
+      }
+      const combinedNote = singleNoteSegs.join(' ｜ ');
+      if (combinedNote) {
+        lines.push(`- **我的个人批注**：${combinedNote}`);
+      }
       lines.push('');
+      lines.push('## 3. 英文原始实验摘要全文 (Original Abstract)');
+      lines.push(p.enAbstract || '（当前条目无英文摘要正文，请通过上方 DOI / PubMed 地址联网调阅原文）');
+      lines.push('');
+    } else {
+      // Full untruncated Evidence Tree export (default)
+      const pCnt = Number(card.paperCount || allPapers.length || 1);
+      const sgCnt = Number(card.sampleGroupCount || pCnt);
+      const sgNote = sgCnt < pCnt ? `（源自 ${sgCnt} 组独立受试样本，同队列拆篇不重复累加权重）` : '';
+
+      lines.push(`# 命题实证证据树资料包 [#${card.id}]`);
+      lines.push(`> **命题核心结论**：${card.headline}`);
+      lines.push(`- **证据分栏与规模**：${cLane} ｜ 纳入独立论文 ${pCnt} 篇${sgNote}`);
+      lines.push(`- **日常投入与场景**：${card.costLabel || '—'} ｜ 场景：${(card.tags || []).join('、')} ｜ 涵盖人群：${(card.popCategories || [card.popCategory || '常规成人']).join('、')}`);
+      lines.push(`- **命题树回溯链接**：${getCardDeepLinkUrl(card.id)}`);
+      lines.push('');
+
+      lines.push(`## 1. 主干短摘要与全量条件分支树（共 ${(card.branches || []).length} 条分支 · 未截断）`);
+      if (card.root) {
+        const indepStr = card.strictIndepRoot ? '｜🏛 公共科研经费主干' : '';
+        const basisStr = Array.isArray(card.root.basisPaperIds) && card.root.basisPaperIds.length > 0
+          ? `（依据文献：${card.root.basisPaperIds.map((x) => '#' + x).join(', ')}）`
+          : '';
+        lines.push(`- **主干共识（${card.root.scope || '常规成人'}${indepStr}）**：${card.root.statement}${basisStr}`);
+      } else {
+        lines.push(`- **⚠️ 探索实测概览（尚无大样本共识主干）**：${card.exploreSummary || '—'}`);
+      }
+      (card.branches || []).forEach((br, idx) => {
+        const commStr = br.commercialDisclosed ? ' · 原文披露商业资助/厂商署名' : '';
+        const pids = (br.paperIds || []).map((x) => '#' + x).join(', ');
+        const bLbl = String(br.label || '').trim();
+        const bDet = String(br.detail || '').trim();
+        const bFull = (bLbl && bDet && !bDet.includes(bLbl)) ? `${bLbl} —— ${bDet}` : (bDet || bLbl);
+        lines.push(`- **分支 ${idx + 1} [${br.axisTag || '条件分叉'} · ${br.branchTier || '实证'}${commStr}]**（${br.designBadge || ''}${pids ? '｜' + pids : ''}）：${bFull}`);
+      });
+      if (st.note && st.note.trim()) {
+        lines.push(`- **我的个人批注**：${st.note.trim()}`);
+      }
+      lines.push('');
+
+      const foils = Array.isArray(card.foils) ? card.foils : [];
+      if (foils.length > 0) {
+        lines.push('## 2. 库内跨命题树边界对照');
+        foils.forEach((f) => {
+          const fc = cardMap.get(resolveCanonicalCardId(f.withId));
+          if (fc) {
+            lines.push(`- **[${f.rel || '跨树对照'}] [#${fc.id}]**：${fc.headline} — ${f.caption || ''}`);
+          }
+        });
+        lines.push('');
+      }
+
+      lines.push(`## 3. 纳入文献溯源地址与原始英文摘要全文（共 ${allPapers.length} 篇）`);
+      allPapers.forEach((p, idx) => {
+        const doiUrl = p.doiUrl || (p.doi ? `https://doi.org/${p.doi}` : '');
+        const pmidUrl = p.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/` : '';
+        const searchKey = `"${p.enTitle || p.headline}"${p.doi ? ' ' + p.doi : (p.pmid ? ' PMID ' + p.pmid : '')}`;
+        lines.push(`### [${idx + 1}/${allPapers.length}] [#${p.id}] ${p.enTitle || p.headline}`);
+        lines.push(`- **发表来源与设计**：${p.enAuthors || 'Authors'} ｜ *${p.journal || ''}* ｜ ${p.designBadge || p.sampleBadge || ''} ｜ 经费披露：${p.funding?.badge || '公开库未录经费披露'}`);
+        lines.push(`- **中文实验提炼**：怎么测的：${p.methodText || '—'} ｜ 实测结果：${p.resultText || '—'}`);
+        if (doiUrl) lines.push(`- **DOI 原文地址**：${doiUrl}`);
+        if (pmidUrl) lines.push(`- **PubMed 官方档案**：${pmidUrl}`);
+        lines.push(`- **精确联网检索串**：\`${searchKey}\``);
+        lines.push(`- **Original Abstract**：\n${p.enAbstract || '—'}`);
+        lines.push('');
+      });
     }
 
     if (includePrompt) {
       lines.push('---');
-      lines.push('## 5. 请帮我深度解读与交叉核验（发给 DeepSeek 的指令）');
-      lines.push('请结合上方提供的**英文原始摘要**，并优先利用联网搜索检索上述 **DOI / PubMed / 英文原题** 核对原论文细节，用通俗直白、不端架子的中文帮我拆解以下 3 点：');
-      lines.push('1. **实验逻辑与底层机制**：这项研究具体是怎么控制变量的？结果背后的生理或认知机制是什么？');
-      lines.push('2. **含金量与“水文”鉴别**：真实样本规模、对照组设计和效应幅度到底有多大？它属于“现实体感明显的硬核实证”，还是“仅统计显著但日常感知微弱、受混杂因素影响大的边缘结论”？');
+      lines.push('## 4. 请帮我深度解读与高性价比核验（发给 DeepSeek 的指令）');
+      lines.push('请结合上方提供的**英文原始摘要**，并优先利用联网搜索检索上述 **DOI / PubMed / 英文原题** 核对原论文细节，用直白不端架子的中文帮我拆解以下 3 点：');
+      lines.push('1. **实验硬核度与经费利益核查**：对照设计、样本规模和效应幅度到底有多扎实？若有商业资助披露或小样本限制，多大程度影响结论可信度？');
+      lines.push('2. **现实性价比（值不值得花时间/花钱）**：换算成普通人日常投入（金钱花费、耗时、执行摩擦）对比实际收益幅度，这是“稳赚不赔的低成本习惯”、“省钱避坑的反面证据”，还是“感知微弱不值得折腾的边角效应”？');
       if (activeProfileTags.length > 0) {
-        lines.push(`3. **日常适用边界与个人适配**：放到普通人日常场景（并结合我的个人状态：${activeProfileTags.map((t) => '`' + t.text + '`').join('、')}），适用前提、剂量/时间窗边界以及潜在反例或禁忌是什么？`);
+        lines.push(`3. **条件分叉与个人边界适配**：结合我的个人状态（${activeProfileTags.map((t) => '`' + t.text + '`').join('、')}），上述哪个分支最贴近我的情况？有哪些明确反例或生理禁忌需避开？`);
       } else {
-        lines.push('3. **普通人适用边界**：放到日常作息里，它的适用前提、剂量/时间窗边界以及潜在反例或副作用风险在哪里？');
+        lines.push('3. **适用前提与反例边界**：在日常作息中，不同人群/剂量/时机分支的边界在哪里？有哪些潜在反例或禁忌需自行留意？');
       }
     }
 
@@ -2730,22 +4865,35 @@
     return {
       markdown,
       tokens: estimateTokens(markdown),
-      card
+      card,
+      targetPaper,
+      scope,
+      paperCount: scope === 'paper' ? 1 : allPapers.length
     };
+  }
+
+  function syncSingleExportScopeTabs() {
+    const tBtn = $('btn-exp-scope-tree');
+    const pBtn = $('btn-exp-scope-paper');
+    const isTree = state.singleExportScope !== 'paper';
+    if (tBtn) tBtn.classList.toggle('active', isTree);
+    if (pBtn) pBtn.classList.toggle('active', !isTree);
   }
 
   function refreshSingleExportPreview() {
     if (!state.singleExportCardId) return null;
+    syncSingleExportScopeTabs();
     const chk = $('chk-single-ai-prompt');
     const includePrompt = chk ? Boolean(chk.checked) : state.singleIncludePrompt;
     state.singleIncludePrompt = includePrompt;
-    const res = compileSingleCardPacket(state.singleExportCardId, includePrompt);
+    const res = compileSingleCardPacket(state.singleExportCardId, includePrompt, state.singleExportScope);
     const pre = $('single-export-preview');
     if (pre) pre.textContent = res.markdown;
     const meta = $('single-export-meta');
     if (meta && res.card) {
-      const hasPmid = Boolean(res.card.pmid);
-      meta.textContent = `含英文原摘要 · DOI${hasPmid ? ' · PubMed' : ''} · 约 ${res.tokens} tokens`;
+      meta.textContent = res.scope === 'paper'
+        ? `单篇 #${res.targetPaper ? res.targetPaper.id : ''} · 含原摘要 · 约 ${res.tokens} tokens`
+        : `整树 ${res.paperCount} 篇原摘要 · 全分支 · 约 ${res.tokens} tokens`;
     }
     return res;
   }
@@ -2755,12 +4903,29 @@
     if (modal) modal.classList.add('hidden');
   }
 
-  function openSingleExportModal(rawCardId) {
-    const targetId = resolveCanonicalCardId(rawCardId || currentCard()?.id || '');
-    const card = state.cards.find((c) => c.id === targetId) || currentCard();
+  function openSingleExportModal(rawCardId, preferredScope = null, preferredTreeId = null) {
+    const cleanRaw = toApoId(String(rawCardId || currentCard()?.id || '').trim().replace(/^#/, ''));
+    const curTree = currentCard();
+    let card = null;
+    if (preferredTreeId) {
+      card = state.cards.find((c) => c.id === preferredTreeId) || null;
+    }
+    if (!card && cleanRaw.startsWith('APO_') && curTree && Array.isArray(curTree.allPaperIds) && curTree.allPaperIds.includes(cleanRaw)) {
+      card = curTree;
+    }
+    if (!card) {
+      const targetId = resolveCanonicalCardId(cleanRaw);
+      card = state.cards.find((c) => c.id === targetId) || curTree;
+    }
     if (!card) return;
     recordBehavior(card, 1.0);
     state.singleExportCardId = card.id;
+    state.singleExportPaperId = cleanRaw.startsWith('APO_')
+      ? cleanRaw
+      : (getActivePaperForTree(card)?.id || null);
+    if (preferredScope === 'tree' || preferredScope === 'paper') {
+      state.singleExportScope = preferredScope;
+    }
     const chk = $('chk-single-ai-prompt');
     if (chk) chk.checked = Boolean(state.singleIncludePrompt);
     refreshSingleExportPreview();
@@ -2784,13 +4949,14 @@
     const blob = new Blob([res.markdown], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    const exportFileId = res.scope === 'paper' && res.targetPaper ? res.targetPaper.id : res.card.id;
     a.href = url;
-    a.download = `apotheosis-${res.card.id}.md`;
+    a.download = `apotheosis-${exportFileId}.md`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast(`已导出单卡资料 apotheosis-${res.card.id}.md`);
+    showToast(`已导出资料 apotheosis-${exportFileId}.md`);
   }
 
   async function copyTextToClipboard(text) {
@@ -2818,27 +4984,37 @@
     return ok;
   }
 
-  // Backup export/import
+  // Backup export/import (lossless two-layer paperItems + treeItems + conflictHistory)
   function exportBackup() {
-    const payload = {
-      schemaVersion: 1,
-      exportedAt: Date.now(),
-      userState: {
-        schemaVersion: 1,
-        firstUsedAt: state.userState.firstUsedAt || Date.now(),
-        lastBackupAt: Date.now(),
-        theme: state.userState.theme || 'dark',
-        profileTags: state.userState.profileTags || [],
-        ucbStats: state.userState.ucbStats || {},
-        boostedCardIds: state.userState.boostedCardIds || {},
-        gapQuestions: normalizeGapQuestions(state.userState.gapQuestions),
-        items: state.userState.items
-      },
-      customCards: state.userState.customCards || []
-    };
-    state.userState.lastBackupAt = payload.exportedAt;
+    reconcileExternalDiskState({ projectTrees: true, skipHealPersist: true });
+    const exportedAt = Date.now();
+    state.userState.lastBackupAt = exportedAt;
     state.userState.notesSinceBackup = 0;
     saveUserState();
+
+    const payload = {
+      schemaVersion: 2,
+      exportedAt,
+      userState: {
+        schemaVersion: 2,
+        firstUsedAt: state.userState.firstUsedAt || exportedAt,
+        lastBackupAt: exportedAt,
+        theme: state.userState.theme || 'dark',
+        profileTags: JSON.parse(JSON.stringify(state.userState.profileTags || [])),
+        ucbStats: JSON.parse(JSON.stringify(state.userState.ucbStats || {})),
+        ucbRawSources: JSON.parse(JSON.stringify(state.userState.ucbRawSources || {})),
+        ucbDeltas: JSON.parse(JSON.stringify(state.userState.ucbDeltas || {})),
+        ucbDeltaTs: JSON.parse(JSON.stringify(state.userState.ucbDeltaTs || {})),
+        ucbSnapshotAt: Number(state.userState.ucbSnapshotAt || 0),
+        boostedCardIds: JSON.parse(JSON.stringify(state.userState.boostedCardIds || {})),
+        gapQuestions: normalizeGapQuestions(state.userState.gapQuestions),
+        paperItems: JSON.parse(JSON.stringify(state.userState.paperItems || {})),
+        treeItems: JSON.parse(JSON.stringify(state.userState.treeItems || {})),
+        conflictHistory: JSON.parse(JSON.stringify(state.userState.conflictHistory || {})),
+        items: JSON.parse(JSON.stringify(state.userState.items || {}))
+      },
+      customCards: JSON.parse(JSON.stringify(state.userState.customCards || []))
+    };
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -2850,7 +5026,143 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('已导出全量 JSON 备份快照');
+    showToast('已导出全量无损 JSON 备份快照');
+  }
+
+  function importBackupObject(parsed) {
+    const prevStateJson = JSON.stringify(state.userState);
+    const prevSyncPrimary = lastSyncedPrimaryRaw;
+    const prevSyncLegacy = lastSyncedLegacyRaw;
+    const prevCheckedPoolIds = new Set(state.checkedPoolIds);
+    const prevTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+    reconcileExternalDiskState({ projectTrees: false, skipHealPersist: true });
+    const u = parsed.userState || parsed || {};
+    const importedItems = u.items || {};
+    const importedPapers = u.paperItems || {};
+    const importedTrees = u.treeItems || {};
+    const importedCustom = Array.isArray(parsed.customCards) ? parsed.customCards : [];
+
+    if (!state.userState.paperItems) state.userState.paperItems = {};
+    if (!state.userState.treeItems) state.userState.treeItems = {};
+    if (!state.userState.conflictHistory) state.userState.conflictHistory = {};
+
+    const mergeEntry = mergeConflictItemIntoBucket;
+
+    if (u.conflictHistory && typeof u.conflictHistory === 'object') {
+      for (const [ck, cv] of Object.entries(u.conflictHistory)) {
+        if (Array.isArray(cv)) {
+          appendConflictSnapshots(toApoId(ck), cv);
+        }
+      }
+    }
+    for (const [cid, item] of Object.entries(importedItems)) {
+      const normCid = toApoId(cid);
+      if (normCid.startsWith('TREE_')) mergeEntry(state.userState.treeItems, normCid, item, false);
+      else if (normCid.startsWith('APO_')) mergeEntry(state.userState.paperItems, normCid, item, true);
+    }
+    for (const [cid, item] of Object.entries(importedPapers)) {
+      const normPid = toApoId(cid);
+      mergeEntry(state.userState.paperItems, normPid, item, true);
+    }
+    for (const [cid, item] of Object.entries(importedTrees)) {
+      mergeEntry(state.userState.treeItems, cid, item, false);
+    }
+
+    const customMap = new Map((state.userState.customCards || []).map((c) => [toApoId(c.id), { ...c, id: toApoId(c.id) }]));
+    for (const c of importedCustom) {
+      if (c && c.id) {
+        const nid = toApoId(c.id);
+        const norm = { ...c, id: nid };
+        const prevC = customMap.get(nid);
+        if (!prevC) {
+          customMap.set(nid, norm);
+        } else {
+          const pTs = Number(prevC.updatedAt || prevC.createdAt || 0);
+          const nTs = Number(norm.updatedAt || norm.createdAt || 0);
+          if (nTs > pTs || (nTs === pTs && canonicalJson(norm) > canonicalJson(prevC))) {
+            customMap.set(nid, norm);
+          }
+        }
+      }
+    }
+    state.userState.customCards = Array.from(customMap.values());
+
+    const importedProfileTags = u.profileTags || [];
+    if (Array.isArray(importedProfileTags)) {
+      const pMap = new Map((state.userState.profileTags || []).map((t) => [t.text || t, t]));
+      for (const t of importedProfileTags) {
+        const tk = t && typeof t === 'object' ? t.text : t;
+        if (!tk) continue;
+        const prevT = pMap.get(tk);
+        if (!prevT) {
+          pMap.set(tk, t);
+        } else if (typeof prevT === 'object' && typeof t === 'object') {
+          pMap.set(tk, { ...prevT, ...t, text: tk, active: Boolean(prevT.active || t.active) });
+        }
+      }
+      state.userState.profileTags = Array.from(pMap.values());
+    }
+
+    const importedUcb = u.ucbStats || {};
+    const importedRawUcb = u.ucbRawSources || {};
+    const importedDeltas = u.ucbDeltas || {};
+    if (
+      (importedUcb && typeof importedUcb === 'object') ||
+      (importedRawUcb && typeof importedRawUcb === 'object') ||
+      (importedDeltas && typeof importedDeltas === 'object')
+    ) {
+      const mergedUcbRes = mergeUcbStates(state.userState, null, u, parsed);
+      state.userState.ucbRawSources = mergedUcbRes.ucbRawSources;
+      state.userState.ucbDeltas = mergedUcbRes.ucbDeltas;
+      state.userState.ucbDeltaTs = mergedUcbRes.ucbDeltaTs;
+      state.userState.ucbStats = mergedUcbRes.ucbStats;
+      state.userState.ucbSnapshotAt = mergedUcbRes.ucbSnapshotAt;
+    }
+    const importedBoosts = u.boostedCardIds || {};
+    if (importedBoosts && typeof importedBoosts === 'object') {
+      const nextBoosts = { ...(state.userState.boostedCardIds || {}) };
+      for (const [k, v] of Object.entries(importedBoosts)) {
+        const nbk = toApoId(k);
+        nextBoosts[nbk] = Math.max(Number(nextBoosts[nbk] || 0), Number(v || 0));
+      }
+      state.userState.boostedCardIds = nextBoosts;
+    }
+    const importedGaps = normalizeGapQuestions(u.gapQuestions || []);
+    if (importedGaps.length > 0) {
+      const gMap = new Map(normalizeGapQuestions(state.userState.gapQuestions).map((g) => [g.id, g]));
+      for (const g of importedGaps) {
+        if (!gMap.has(g.id)) gMap.set(g.id, g);
+      }
+      state.userState.gapQuestions = Array.from(gMap.values());
+    }
+    if (u.theme === 'light' || u.theme === 'dark') {
+      applyTheme(u.theme, { skipSave: true });
+    }
+    state.userState.lastBackupAt = Date.now();
+    state.userState.notesSinceBackup = 0;
+
+    if (state.rawTreesBundle) {
+      hydrateTreesBundle(state.rawTreesBundle, { skipSave: true });
+    }
+    const persisted = saveUserState();
+    if (!persisted) {
+      state.userState = JSON.parse(prevStateJson);
+      lastSyncedPrimaryRaw = prevSyncPrimary;
+      lastSyncedLegacyRaw = prevSyncLegacy;
+      state.checkedPoolIds = prevCheckedPoolIds;
+      applyTheme(prevTheme, { skipSave: true });
+      if (state.rawTreesBundle) {
+        hydrateTreesBundle(state.rawTreesBundle, { skipSave: true });
+      }
+      rebuildQueue(currentCard()?.id || null);
+      renderCurrentCard(false);
+      if ($('pool-sheet').classList.contains('open')) renderPoolSheet();
+      return false;
+    }
+    rebuildQueue(currentCard()?.id || null);
+    renderCurrentCard(false);
+    if ($('pool-sheet').classList.contains('open')) renderPoolSheet();
+    return true;
   }
 
   function importBackup(file) {
@@ -2858,64 +5170,10 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || '{}'));
-        const importedItems = (parsed.userState && parsed.userState.items) || parsed.items || {};
-        const importedCustom = Array.isArray(parsed.customCards) ? parsed.customCards : [];
-
-        // Lossless merge keeping newer updatedAt
-        for (const [cid, item] of Object.entries(importedItems)) {
-          const normCid = toApoId(cid);
-          const cur = state.userState.items[normCid];
-          if (!cur || Number(item.updatedAt || 0) >= Number(cur.updatedAt || 0)) {
-            state.userState.items[normCid] = item;
-          }
+        const ok = importBackupObject(parsed);
+        if (ok !== false) {
+          showToast('备份已无损合并恢复（单篇与树状态均已保留）');
         }
-        const customMap = new Map((state.userState.customCards || []).map((c) => [c.id, c]));
-        for (const c of importedCustom) {
-          if (c && c.id) {
-            const norm = { ...c, id: toApoId(c.id) };
-            customMap.set(norm.id, norm);
-          }
-        }
-        state.userState.customCards = Array.from(customMap.values());
-
-        const importedProfileTags = (parsed.userState && parsed.userState.profileTags) || [];
-        if (Array.isArray(importedProfileTags)) {
-          const pMap = new Map((state.userState.profileTags || []).map((t) => [t.text, t]));
-          for (const t of importedProfileTags) {
-            if (t && t.text && !pMap.has(t.text)) pMap.set(t.text, t);
-          }
-          state.userState.profileTags = Array.from(pMap.values());
-        }
-
-        const importedUcb = (parsed.userState && parsed.userState.ucbStats) || {};
-        if (importedUcb && typeof importedUcb === 'object') {
-          state.userState.ucbStats = { ...(state.userState.ucbStats || {}), ...importedUcb };
-        }
-        const importedBoosts = (parsed.userState && parsed.userState.boostedCardIds) || {};
-        if (importedBoosts && typeof importedBoosts === 'object') {
-          const normBoosts = {};
-          for (const [k, v] of Object.entries(importedBoosts)) normBoosts[toApoId(k)] = v;
-          state.userState.boostedCardIds = { ...(state.userState.boostedCardIds || {}), ...normBoosts };
-        }
-        const importedGaps = normalizeGapQuestions((parsed.userState && parsed.userState.gapQuestions) || []);
-        if (importedGaps.length > 0) {
-          const gMap = new Map(normalizeGapQuestions(state.userState.gapQuestions).map((g) => [g.id, g]));
-          for (const g of importedGaps) {
-            if (!gMap.has(g.id)) gMap.set(g.id, g);
-          }
-          state.userState.gapQuestions = Array.from(gMap.values());
-        }
-        if (parsed.userState && (parsed.userState.theme === 'light' || parsed.userState.theme === 'dark')) {
-          applyTheme(parsed.userState.theme);
-        }
-        state.userState.lastBackupAt = Date.now();
-        state.userState.notesSinceBackup = 0;
-        saveUserState();
-
-        mergeCards(state.cards);
-        rebuildQueue(currentCard()?.id || null);
-        renderCurrentCard(false);
-        showToast('备份已无损合并恢复');
       } catch {
         showToast('备份文件格式无效');
       }
@@ -2924,16 +5182,26 @@
   }
 
   function resetReadProgress() {
-    for (const cid of Object.keys(state.userState.items)) {
+    const prevStateJson = JSON.stringify(state.userState);
+    for (const cid of Object.keys(state.userState.treeItems || {})) {
+      state.userState.treeItems[cid].read = false;
+    }
+    for (const cid of Object.keys(state.userState.paperItems || {})) {
+      state.userState.paperItems[cid].read = false;
+    }
+    for (const cid of Object.keys(state.userState.items || {})) {
       state.userState.items[cid].read = false;
+    }
+    if (!saveUserState()) {
+      state.userState = JSON.parse(prevStateJson);
+      return;
     }
     state.seenExposureIds.clear();
     state.foilTrail = [];
     state.laneCursors = { '主干实证': null, '前沿探索': null, '全部': null };
-    saveUserState();
     rebuildQueue(null);
     renderCurrentCard(true);
-    showToast('已重置全部卡片阅读进度');
+    showToast('已重置全部命题树阅读进度');
   }
 
   function switchFeedLane(nextLane) {
@@ -2968,6 +5236,30 @@
         ffPanel.classList.toggle('hidden', !willOpen);
         ffBtn.setAttribute('aria-expanded', String(willOpen));
         if (willOpen) renderFeedFilterPanel();
+      });
+      document.querySelectorAll('#ff-roi-chips .ff-roi-chip[data-roi]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const key = chip.dataset.roi;
+          if (!key) return;
+          if (state.feedRoiSet.has(key)) state.feedRoiSet.delete(key);
+          else state.feedRoiSet.add(key);
+          state.foilTrail = [];
+          state.selectedBranchByTree.clear();
+          if (state.feedRoiSet.size > 0) {
+            const hasInLane = state.cards.some((c) => {
+              if (getItemState(c.id).vote === -1) return false;
+              const cLane = normalizeLane(c.lane || c.tier);
+              return (state.feedTier === '全部' || cLane === state.feedTier) && treeMatchesRoiSet(c, state.feedRoiSet).hit;
+            });
+            if (!hasInLane) {
+              const hasInAll = state.cards.some((c) => getItemState(c.id).vote !== -1 && treeMatchesRoiSet(c, state.feedRoiSet).hit);
+              if (hasInAll) state.feedTier = '全部';
+            }
+          }
+          rebuildQueue(null);
+          renderCurrentCard(true);
+          renderFeedFilterPanel();
+        });
       });
       document.querySelectorAll('#ff-lane-chips .ff-chip[data-ff-lane]').forEach((chip) => {
         chip.addEventListener('click', () => {
@@ -3005,6 +5297,7 @@
           e.stopPropagation();
           const keepId = currentCard()?.id || null;
           state.feedPackId = null;
+          state.feedRoiSet.clear();
           state.foilTrail = [];
           rebuildQueue(keepId);
           renderCurrentCard(false);
@@ -3015,9 +5308,11 @@
         state.feedTier = '主干实证';
         state.feedPopSet.clear();
         state.feedTagSet.clear();
+        state.feedRoiSet.clear();
         state.feedPackId = null;
         state.feedLikedOnly = false;
         state.foilTrail = [];
+        state.selectedBranchByTree.clear();
         state.laneCursors = { '主干实证': null, '前沿探索': null, '全部': null };
         rebuildQueue(null);
         renderCurrentCard(true);
@@ -3035,13 +5330,25 @@
       });
     }
 
-    // Bottom 4 buttons
+    // Bottom 4 buttons & Back-to-Root button
     $('btn-prev').addEventListener('click', () => stepCard(-1));
     $('btn-next').addEventListener('click', () => stepCard(1));
-    $('btn-pool-toggle').addEventListener('click', toggleCurrentPool);
-    $('btn-open-abstract').addEventListener('click', openAbstractDrawer);
+    $('btn-pool-toggle').addEventListener('click', () => toggleCurrentPool(false));
+    $('btn-open-abstract').addEventListener('click', () => openAbstractDrawer());
 
-    // Vote (👍 赞 / 👎 折叠), Single-Card AI Export & Note buttons
+    const backRootBtn = $('btn-back-to-root');
+    if (backRootBtn) {
+      backRootBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const c = currentCard();
+        if (!c) return;
+        state.selectedPaperByTree.delete(c.id);
+        state.selectedBranchByTree.set(c.id, -1);
+        renderCurrentCard(false);
+      });
+    }
+
+    // Vote (👍 赞 / 👎 折叠), Single-Card/Tree AI Export & Note buttons
     const voteUpBtn = $('btn-vote-up');
     if (voteUpBtn) {
       voteUpBtn.addEventListener('click', () => toggleCurrentVote(1));
@@ -3051,18 +5358,34 @@
       voteDownBtn.addEventListener('click', () => toggleCurrentVote(-1));
     }
 
+    const expScopeTreeBtn = $('btn-exp-scope-tree');
+    if (expScopeTreeBtn) {
+      expScopeTreeBtn.addEventListener('click', () => {
+        state.singleExportScope = 'tree';
+        refreshSingleExportPreview();
+      });
+    }
+    const expScopePaperBtn = $('btn-exp-scope-paper');
+    if (expScopePaperBtn) {
+      expScopePaperBtn.addEventListener('click', () => {
+        state.singleExportScope = 'paper';
+        refreshSingleExportPreview();
+      });
+    }
+
     const exportSingleBtn = $('btn-export-single');
     if (exportSingleBtn) {
       exportSingleBtn.addEventListener('click', () => {
         const c = currentCard();
-        if (c) openSingleExportModal(c.id);
+        if (c) openSingleExportModal(c.id, 'tree');
       });
     }
     const absExportBtn = $('btn-abs-export-single');
     if (absExportBtn) {
       absExportBtn.addEventListener('click', () => {
         const c = currentCard();
-        if (c) openSingleExportModal(c.id);
+        const pid = state.drawerActivePaperId || (c ? c.id : '');
+        if (pid) openSingleExportModal(pid, 'paper', c ? c.id : null);
       });
     }
     const closeSingleBtn = $('btn-close-single-modal');
@@ -3458,6 +5781,18 @@
         toggleCurrentPool();
       }
     });
+
+    window.addEventListener('storage', (e) => {
+      if (!e || !e.key || e.key === USER_STATE_KEY || e.key === LEGACY_STATE_KEY) {
+        if (reconcileExternalDiskState({ projectTrees: true })) {
+          applyTheme(state.userState.theme, { skipSave: true });
+          rebuildQueue(currentCard()?.id || null);
+          renderCurrentCard(false);
+          if ($('pool-sheet')?.classList.contains('open')) renderPoolSheet();
+          updateBackupIndicator();
+        }
+      }
+    });
   }
 
   async function registerServiceWorker() {
@@ -3480,40 +5815,47 @@
   }
 
   async function init() {
-    applyTheme(state.userState.theme);
+    applyTheme(state.userState.theme, { skipSave: true });
     updateBackupIndicator();
     bindEvents();
     registerServiceWorker();
 
     try {
       const [packResp, gapResp] = await Promise.all([
-        fetch('./cards_pack.json', { cache: 'no-cache' }),
+        fetch('./trees_pack.json', { cache: 'no-cache' }),
         fetch('./gap_resolutions.json', { cache: 'no-cache' }).catch(() => null)
       ]);
       if (!packResp.ok) throw new Error(`HTTP ${packResp.status}`);
-      const pack = await packResp.json();
-      mergeCards(Array.isArray(pack) ? pack : []);
+      const bundle = await packResp.json();
+      state.rawTreesBundle = bundle;
+      hydrateTreesBundle(bundle);
 
       if (gapResp && gapResp.ok) {
-        const gaps = await gapResp.json();
-        state.gapResolutions = Array.isArray(gaps) ? gaps : [];
+        try {
+          const gaps = await gapResp.json();
+          state.gapResolutions = Array.isArray(gaps) ? gaps : [];
+        } catch {
+          state.gapResolutions = [];
+        }
       }
     } catch {
-      mergeCards([]);
-      showToast('题库拉取失败，仅展示本地自定义卡片');
+      hydrateTreesBundle({ trees: [], papers: {}, paperToTreeMap: {} });
+      showToast('命题证据树拉取失败，请检查网络连接');
     }
 
     rebuildQueue(null);
-    const urlCardParam = new URLSearchParams(window.location.search).get('card');
+    const spInit = new URLSearchParams(window.location.search);
+    const urlCardParam = spInit.get('card');
+    const urlTreeParam = spInit.get('tree');
     if (urlCardParam) {
-      jumpToCardById(urlCardParam);
+      jumpToCardById(urlCardParam, urlTreeParam);
     } else {
       renderCurrentCard(false);
     }
   }
 
   // Expose compile helper for verification / debugging without touching private keys
-  window.__EP_APP__ = {
+    window.__EP_APP__ = {
     compileMarkdownPacket,
     compileSingleCardPacket,
     compileGapResearchBrief,
@@ -3526,6 +5868,11 @@
     toggleCurrentVote,
     undoLastDismiss,
     rebuildQueue,
+    hydrateTreesBundle,
+    importBackupObject,
+    exportBackup,
+    loadUserState,
+    treeMatchesRoiSet,
     getState: () => state
   };
 

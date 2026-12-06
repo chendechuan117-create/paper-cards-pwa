@@ -40,6 +40,7 @@ FOIL_CACHE_PATH = RAW_CACHE_DIR / "foil_pairs_cache.json"
 LEDGER_PATH = DATA_DIR / "processed_ledger.json"
 PUBLIC_DIR = ROOT_DIR / "public"
 CARDS_PACK_PATH = PUBLIC_DIR / "cards_pack.json"
+TREES_PACK_PATH = PUBLIC_DIR / "trees_pack.json"
 GAP_RESOLUTIONS_PATH = PUBLIC_DIR / "gap_resolutions.json"
 OLLAMA_EMBED_URL = "http://127.0.0.1:11434/api/embeddings"
 OLLAMA_EMBED_MODEL = "nomic-embed-text:latest"
@@ -2314,7 +2315,225 @@ def validate_pack() -> int:
         gap_err = validate_gap_resolutions(seen_ids)
         if gap_err != 0:
             return gap_err
+    if TREES_PACK_PATH.is_file():
+        tree_err = validate_trees_pack()
+        if tree_err != 0:
+            return tree_err
     return 0
+
+
+def validate_trees_pack() -> int:
+    v21_tags = {
+        "#防病筛查",
+        "#睡眠精力",
+        "#专注记忆",
+        "#运动体能",
+        "#饮食代谢",
+        "#省钱避坑",
+        "#居家安全",
+        "#感官护眼",
+    }
+    try:
+        bundle = json.loads(TREES_PACK_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"FAIL: could not parse {TREES_PACK_PATH}: {exc}")
+        return 1
+    trees = bundle.get("trees") or []
+    papers = bundle.get("papers") or {}
+    p2t = bundle.get("paperToTreeMap") or {}
+    if not trees or not papers:
+        print(f"FAIL: {TREES_PACK_PATH} missing trees or papers")
+        return 1
+
+    bad = 0
+    tree_ids: set[str] = set()
+    covered_papers: set[str] = set()
+    lane_counts = {"主干实证": 0, "前沿探索": 0}
+    tag_counts = {t: 0 for t in v21_tags}
+
+    for i, t in enumerate(trees):
+        tid = str(t.get("id") or f"tree_{i}")
+        errs: list[str] = []
+        if not tid.startswith("TREE_") or tid in tree_ids:
+            errs.append(f"invalid or duplicate tree id: {tid}")
+        tree_ids.add(tid)
+
+        lane = t.get("lane")
+        if lane not in ALLOWED_TIERS:
+            errs.append(f"invalid lane: {lane}")
+        elif lane == "前沿探索" and t.get("root") is not None:
+            errs.append("前沿探索 tree must have root=None")
+        elif lane == "主干实证" and not isinstance(t.get("root"), dict):
+            errs.append("主干实证 tree must have root dict")
+        else:
+            lane_counts[lane] += 1
+
+        tags = t.get("tags") or []
+        if not tags or any(tg not in v21_tags for tg in tags):
+            errs.append(f"invalid v21 tags: {tags}")
+        else:
+            for tg in tags:
+                tag_counts[tg] += 1
+
+        face_texts = [str(t.get("headline") or ""), str(t.get("costLabel") or ""), str(t.get("exploreSummary") or "")]
+        if isinstance(t.get("root"), dict):
+            face_texts.append(str(t["root"].get("statement") or ""))
+            basis_list = t["root"].get("basisPaperIds") or []
+            if not basis_list:
+                errs.append("主干实证 root must have >=1 basisPaperIds")
+            for bpid in basis_list:
+                if bpid not in papers:
+                    errs.append(f"dangling root basisPaperId: {bpid}")
+                else:
+                    bp = papers[bpid]
+                    if bp.get("tier") != "主干实证":
+                        errs.append(f"non-main paper in root.basisPaperIds: {bpid}")
+                    if str((bp.get("funding") or {}).get("status") or "").startswith("commercial"):
+                        errs.append(f"commercial paper in root.basisPaperIds: {bpid}")
+        branches = t.get("branches") or []
+        if not isinstance(branches, list) or len(branches) == 0:
+            errs.append("branches must be non-empty list")
+        else:
+            br_labels = [str(br.get("label") or "") for br in branches]
+            if len(br_labels) != len(set(br_labels)):
+                errs.append(f"duplicate branch labels in tree {tid}: {br_labels}")
+            for br in branches:
+                face_texts.append(str(br.get("label") or ""))
+                face_texts.append(str(br.get("detail") or ""))
+                b_am = br.get("actionMeta") or {}
+                if b_am.get("zeroCost") or b_am.get("quick5m"):
+                    b_check_txt = f"{br.get('label','')} {br.get('detail','')}"
+                    if re.search(r"不能直接外推|不能外推|探索结果仅限|仅限该人群|是否同样适用尚不明确|肉毒|水毯|热水服", b_check_txt):
+                        errs.append(f"non-actionable/caveat branch marked zeroCost/quick5m in {tid}: {br.get('label')}")
+                    for xpid in br.get("paperIds") or []:
+                        if xpid in papers and any(k in str(papers[xpid].get("designBadge") or "") for k in ("观察", "队列", "横断面", "病例对照", "仅相关", "事后相关")):
+                            errs.append(f"observational/cohort paper {xpid} marked zeroCost/quick5m in {tid}")
+                for pid in br.get("paperIds") or []:
+                    if pid not in papers:
+                        errs.append(f"dangling branch paperId: {pid}")
+                bp_list = br.get("paperIds") or []
+                if len(bp_list) == 1 and bp_list[0] in papers:
+                    p_single = papers[bp_list[0]]
+                    mt_s = str(p_single.get("methodText") or "").strip().rstrip("。.")
+                    rt_s = str(p_single.get("resultText") or "").strip()
+                    det_s = str(br.get("detail") or "").strip().rstrip("。.…")
+                    if rt_s and mt_s and (det_s == mt_s or (len(det_s) >= 20 and det_s in mt_s and rt_s[:8] not in det_s)):
+                        errs.append(f"method-only branch detail missing resultText on {bp_list[0]}")
+                if any(
+                    ("荟萃" in str(papers[x].get("designBadge") or "") or "系统评价" in str(papers[x].get("designBadge") or ""))
+                    and "·1篇" not in str(papers[x].get("designBadge") or "")
+                    for x in bp_list
+                    if x in papers
+                ):
+                    b_blob = f"{br.get('label','')} {br.get('detail','')}"
+                    if "同一批" in b_blob or "同批" in b_blob:
+                        errs.append(f"multi-study review branch claims '同一批/同批' on {bp_list}")
+
+        for txt in face_texts:
+            if not txt:
+                continue
+            m1 = FORBIDDEN_OPINION_RX.search(txt)
+            if m1:
+                errs.append(f"forbidden opinion '{m1.group(0)}' in '{txt[:32]}'")
+            m2 = FORBIDDEN_ACADEMIC_JARGON_RX.search(txt)
+            if m2:
+                errs.append(f"forbidden jargon '{m2.group(0)}' in '{txt[:32]}'")
+            if "?" in txt or "？" in txt:
+                errs.append(f"question mark in '{txt[:32]}'")
+            if re.search(r"本簇|该簇|不设共识主干|核心数字见下方分支", txt):
+                errs.append(f"pipeline meta-talk in face text '{txt[:32]}'")
+
+        all_pids_list = t.get("allPaperIds") or []
+        t_nodes = ([t["root"]] if isinstance(t.get("root"), dict) else []) + list(t.get("branches") or [])
+        cl_str = str(t.get("costLabel") or "")
+        has_zc_node = any(bool((nd.get("actionMeta") or {}).get("zeroCost")) for nd in t_nodes)
+        has_q5_node = any(bool((nd.get("actionMeta") or {}).get("quick5m")) for nd in t_nodes)
+        if re.search(r"零花费|零花钱|零成本|零额外花费|免费", cl_str) and not has_zc_node:
+            errs.append(f"costLabel '{cl_str}' claims zero-cost but zeroCost=False on all nodes")
+        if (
+            re.search(
+                r"漱口|含漱|休20秒|休息20秒|30至90秒|每天3次90秒|每小时5次4秒|嚼[1-5]分钟|填表约[1-5]分钟|每次(?:拉伸|书写|培训)?[1-5](?:[-~至到][1-5])?分钟(?![0-9])",
+                cl_str,
+            )
+            and not has_q5_node
+        ):
+            errs.append(f"costLabel '{cl_str}' claims <=5m action but quick5m=False on all nodes")
+        node_covered_pids = set((t.get("root") or {}).get("basisPaperIds") or []) | {
+            pid for br in (t.get("branches") or []) for pid in (br.get("paperIds") or [])
+        }
+        if set(all_pids_list) != node_covered_pids:
+            errs.append(f"allPaperIds mismatch vs root+branches in {tid}: {set(all_pids_list) ^ node_covered_pids}")
+        for pid in all_pids_list:
+            if pid not in papers:
+                errs.append(f"dangling allPaperId: {pid}")
+            else:
+                covered_papers.add(pid)
+
+        if errs:
+            bad += 1
+            print(f"[INVALID TREE] {tid}: {errs}")
+
+    tree_map = {t["id"]: t for t in trees if "id" in t}
+    for t in trees:
+        tid = t.get("id", "")
+        for f in t.get("foils") or []:
+            wid = f.get("withId")
+            if wid == tid or wid not in tree_map:
+                bad += 1
+                print(f"[INVALID TREE FOIL] {tid} -> {f}")
+
+    if covered_papers != set(papers.keys()):
+        bad += 1
+        print(f"[INVALID COVERAGE] covered={len(covered_papers)} vs papers={len(papers)}")
+    total_tree_refs = sum(len(t.get("allPaperIds") or []) for t in trees)
+    if total_tree_refs != len(papers):
+        bad += 1
+        print(f"[DUPLICATE PAPER ACROSS TREES] total_refs={total_tree_refs} vs unique_papers={len(papers)}")
+
+    for pid, p in papers.items():
+        if not str(p.get("enAbstract") or "").strip():
+            bad += 1
+            print(f"[MISSING ABSTRACT] {pid}")
+        if p2t.get(pid) not in tree_ids:
+            bad += 1
+            print(f"[MISSING P2T] {pid} -> {p2t.get(pid)}")
+        p_errs: list[str] = []
+        for pk in ("headline", "methodText", "resultText", "caveatNote"):
+            ptxt = str(p.get(pk) or "")
+            if not ptxt:
+                continue
+            pm1 = FORBIDDEN_OPINION_RX.search(ptxt)
+            if pm1:
+                p_errs.append(f"{pk} forbidden opinion '{pm1.group(0)}'")
+            pm2 = FORBIDDEN_ACADEMIC_JARGON_RX.search(ptxt)
+            if pm2:
+                p_errs.append(f"{pk} forbidden jargon '{pm2.group(0)}'")
+            if "?" in ptxt or "？" in ptxt:
+                p_errs.append(f"{pk} question mark")
+        p_db = str(p.get("designBadge") or "")
+        if ("荟萃" in p_db or "系统评价" in p_db) and "·1篇" not in p_db:
+            for mk in ("headline", "methodText", "resultText"):
+                mtxt = str(p.get(mk) or "")
+                if "同一批" in mtxt or "同批" in mtxt:
+                    p_errs.append(f"{mk} multi-study review claims '同一批/同批'")
+        f_obj = p.get("funding") or {}
+        f_st = str(f_obj.get("status") or "")
+        f_coi = str(f_obj.get("coiSnippet") or "")
+        if not f_st.startswith("commercial") and re.search(
+            r"\b(?:advisory\s+board|scientific\s+advisor|product\s+developer|founded\s+a\s+company|co-?owner\s+of|holds?\s+equity|own(?:s)?\s+shares|supplement\s+sponsorship)\b",
+            f_coi,
+            re.I,
+        ):
+            p_errs.append(f"partial-author commercial COI not marked commercial: {f_coi[:80]}")
+        if p_errs:
+            bad += 1
+            print(f"[INVALID PAPER IN TREES_PACK] {pid}: {p_errs}")
+
+    print(
+        f"Validated {len(trees)} v21 Evidence Trees (100% lossless over {len(papers)} papers) "
+        f"| Invalid: {bad} | Lanes: {lane_counts} | v21 Tags: {tag_counts}"
+    )
+    return 1 if bad else 0
 
 
 def validate_gap_resolutions(card_id_set: set[str]) -> int:
