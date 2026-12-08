@@ -119,6 +119,29 @@ CANONICAL_TOPIC_RULES: list[tuple[str, str, re.Pattern[str]]] = [
     ("oat_beta_glucan_glycemic", "#饮食代谢", re.compile(r"oat\s+.*glucan|β-glucan from oat|燕麦β-葡聚糖", re.I)),
     ("breakfast_skipping_glycemia", "#饮食代谢", re.compile(r"influences of breakfast on clock gene|glucagon.*post-lunch glucose|breakfast skipping on diurnal variation of energy metabolism", re.I)),
     ("localized_body_cooling_exercise", "#运动体能", re.compile(r"localized cooling.*cycling|phase-change material cooling blanket|torso cooling during soccer", re.I)),
+    # v22 High-ROI 4-Ledger Thin-Pillar Canonical Topics
+    ("electric_vs_manual_toothbrush", "#感官护眼", re.compile(r"(?:powered|electric|oscillating-rotating).*toothbrush|电动牙刷.*(?:手动|菌斑|牙龈)", re.I)),
+    ("fluoride_toothpaste_caries", "#感官护眼", re.compile(r"fluoride toothpastes?.*caries|含氟牙膏.*龋", re.I)),
+    ("mouthwash_tongue_halitosis", "#感官护眼", re.compile(r"tongue scrap.*halitosis|mouthwash.*(?:plaque|gingivitis|halitosis)|刮舌.*口臭|漱口水.*(?:菌斑|口臭)", re.I)),
+    ("saline_nasal_irrigation_ent", "#感官护眼", re.compile(r"saline nasal irrigation|nasal saline.*(?:rhinitis|respiratory|cold)|生理盐水洗鼻|盐水鼻腔冲洗", re.I)),
+    ("sunscreen_skin_photoaging", "#感官护眼", re.compile(r"sunscreen.*(?:photoaging|skin aging)|防晒霜.*(?:光老化|皮肤老化)", re.I)),
+    ("moisturizer_skin_barrier_tewl", "#感官护眼", re.compile(r"moisturizer.*transepidermal water loss|skin barrier.*moisturiz|保湿.*经皮水分流失", re.I)),
+    ("warm_compress_dry_eye_meibomian", "#感官护眼", re.compile(r"warm compress.*(?:meibomian|dry eye)|artificial tears.*dry eye|热敷.*(?:睑板腺|干眼)|人工泪液.*干眼", re.I)),
+    ("earplugs_festival_hearing_loss", "#感官护眼", re.compile(r"earplugs?.*(?:hearing loss|music|concert|festival)|耳塞.*(?:听力|音乐节)", re.I)),
+    ("lumbar_imaging_low_back_overuse", "#防病筛查", re.compile(r"lumbar imaging.*low-?back pain|routine imaging.*low back pain|腰痛.*影像学检查|腰痛.*拍片", re.I)),
+    ("home_bp_self_monitoring", "#防病筛查", re.compile(r"self-measured blood pressure|home blood pressure.*self-monitoring|家庭自测血压|居家血压监测", re.I)),
+    ("hand_hygiene_infection_prev", "#防病筛查", re.compile(r"handwashing.*(?:respiratory|gastrointestinal|diarrhoea)|hand sanitizer.*infection|洗手.*(?:呼吸道|胃肠|腹泻)", re.I)),
+    ("psa_thyroid_overdiagnosis_screen", "#防病筛查", re.compile(r"psa-based prostate.*screening|thyroid cancer.*overdiagnosis|前列腺.*筛查.*过度诊断|甲状腺.*过度诊断", re.I)),
+    ("dust_mite_bedcovers_asthma_null", "#居家安全", re.compile(r"mite allergen-impermeable|house dust mite control.*asthma|防螨床罩|尘螨控制.*哮喘", re.I)),
+    ("handsfree_phone_driving_crash", "#居家安全", re.compile(r"hands-free.*(?:motor vehicle|driving|crash)|mobile phones.*motor vehicle crashes|免提通话.*(?:车祸|驾驶)", re.I)),
+    ("burn_cool_running_water_aid", "#居家安全", re.compile(r"cool running water.*burn|burn first aid.*running water|流动冷水.*烧烫伤|冷水冲洗.*烫伤", re.I)),
+    ("ergonomic_arm_chair_neck_pain", "#居家安全", re.compile(r"ergonomic.*(?:neck|upper-limb|arm support|chair).*office|工效学.*(?:颈肩|扶手|办公椅)", re.I)),
+    ("glucosamine_chondroitin_oa_null", "#省钱避坑", re.compile(r"glucosamine.*chondroitin.*(?:osteoarthritis|knee)|氨糖.*软骨素.*骨关节炎", re.I)),
+    ("ginkgo_biloba_dementia_null", "#省钱避坑", re.compile(r"ginkgo biloba.*(?:dementia|cognitive decline)|银杏叶.*(?:痴呆|认知衰退)", re.I)),
+    ("kinesio_taping_sham_null", "#省钱避坑", re.compile(r"kinesio taping.*(?:sham|musculoskeletal|placebo)|肌内效贴.*假贴", re.I)),
+    ("oral_collagen_skin_aging", "#省钱避坑", re.compile(r"oral collagen.*skin|collagen supplementation.*skin elasticity|口服胶原蛋白.*皮肤", re.I)),
+    ("cashless_credit_card_spending", "#省钱避坑", re.compile(r"pain of paying|credit card.*willingness-to-pay|cashless.*spending|刷卡.*支付痛感|无现金支付.*消费", re.I)),
+    ("antioxidant_vit_e_mortality", "#省钱避坑", re.compile(r"antioxidant supplements.*mortality|beta-carotene.*vitamin e.*mortality|抗氧化补剂.*死亡率", re.I)),
 ]
 
 DISTINCT_PROPOSITION_SOLO_IDS: set[str] = {
@@ -522,7 +545,11 @@ def cluster_papers_non_transitive(papers: dict[str, dict[str, Any]], emb_map: di
             for g in group:
                 assigned.add(g["id"])
             sub_idx += 1
+            used_ckeys = {c["clusterKey"] for c in clusters}
             ckey = rule_key if sub_idx == 1 else f"{rule_key}_p{sub_idx}"
+            while ckey in used_ckeys:
+                sub_idx += 1
+                ckey = f"{rule_key}_p{sub_idx}"
             clusters.append({"clusterKey": ckey, "hintTag": rule_tag, "papers": group})
 
     # Stage B: Non-transitive medoid clustering for all remaining papers (respecting legacyParentId first!)
@@ -1016,7 +1043,14 @@ def compute_node_action_meta(
 
 
 def main() -> int:
-    api_key = bc.get_deepseek_key()
+    import argparse
+    ap = argparse.ArgumentParser(description="Synthesize APo Evidence Trees")
+    ap.add_argument("--no-deepseek", action="store_true", help="Never call DeepSeek API; use pre-populated Neon cache + deterministic fallback")
+    ap.add_argument("--export-uncached", default="", help="Export uncached cluster prompts & isolated-root jobs to JSON and exit without calling any LLM")
+    cli_args = ap.parse_args()
+
+    no_ds = bool(cli_args.no_deepseek or cli_args.export_uncached)
+    api_key = "" if no_ds else bc.get_deepseek_key()
     papers: dict[str, dict[str, Any]] = json.loads(PAPERS_MASTER_PATH.read_text(encoding="utf-8"))
     print(f"[stage-3] Loaded {len(papers)} master paper records from {PAPERS_MASTER_PATH}", flush=True)
 
@@ -1069,14 +1103,34 @@ def main() -> int:
         return True
 
     todo_clusters = [cl for cl in clusters if not cached_entry_clean(cl)]
-    print(f"[stage-3] Synthesizing {len(todo_clusters)}/{len(clusters)} uncached clusters via DeepSeek...", flush=True)
+    if cli_args.export_uncached:
+        export_jobs = [
+            {
+                "clusterKey": cl["clusterKey"],
+                "sig": cluster_sig(cl),
+                "hintTag": cl["hintTag"],
+                "paperCount": len(cl["papers"]),
+                "paperIds": [p["id"] for p in cl["papers"]],
+                "prompt": build_tree_synth_prompt(cl),
+            }
+            for cl in todo_clusters
+        ]
+        Path(cli_args.export_uncached).write_text(json.dumps(export_jobs, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[export-uncached] Exported {len(export_jobs)} uncached cluster jobs -> {cli_args.export_uncached}", flush=True)
+        return 0
+
+    print(
+        f"[stage-3] Uncached clusters: {len(todo_clusters)}/{len(clusters)} "
+        f"(mode={'no-deepseek-deterministic' if no_ds else 'deepseek'})...",
+        flush=True,
+    )
     lock = threading.Lock()
 
     def synth_worker(cl: dict[str, Any]) -> None:
         sig = cluster_sig(cl)
         valid_ids = {p["id"] for p in cl["papers"]}
         raw_trees = None
-        for attempt in range(2):
+        for attempt in ([] if no_ds else range(2)):
             try:
                 res = bc.call_deepseek(api_key, [{"role": "user", "content": build_tree_synth_prompt(cl)}])
                 cand_trees = res.get("trees") if isinstance(res, dict) else None
@@ -1172,22 +1226,43 @@ def main() -> int:
             has_non_clean = any(not is_clean_consensus_paper(papers[pid]) for pid in all_p)
             if len(clean_m) >= 2 and has_non_clean:
                 iso_key = hashlib.sha256(",".join(sorted(clean_m)).encode("utf-8")).hexdigest()[:16]
-                if iso_key not in root_iso_cache:
+                cand_t = sanitize_cn_line(rt.get("title") or "", 44)
+                cand_s = sanitize_cn_line(rt.get("rootSummary") or "", 165)
+                cand_blob = f"{cand_t} {cand_s}"
+                if (
+                    no_ds
+                    and cand_t
+                    and cand_s
+                    and not tree_has_non_clean_number_leak(rt, cl["papers"])
+                    and not bc.FORBIDDEN_OPINION_RX.search(cand_blob)
+                    and not bc.FORBIDDEN_ACADEMIC_JARGON_RX.search(cand_blob)
+                ):
+                    root_iso_cache[iso_key] = {"title": cand_t, "rootSummary": cand_s}
+                elif iso_key not in root_iso_cache:
                     iso_jobs[iso_key] = [papers[pid] for pid in clean_m]
 
-    if iso_jobs:
-        print(f"[stage-3b] Synthesizing {len(iso_jobs)} information-isolated multi-paper roots...", flush=True)
-        iso_lock = threading.Lock()
+    if iso_jobs or no_ds:
+        if no_ds:
+            for ik, bps in iso_jobs.items():
+                lead_bp = bps[0]
+                root_iso_cache[ik] = {
+                    "title": sanitize_cn_line(lead_bp.get("headline", ""), 44),
+                    "rootSummary": sanitize_cn_line(f"{lead_bp.get('methodText','')}；{lead_bp.get('resultText','')}", 165),
+                }
+            bc.atomic_write_json(ROOT_ISOLATED_CACHE_PATH, root_iso_cache)
+        else:
+            print(f"[stage-3b] Synthesizing {len(iso_jobs)} information-isolated multi-paper roots...", flush=True)
+            iso_lock = threading.Lock()
 
-        def iso_worker(ik: str, bps: list[dict[str, Any]]) -> None:
-            t_s, r_s = synthesize_isolated_consensus_root(api_key, bps)
-            with iso_lock:
-                root_iso_cache[ik] = {"title": t_s, "rootSummary": r_s}
+            def iso_worker(ik: str, bps: list[dict[str, Any]]) -> None:
+                t_s, r_s = synthesize_isolated_consensus_root(api_key, bps)
+                with iso_lock:
+                    root_iso_cache[ik] = {"title": t_s, "rootSummary": r_s}
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-            for fut in [ex.submit(iso_worker, ik, bps) for ik, bps in iso_jobs.items()]:
-                fut.result()
-        bc.atomic_write_json(ROOT_ISOLATED_CACHE_PATH, root_iso_cache)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+                for fut in [ex.submit(iso_worker, ik, bps) for ik, bps in iso_jobs.items()]:
+                    fut.result()
+            bc.atomic_write_json(ROOT_ISOLATED_CACHE_PATH, root_iso_cache)
 
     # Assemble final normalized TreeCards & verify all invariants
     final_trees: list[dict[str, Any]] = []
@@ -1831,8 +1906,17 @@ def main() -> int:
             sg_set = {papers[pid]["sampleGroupId"] for pid in all_pids_ordered if pid in papers}
             pop_cats = list(dict.fromkeys(papers[pid].get("popCategory", "常规成人") for pid in all_pids_ordered))
             tags = [t for t in (rt.get("tags") or []) if t in NEW_TAG_SET][:2]
-            if cl["hintTag"] in ("#省钱避坑", "#居家安全", "#防病筛查") and cl["hintTag"] not in tags:
-                tags = [cl["hintTag"]] + tags[:1]
+            majority_thin_tags = [
+                thin_tg
+                for thin_tg in ("#感官护眼", "#居家安全")
+                if sum(1 for pid in all_pids_ordered if thin_tg in (papers[pid].get("tags") or [])) * 2 >= len(all_pids_ordered)
+            ]
+            for thin_tg in majority_thin_tags:
+                if thin_tg not in tags:
+                    tags = [thin_tg] + tags[:1]
+            if cl["hintTag"] in ("#感官护眼", "#居家安全", "#防病筛查", "#省钱避坑") and cl["hintTag"] not in tags:
+                keep_second = "#感官护眼" if "#感官护眼" in tags else ("#居家安全" if "#居家安全" in tags else (tags[0] if tags else None))
+                tags = [cl["hintTag"]] + ([keep_second] if keep_second and keep_second != cl["hintTag"] else [])
             if not tags:
                 tags = list(lead_paper.get("tags") or ["#运动体能"])[:2]
 

@@ -4104,8 +4104,21 @@
     }
     if (state.poolMode === 'lab') {
       const { markdown, selectedCount } = compileMarkdownPacket();
+      const charLen = markdown.length;
       const tokens = estimateTokens(markdown);
-      $('pool-stats').textContent = `已选 ${selectedCount} 条 · 约 ${tokens.toLocaleString()} tokens`;
+      $('pool-stats').textContent = `已选 ${selectedCount} 条 · ${charLen.toLocaleString()} 字 · 约 ${tokens.toLocaleString()} tokens`;
+      const copyBtn = $('btn-copy-md');
+      const copyPrevBtn = $('btn-copy-from-preview');
+      if (selectedCount > 0 && charLen > SINGLE_MD_BUNDLE_LIMIT) {
+        if (copyBtn) copyBtn.textContent = '🗜 超12万字 · 自动分卷 .zip';
+        if (copyPrevBtn) copyPrevBtn.textContent = '🗜 超12万字 · 自动分卷 .zip';
+      } else if (selectedCount > 0 && charLen > IME_PASTE_SAFE_LIMIT) {
+        if (copyBtn) copyBtn.textContent = '📦 超4500字 · 自动打包 .md';
+        if (copyPrevBtn) copyPrevBtn.textContent = '📦 超4500字 · 自动打包 .md';
+      } else {
+        if (copyBtn) copyBtn.textContent = '复制文献参数包';
+        if (copyPrevBtn) copyPrevBtn.textContent = '复制全部文本';
+      }
       refreshGapTriggerState();
     } else {
       const selectedCount = visible.filter((c) => state.checkedPoolIds.has(c.id)).length;
@@ -4889,11 +4902,23 @@
     const res = compileSingleCardPacket(state.singleExportCardId, includePrompt, state.singleExportScope);
     const pre = $('single-export-preview');
     if (pre) pre.textContent = res.markdown;
+    const charLen = res.markdown ? res.markdown.length : 0;
     const meta = $('single-export-meta');
     if (meta && res.card) {
+      const packHint = charLen > IME_PASTE_SAFE_LIMIT ? '（超4500字自动打包）' : '';
       meta.textContent = res.scope === 'paper'
-        ? `单篇 #${res.targetPaper ? res.targetPaper.id : ''} · 含原摘要 · 约 ${res.tokens} tokens`
-        : `整树 ${res.paperCount} 篇原摘要 · 全分支 · 约 ${res.tokens} tokens`;
+        ? `单篇 #${res.targetPaper ? res.targetPaper.id : ''} · 含原摘要 · ${charLen} 字${packHint} · 约 ${res.tokens} tokens`
+        : `整树 ${res.paperCount} 篇原摘要 · 全分支 · ${charLen} 字${packHint} · 约 ${res.tokens} tokens`;
+    }
+    const singleCopyBtn = $('btn-single-copy');
+    if (singleCopyBtn) {
+      if (charLen > SINGLE_MD_BUNDLE_LIMIT) {
+        singleCopyBtn.textContent = '🗜 超12万字 · 打包 .zip 发 AI';
+      } else if (charLen > IME_PASTE_SAFE_LIMIT) {
+        singleCopyBtn.textContent = '📦 超4500字 · 打包 .md 发 AI';
+      } else {
+        singleCopyBtn.textContent = '📋 复制全文发 AI';
+      }
     }
     return res;
   }
@@ -4943,20 +4968,353 @@
     }
   }
 
-  function downloadSingleCardMarkdown() {
-    const res = refreshSingleExportPreview();
-    if (!res || !res.card || !res.markdown) return;
-    const blob = new Blob([res.markdown], { type: 'text/markdown;charset=utf-8' });
+  // Mainstream mobile IME single-item clipboard cap (Sogou/iFlytek = 5,000 chars) minus 500-char cross-device safety buffer
+  const IME_CLIPBOARD_CAP = 5000;
+  const IME_SAFETY_MARGIN = 500;
+  const IME_PASTE_SAFE_LIMIT = IME_CLIPBOARD_CAP - IME_SAFETY_MARGIN; // 4500 chars
+  const SINGLE_MD_BUNDLE_LIMIT = 120000; // >120k chars auto-splits into multi-volume .zip
+  const ZIP_VOLUME_CHAR_CAP = 75000;
+
+  const CRC32_TABLE = (() => {
+    const tbl = new Uint32Array(256);
+    for (let i = 0; i < 256; i += 1) {
+      let c = i;
+      for (let k = 0; k < 8; k += 1) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      tbl[i] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32Bytes(u8) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < u8.length; i += 1) {
+      crc = (crc >>> 8) ^ CRC32_TABLE[(crc ^ u8[i]) & 0xFF];
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildStoreZipBytes(entries) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+    const prepared = (entries || []).map((e, idx) => {
+      const safeName = String(e.name || `volume-${idx + 1}.md`).replace(/[\\:*?"<>|]/g, '-');
+      const nameBytes = enc.encode(safeName);
+      const dataBytes = e.bytes instanceof Uint8Array ? e.bytes : enc.encode(String(e.content || ''));
+      const crc = crc32Bytes(dataBytes);
+      return { nameBytes, dataBytes, crc };
+    });
+
+    let localTotal = 0;
+    let cdTotal = 0;
+    for (const p of prepared) {
+      localTotal += 30 + p.nameBytes.length + p.dataBytes.length;
+      cdTotal += 46 + p.nameBytes.length;
+    }
+    const out = new Uint8Array(localTotal + cdTotal + 22);
+    const dv = new DataView(out.buffer);
+    let offset = 0;
+    const localOffsets = [];
+
+    for (const p of prepared) {
+      localOffsets.push(offset);
+      dv.setUint32(offset, 0x04034b50, true);
+      dv.setUint16(offset + 4, 20, true);
+      dv.setUint16(offset + 6, 0x0800, true); // UTF-8 filename flag
+      dv.setUint16(offset + 8, 0, true); // STORE (uncompressed)
+      dv.setUint16(offset + 10, dosTime, true);
+      dv.setUint16(offset + 12, dosDate, true);
+      dv.setUint32(offset + 14, p.crc, true);
+      dv.setUint32(offset + 18, p.dataBytes.length, true);
+      dv.setUint32(offset + 22, p.dataBytes.length, true);
+      dv.setUint16(offset + 26, p.nameBytes.length, true);
+      dv.setUint16(offset + 28, 0, true);
+      out.set(p.nameBytes, offset + 30);
+      out.set(p.dataBytes, offset + 30 + p.nameBytes.length);
+      offset += 30 + p.nameBytes.length + p.dataBytes.length;
+    }
+
+    const cdStart = offset;
+    for (let i = 0; i < prepared.length; i += 1) {
+      const p = prepared[i];
+      dv.setUint32(offset, 0x02014b50, true);
+      dv.setUint16(offset + 4, 20, true);
+      dv.setUint16(offset + 6, 20, true);
+      dv.setUint16(offset + 8, 0x0800, true);
+      dv.setUint16(offset + 10, 0, true);
+      dv.setUint16(offset + 12, dosTime, true);
+      dv.setUint16(offset + 14, dosDate, true);
+      dv.setUint32(offset + 16, p.crc, true);
+      dv.setUint32(offset + 20, p.dataBytes.length, true);
+      dv.setUint32(offset + 24, p.dataBytes.length, true);
+      dv.setUint16(offset + 28, p.nameBytes.length, true);
+      dv.setUint16(offset + 30, 0, true);
+      dv.setUint16(offset + 32, 0, true);
+      dv.setUint16(offset + 34, 0, true);
+      dv.setUint16(offset + 36, 0, true);
+      dv.setUint32(offset + 38, 0, true);
+      dv.setUint32(offset + 42, localOffsets[i], true);
+      out.set(p.nameBytes, offset + 46);
+      offset += 46 + p.nameBytes.length;
+    }
+
+    dv.setUint32(offset, 0x06054b50, true);
+    dv.setUint16(offset + 4, 0, true);
+    dv.setUint16(offset + 6, 0, true);
+    dv.setUint16(offset + 8, prepared.length, true);
+    dv.setUint16(offset + 10, prepared.length, true);
+    dv.setUint32(offset + 12, cdTotal, true);
+    dv.setUint32(offset + 16, cdStart, true);
+    dv.setUint16(offset + 20, 0, true);
+    return out;
+  }
+
+  function buildStoreZipBlob(entries) {
+    return new Blob([buildStoreZipBytes(entries)], { type: 'application/zip' });
+  }
+
+  function triggerBlobDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const exportFileId = res.scope === 'paper' && res.targetPaper ? res.targetPaper.id : res.card.id;
     a.href = url;
-    a.download = `apotheosis-${exportFileId}.md`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  }
+
+  function compileSingleExportZipEntries(res) {
+    if (!res || !res.card || !res.markdown) return [];
+    const exportId = res.scope === 'paper' && res.targetPaper ? res.targetPaper.id : res.card.id;
+    if (res.scope === 'paper') {
+      return [{ name: `01-单篇实证资料卡-${exportId}.md`, content: res.markdown }];
+    }
+    const splitMarker = '\n## 3. 纳入文献溯源地址与原始英文摘要全文';
+    const idx = res.markdown.indexOf(splitMarker);
+    if (idx === -1) {
+      return [{ name: `01-命题证据树资料包-${exportId}.md`, content: res.markdown }];
+    }
+    const overviewPart = res.markdown.slice(0, idx).trimEnd() + '\n';
+    const rest = res.markdown.slice(idx + 1);
+    const promptMarker = '\n---\n## 4. 请帮我深度解读与高性价比核验';
+    const pIdx = rest.indexOf(promptMarker);
+    if (pIdx === -1) {
+      return [
+        { name: `00-命题证据树主干与分支总览-${exportId}.md`, content: overviewPart },
+        { name: `01-原始英文实验摘要全集-${res.paperCount}篇-${exportId}.md`, content: rest }
+      ];
+    }
+    const absPart = rest.slice(0, pIdx).trimEnd() + '\n';
+    const promptPart = rest.slice(pIdx + 1);
+    return [
+      { name: `00-命题证据树主干与分支及提问词-${exportId}.md`, content: `${overviewPart}\n${promptPart}` },
+      { name: `01-原始英文实验摘要全集-${res.paperCount}篇-${exportId}.md`, content: absPart }
+    ];
+  }
+
+  function compilePoolZipVolumes() {
+    reconcileExternalDiskState({ projectTrees: true });
+    const visible = getFilteredPoolCards();
+    const selected = visible.filter((c) => state.checkedPoolIds.has(c.id));
+    if (selected.length === 0) return [];
+    const includeAbs = $('chk-include-abstracts') ? Boolean($('chk-include-abstracts').checked) : true;
+    const activeProfileTags = getActiveProfileTags();
+    const conflictWarnings = detectPotentialConflicts(selected);
+    const selectedIdSet = new Set(selected.map((c) => c.id));
+    const linkedGaps = normalizeGapQuestions(state.userState.gapQuestions).filter((g) =>
+      g.anchorCardIds.some((id) => selectedIdSet.has(resolveCanonicalCardId(id)))
+    );
+
+    // Group selected trees by primary tag in canonical 4-ledger order
+    const byTag = new Map();
+    selected.forEach((c) => {
+      const pTag = (Array.isArray(c.tags) && c.tags[0]) ? c.tags[0] : '#其他场景';
+      if (!byTag.has(pTag)) byTag.set(pTag, []);
+      byTag.get(pTag).push(c);
+    });
+    const orderedTags = [
+      ...ALLOWED_TAGS.filter((t) => byTag.has(t)),
+      ...Array.from(byTag.keys()).filter((t) => !ALLOWED_TAGS.includes(t))
+    ];
+
+    const volumeEntries = [];
+    const tocLines = [];
+    let volSeq = 1;
+
+    const renderSingleTreeChunk = (c) => {
+      const st = getItemState(c.id);
+      const cLane = normalizeLane(c.lane || c.tier);
+      const pCnt = Number(c.paperCount || (c.allPaperIds || []).length || 1);
+      const chunk = [];
+      chunk.push(`## [#${c.id}] [${cLane}｜聚合 ${pCnt} 篇] ${c.headline}`);
+      chunk.push(`- **场景与投入**：${(c.tags || []).join('、')} ｜ 成本：${c.costLabel || '—'} ｜ 涵盖人群：${(c.popCategories || [c.popCategory || '常规成人']).join('、')}`);
+      if (c.root) {
+        chunk.push(`- **主干短摘要**：${c.root.statement}`);
+      } else {
+        chunk.push(`- **探索实测概览**：${c.exploreSummary || '—'}`);
+      }
+      (c.branches || []).forEach((br) => {
+        const commFlag = br.commercialDisclosed ? '｜含商业资助披露' : '';
+        const pids = (br.paperIds || []).map((x) => '#' + x).join(', ');
+        const bLbl = String(br.label || '').trim();
+        const bDet = String(br.detail || '').trim();
+        const bFull = (bLbl && bDet && !bDet.includes(bLbl)) ? `${bLbl} —— ${bDet}` : (bDet || bLbl);
+        chunk.push(`  - [${br.axisTag || '分支'}｜${br.branchTier || '实证'}${commFlag}] ${bFull} （${br.designBadge || ''}${pids ? ' · ' + pids : ''}）`);
+      });
+      if (st.note && st.note.trim()) {
+        chunk.push(`- **个人批注**：${st.note.trim()}`);
+      }
+      if (includeAbs) {
+        (c.allPaperIds || []).forEach((pid) => {
+          const p = state.papersMap.get(pid);
+          if (!p) return;
+          const pmidPart = p.pmid ? ` | PMID: ${p.pmid}` : '';
+          const fundPart = p.funding && p.funding.badge ? ` | Funding: ${p.funding.badge}` : '';
+          chunk.push(`  - **Original Paper [#${p.id}]**: ${p.enTitle} (${p.journal || ''}${fundPart}${pmidPart} | ${p.doiUrl || ''})`);
+          chunk.push(`    > Abstract: ${p.enAbstract || ''}`);
+        });
+      }
+      chunk.push('');
+      return chunk.join('\n');
+    };
+
+    for (const tag of orderedTags) {
+      const cards = byTag.get(tag) || [];
+      const cleanTag = tag.replace(/^#/, '');
+      let bucketChunks = [];
+      let bucketLen = 0;
+      let bucketTrees = [];
+      let subPart = 1;
+      const flushBucket = (hasMoreParts) => {
+        if (bucketChunks.length === 0) return;
+        const partSuffix = (subPart > 1 || hasMoreParts) ? `-part${subPart}` : '';
+        const fname = `${String(volSeq).padStart(2, '0')}-${cleanTag}${partSuffix}-${bucketTrees.length}trees.md`;
+        const header = `# 分卷 ${String(volSeq).padStart(2, '0')} · ${tag}（共 ${bucketTrees.length} 棵命题树）\n\n`;
+        volumeEntries.push({ name: fname, content: header + bucketChunks.join('\n') });
+        bucketTrees.forEach((tc) => {
+          tocLines.push(`- \`${fname}\` → **[#${tc.id}]** ${tc.headline}`);
+        });
+        volSeq += 1;
+        subPart += 1;
+        bucketChunks = [];
+        bucketLen = 0;
+        bucketTrees = [];
+      };
+      for (let i = 0; i < cards.length; i += 1) {
+        const c = cards[i];
+        const cText = renderSingleTreeChunk(c);
+        if (bucketChunks.length > 0 && bucketLen + cText.length > ZIP_VOLUME_CHAR_CAP) {
+          flushBucket(true);
+        }
+        bucketChunks.push(cText);
+        bucketLen += cText.length;
+        bucketTrees.push(c);
+      }
+      flushBucket(false);
+    }
+
+    const masterLines = [];
+    masterLines.push('# 00 · 命题证据树总览目录与外部 AI 排表主指令');
+    masterLines.push(`- **导出规模**：共 ${selected.length} 棵命题证据树，已按场景与容量自动拆分为 ${volumeEntries.length} 份 Markdown 分卷。`);
+    if (activeProfileTags.length > 0) {
+      masterLines.push(`- **已启用个人状态与目标标签**：${activeProfileTags.map((t) => '`' + t.text + '`').join(' | ')}`);
+    } else {
+      masterLines.push('- **默认个体基线**：常规成年人日常作息（请提醒需自行核对排除的基础生理禁忌）。');
+    }
+    masterLines.push('');
+    masterLines.push('## 1. AI 核查与高性价比排表要求');
+    masterLines.push('- 严格区分 `[主干实证]` 与 `[前沿探索]` 及商业资助披露标签，每处引用须标注 `[#APO_xxx]` 或 `[#TREE_xxx]`。');
+    masterLines.push('- 逐条核对原始实验剂量与时间窗，主动识别条目间的生理拮抗、吸收干扰或半衰期冲突，并标出大规模试验无净获益的反面避坑项。');
+    masterLines.push('- 末尾可附回执 JSON 代码块以便一键导回本地卡片批注：`{"notes":[{"id":"TREE_xxx","note":"<=36字个人备忘"}],"gaps":[{"anchorCardIds":["TREE_xxx","TREE_yyy"],"question":"跨文献疑问"}]}`。');
+    if (conflictWarnings.length > 0) {
+      masterLines.push('');
+      masterLines.push('## 2. 本地预检到的潜在冲突点');
+      conflictWarnings.forEach((w) => masterLines.push(`- ${w}`));
+    }
+    if (linkedGaps.length > 0) {
+      masterLines.push('');
+      masterLines.push('## 3. 重点追问的跨卡边界疑问');
+      linkedGaps.forEach((g, idx) => {
+        masterLines.push(`${idx + 1}. [${g.anchorCardIds.map((id) => '#' + resolveCanonicalCardId(id)).join(' × ')}]：${g.question}`);
+      });
+    }
+    masterLines.push('');
+    masterLines.push('## 4. 分卷文件与命题树索引目录');
+    tocLines.forEach((l) => masterLines.push(l));
+    masterLines.push('');
+
+    return [
+      { name: '00-总览目录与AI排表主指令.md', content: masterLines.join('\n') },
+      ...volumeEntries
+    ];
+  }
+
+  async function exportTextWithImeGuard({
+    markdown,
+    mdFilename,
+    zipFilename,
+    zipEntriesFn = null,
+    forceZip = false
+  }) {
+    const text = String(markdown || '');
+    const charLen = text.length;
+    if (!text) return { mode: 'empty', charLen: 0, ok: false };
+
+    if (!forceZip && charLen <= IME_PASTE_SAFE_LIMIT) {
+      const ok = await copyTextToClipboard(text);
+      return { mode: 'clipboard', charLen, ok };
+    }
+
+    if (!forceZip && charLen <= SINGLE_MD_BUNDLE_LIMIT) {
+      const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+      triggerBlobDownload(blob, mdFilename);
+      const companion = `请读取我刚上传的实证资料附件（${mdFilename}，共 ${charLen} 字，含英文原摘要与 DOI），并按文末指令帮我核查与分析。`;
+      const clipOk = await copyTextToClipboard(companion);
+      return { mode: 'md', charLen, filename: mdFilename, companion, clipOk };
+    }
+
+    const entries = typeof zipEntriesFn === 'function'
+      ? zipEntriesFn()
+      : [{ name: mdFilename, content: text }];
+    const safeEntries = (Array.isArray(entries) && entries.length > 0)
+      ? entries
+      : [{ name: mdFilename, content: text }];
+    const zipBlob = buildStoreZipBlob(safeEntries);
+    triggerBlobDownload(zipBlob, zipFilename);
+    const companion = `请读取我刚打包导出的实证资料包（${zipFilename}，内含 ${safeEntries.length} 份 .md 分卷 / 共 ${charLen} 字），请先看 00 总览文件再结合分卷分析。`;
+    const clipOk = await copyTextToClipboard(companion);
+    return {
+      mode: 'zip',
+      charLen,
+      filename: zipFilename,
+      entryCount: safeEntries.length,
+      companion,
+      clipOk
+    };
+  }
+
+  function downloadSingleCardMarkdown() {
+    const res = refreshSingleExportPreview();
+    if (!res || !res.card || !res.markdown) return;
+    const exportFileId = res.scope === 'paper' && res.targetPaper ? res.targetPaper.id : res.card.id;
+    const blob = new Blob([res.markdown], { type: 'text/markdown;charset=utf-8' });
+    triggerBlobDownload(blob, `apotheosis-${exportFileId}.md`);
     showToast(`已导出资料 apotheosis-${exportFileId}.md`);
+  }
+
+  function downloadSingleCardZip() {
+    const res = refreshSingleExportPreview();
+    if (!res || !res.card || !res.markdown) return;
+    const exportFileId = res.scope === 'paper' && res.targetPaper ? res.targetPaper.id : res.card.id;
+    const entries = compileSingleExportZipEntries(res);
+    const zipBlob = buildStoreZipBlob(entries);
+    triggerBlobDownload(zipBlob, `apotheosis-${exportFileId}.zip`);
+    showToast(`已打包下载 apotheosis-${exportFileId}.zip（含 ${entries.length} 份 .md）`);
   }
 
   async function copyTextToClipboard(text) {
@@ -5400,13 +5758,29 @@
     if (dlSingleMdBtn) {
       dlSingleMdBtn.addEventListener('click', downloadSingleCardMarkdown);
     }
+    const dlSingleZipBtn = $('btn-single-download-zip');
+    if (dlSingleZipBtn) {
+      dlSingleZipBtn.addEventListener('click', downloadSingleCardZip);
+    }
     const copySingleBtn = $('btn-single-copy');
     if (copySingleBtn) {
       copySingleBtn.addEventListener('click', async () => {
         const res = refreshSingleExportPreview();
         if (!res || !res.markdown) return;
-        const ok = await copyTextToClipboard(res.markdown);
-        showToast(ok ? '已复制单卡原文与检索地址，可直接发给 DeepSeek' : '复制受限，请在上方文本框长按全选复制');
+        const exportFileId = res.scope === 'paper' && res.targetPaper ? res.targetPaper.id : (res.card ? res.card.id : 'card');
+        const out = await exportTextWithImeGuard({
+          markdown: res.markdown,
+          mdFilename: `apotheosis-${exportFileId}.md`,
+          zipFilename: `apotheosis-${exportFileId}.zip`,
+          zipEntriesFn: () => compileSingleExportZipEntries(res)
+        });
+        if (out.mode === 'clipboard') {
+          showToast(out.ok ? `已复制全文（${out.charLen} 字，在输入法 4500 字安全线内）` : '复制受限，请在上方文本框长按全选复制');
+        } else if (out.mode === 'md') {
+          showToast(`超输入法 4500 字上限（${out.charLen} 字）：已自动打包下载 ${out.filename}，并复制短引导词`);
+        } else if (out.mode === 'zip') {
+          showToast(`共 ${out.charLen} 字：已自动打成 ${out.entryCount} 卷 .zip 下载，并复制短引导词`);
+        }
       });
     }
     const nativeShareSingleBtn = $('btn-single-native-share');
@@ -5479,13 +5853,24 @@
           showToast('当前暂无跨卡疑问，请先记录或载入冲突种子');
           return;
         }
-        const ok = await copyTextToClipboard(markdown);
-        if (ok) {
-          showToast(`已复制 ${count} 项 C2L 空白开题简报`);
-        } else {
-          $('preview-md-content').textContent = markdown;
-          $('preview-modal').classList.remove('hidden');
-          showToast('剪贴板受限，已在预览窗打开开题简报');
+        const dStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const out = await exportTextWithImeGuard({
+          markdown,
+          mdFilename: `apotheosis-gap-brief-${dStr}.md`,
+          zipFilename: `apotheosis-gap-brief-${dStr}.zip`
+        });
+        if (out.mode === 'clipboard') {
+          if (out.ok) {
+            showToast(`已复制 ${count} 项 C2L 空白开题简报（${out.charLen} 字）`);
+          } else {
+            $('preview-md-content').textContent = markdown;
+            $('preview-modal').classList.remove('hidden');
+            showToast('剪贴板受限，已在预览窗打开开题简报');
+          }
+        } else if (out.mode === 'md') {
+          showToast(`简报共 ${out.charLen} 字（超 4500 字安全线）：已自动打包下载 ${out.filename}`);
+        } else if (out.mode === 'zip') {
+          showToast(`简报共 ${out.charLen} 字：已自动打包下载 ${out.filename}`);
         }
       });
     }
@@ -5540,18 +5925,35 @@
       $('preview-modal').classList.add('hidden');
     });
 
-    const handleCopy = async () => {
+    const handlePoolExport = async (forceZip = false) => {
       const { markdown, selectedCount } = compileMarkdownPacket();
       if (selectedCount === 0) {
         showToast('请至少勾选 1 条便签卡片');
         return;
       }
-      const ok = await copyTextToClipboard(markdown);
-      showToast(ok ? `已复制 ${selectedCount} 条 AI 数据包到剪贴板` : '复制受限，请点击「预览文本」手动全选复制');
+      const dStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const out = await exportTextWithImeGuard({
+        markdown,
+        mdFilename: `apotheosis-pool-${dStr}-${selectedCount}trees.md`,
+        zipFilename: `apotheosis-pool-${dStr}-${selectedCount}trees.zip`,
+        zipEntriesFn: compilePoolZipVolumes,
+        forceZip
+      });
+      if (out.mode === 'clipboard') {
+        showToast(out.ok ? `已复制 ${selectedCount} 条 AI 数据包（${out.charLen} 字，≤4500字安全线）` : '复制受限，请点击「预览文本」手动全选复制');
+      } else if (out.mode === 'md') {
+        showToast(`超输入法 4500 字上限（${out.charLen} 字）：已自动打包下载 ${out.filename}，并复制短引导词`);
+      } else if (out.mode === 'zip') {
+        showToast(`已打包下载 ${out.filename}（含 ${out.entryCount} 份分卷 / 共 ${out.charLen} 字），并复制短引导词`);
+      }
     };
 
-    $('btn-copy-md').addEventListener('click', handleCopy);
-    $('btn-copy-from-preview').addEventListener('click', handleCopy);
+    $('btn-copy-md').addEventListener('click', () => handlePoolExport(false));
+    $('btn-copy-from-preview').addEventListener('click', () => handlePoolExport(false));
+    const zipPrevBtn = $('btn-zip-from-preview');
+    if (zipPrevBtn) {
+      zipPrevBtn.addEventListener('click', () => handlePoolExport(true));
+    }
 
     // Proposal C: Global Search inside Pool Sheet
     const toggleSearchBtn = $('btn-toggle-search');
@@ -5856,9 +6258,15 @@
 
   // Expose compile helper for verification / debugging without touching private keys
     window.__EP_APP__ = {
+    IME_PASTE_SAFE_LIMIT,
+    SINGLE_MD_BUNDLE_LIMIT,
     compileMarkdownPacket,
     compileSingleCardPacket,
     compileGapResearchBrief,
+    compilePoolZipVolumes,
+    compileSingleExportZipEntries,
+    buildStoreZipBytes,
+    exportTextWithImeGuard,
     parseAndApplyAiReceipt,
     searchAllCards,
     jumpToCardById,

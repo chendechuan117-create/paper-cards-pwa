@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'apo-shell-v21';
-const DATA_CACHE = 'apo-data-v21';
+const SHELL_CACHE = 'apo-shell-v22';
+const DATA_CACHE = 'apo-data-v22';
 const REQUIRED_DATA_ASSETS = [
   './trees_pack.json'
 ];

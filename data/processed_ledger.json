@@ -11858,5 +11858,1555 @@
       "cardId": "APO_ABBA984820",
       "at": "2026-12-03T14:19:28.932345+00:00"
     }
+  },
+  "APO_142F0FBD9E": {
+    "status": "neon_pruned_low_roi",
+    "title": "Make It Stick: The Science of Successful Learning",
+    "reason": "英文摘要为《Make It Stick》一书的书评与购书推荐，无任何实证试验设计与定量结局数据，原卡片中的92分对79分对比在英文摘要中完全不存在",
+    "updatedAt": "2026-12-08T14:08:21.732732+00:00"
+  },
+  "APO_3DD6AE4C91": {
+    "status": "neon_pruned_low_roi",
+    "title": "Bacillus cereus and related species.",
+    "reason": "无人体干预或队列定量结局数据的微生物学病原体文献综述，仅定性描述毒素与临床罕见感染，缺乏可供普通人参考的定量对比结论",
+    "updatedAt": "2026-12-08T14:08:21.739316+00:00"
+  },
+  "APO_86DB239E74": {
+    "status": "neon_pruned_low_roi",
+    "title": "β-Hydroxybutyrate attenuates NMDA-induced spasms in rats with evidence of neuronal stabilization on MR spectroscopy.",
+    "reason": "纯大鼠动物痉挛模型实验，无任何人体临床数据，对普通人日常决策无直接实证参考价值。",
+    "updatedAt": "2026-12-08T14:08:21.752338+00:00"
+  },
+  "APO_C93E586136": {
+    "status": "neon_pruned_low_roi",
+    "title": "Effect of citrulline on muscle functions during moderate dietary restriction in healthy adult rats.",
+    "reason": "纯大鼠动物实验（60只22周龄雌鼠），无任何人体临床数据，属于无普通人日常参考价值的废片",
+    "updatedAt": "2026-12-08T14:08:21.763639+00:00"
+  },
+  "APO_FCE950152E": {
+    "status": "accepted_v22_neon",
+    "title": "Sunscreen and Prevention of Skin Aging: A Randomized Trial",
+    "updatedAt": "2026-12-08T14:08:21.775935+00:00"
+  },
+  "APO_2A757008D1": {
+    "status": "neon_rejected_scope",
+    "title": "Powered versus manual toothbrushing for oral health",
+    "reason": "摘要在检索与方法部分截断，缺乏纳入研究篇数及具体口腔结局数值，无法提炼实证结果",
+    "updatedAt": "2026-12-08T14:08:21.775941+00:00"
+  },
+  "APO_2CC97C32CB": {
+    "status": "neon_rejected_scope",
+    "title": "Fluoride toothpastes of different concentrations for preventing dental caries",
+    "reason": "摘要在筛选标准处截断，缺少纳入试验篇数、样本量及不同含氟浓度防龋效果的具体数值",
+    "updatedAt": "2026-12-08T14:08:21.775943+00:00"
+  },
+  "APO_C14C37784E": {
+    "status": "neon_rejected_scope",
+    "title": "High initial concentration versus low initial concentration sevoflurane for inhalational induction of anaesthesia",
+    "reason": "属临床全身麻醉诱导用药浓度比较，与普通人日常健康无关且摘要截断无结局数据",
+    "updatedAt": "2026-12-08T14:08:21.775945+00:00"
+  },
+  "APO_EDEF7AB782": {
+    "status": "neon_rejected_scope",
+    "title": "Saline irrigation for allergic rhinitis",
+    "reason": "摘要在数据分析部分截断，缺少纳入试验篇数及鼻腔盐水冲洗改善症状的具体定量对比数值",
+    "updatedAt": "2026-12-08T14:08:21.775959+00:00"
+  },
+  "APO_D314EBA221": {
+    "status": "accepted_v22_neon",
+    "title": "Interventions to slow progression of myopia in children",
+    "updatedAt": "2026-12-08T14:08:21.776049+00:00"
+  },
+  "APO_33A8317802": {
+    "status": "neon_rejected_scope",
+    "title": "Honey as a topical treatment for wounds",
+    "reason": "摘要仅给出纳入试验篇数与创面分类，在具体创面愈合率或时间对比数值之前截断",
+    "updatedAt": "2026-12-08T14:08:21.776051+00:00"
+  },
+  "APO_CCF61DC68E": {
+    "status": "neon_rejected_scope",
+    "title": "Vaccines for preventing influenza in healthy adults",
+    "reason": "摘要在资料收集部分截断，缺少纳入试验篇数及流感疫苗预防效果的具体实测数值",
+    "updatedAt": "2026-12-08T14:08:21.776052+00:00"
+  },
+  "APO_825DE561E2": {
+    "status": "accepted_v22_neon",
+    "title": "Reduction in the Incidence of Type 2 Diabetes with Lifestyle Intervention or Metformin",
+    "updatedAt": "2026-12-08T14:08:21.776146+00:00"
+  },
+  "APO_EB1899D5DA": {
+    "status": "neon_rejected_scope",
+    "title": "The Physical Activity Guidelines for Americans",
+    "reason": "属官方体力活动指南建议汇总，仅有推荐运动时长，未给出干预对照试验的具体结局实测数据",
+    "updatedAt": "2026-12-08T14:08:21.776147+00:00"
+  },
+  "APO_48CAEF2A53": {
+    "status": "neon_rejected_scope",
+    "title": "Interventions to improve antibiotic prescribing practices in ambulatory care",
+    "reason": "面向门诊医生处方开具行为的干预综述，且摘要在资料收集处截断，缺乏结局实测数值",
+    "updatedAt": "2026-12-08T14:08:21.776149+00:00"
+  },
+  "APO_F6A2994333": {
+    "status": "accepted_v22_neon",
+    "title": "A Longitudinal, Population-Based, Cohort Study of Childhood Asthma Followed to Adulthood",
+    "updatedAt": "2026-12-08T14:08:21.776250+00:00"
+  },
+  "APO_8F8C9A2892": {
+    "status": "accepted_v22_neon",
+    "title": "House dust mite control measures for asthma",
+    "updatedAt": "2026-12-08T14:08:21.776339+00:00"
+  },
+  "APO_D708FB7FEC": {
+    "status": "accepted_v22_neon",
+    "title": "Glucosamine, Chondroitin Sulfate, and the Two in Combination for Painful Knee Osteoarthritis",
+    "updatedAt": "2026-12-08T14:08:21.776425+00:00"
+  },
+  "APO_6791712405": {
+    "status": "accepted_v22_neon",
+    "title": "Ginkgo biloba for Prevention of Dementia A Randomized Controlled Trial",
+    "updatedAt": "2026-12-08T14:08:21.776509+00:00"
+  },
+  "APO_850E31B351": {
+    "status": "neon_rejected_scope",
+    "title": "Hormonal Therapy for Prostate Cancer in Men With Heart Disease",
+    "reason": "属前列腺癌处方激素治疗的读者来信评论，无独立实证数据且与大众日常预防无关",
+    "updatedAt": "2026-12-08T14:08:21.776511+00:00"
+  },
+  "APO_B1AB58B8B1": {
+    "status": "neon_rejected_scope",
+    "title": "Long term treatment with metformin in patients with type 2 diabetes and risk of vitamin B-12 deficiency: randomised placebo controlled trial",
+    "reason": "属胰岛素治疗期2型糖尿病患者加用处方药二甲双胍的临床用药不良反应试验，未直接测试日常饮食或筛查干预",
+    "updatedAt": "2026-12-08T14:08:21.776513+00:00"
+  },
+  "APO_29C669C959": {
+    "status": "neon_rejected_scope",
+    "title": "Brand Community",
+    "reason": "属品牌社群的定性民族志与消费社会学研究，缺少对照试验与定量消费损失实测数据",
+    "updatedAt": "2026-12-08T14:08:21.776514+00:00"
+  },
+  "APO_695D1748D9": {
+    "status": "neon_rejected_scope",
+    "title": "Home use of interdental cleaning devices, in addition to toothbrushing, for preventing and controlling periodontal diseases and dental caries",
+    "reason": "摘要截断于检索策略，未提供任何实测结局指标与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776515+00:00"
+  },
+  "APO_7FA2839C80": {
+    "status": "neon_rejected_scope",
+    "title": "Evidence for the occurrence of gingival recession and non‐carious cervical lesions as a consequence of traumatic toothbrushing",
+    "reason": "摘要未提供牙龈退缩或非龋性缺损的具体量化变化数值，且作者结论为尚无定论",
+    "updatedAt": "2026-12-08T14:08:21.776516+00:00"
+  },
+  "APO_5F04DCBCCC": {
+    "status": "accepted_v22_neon",
+    "title": "Mechanical and chemical plaque control in the simultaneous management of gingivitis and caries: a systematic review",
+    "updatedAt": "2026-12-08T14:08:21.776594+00:00"
+  },
+  "APO_5DC2EB6DEE": {
+    "status": "neon_rejected_scope",
+    "title": "Impact of oral hygiene involving toothbrushing versus chlorhexidine in the prevention of ventilator-associated pneumonia: a randomized study",
+    "reason": "属于ICU重症住院机械通气患者预防呼吸机相关性肺炎的临床场景，不属于普通人日常预防或生活场景",
+    "updatedAt": "2026-12-08T14:08:21.776595+00:00"
+  },
+  "APO_DD0F72FDA4": {
+    "status": "neon_rejected_scope",
+    "title": "Routine scale and polish for periodontal health in adults",
+    "reason": "摘要截断于检索方法，未提供任何实测结局指标与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776596+00:00"
+  },
+  "APO_ED76BF7A32": {
+    "status": "neon_rejected_scope",
+    "title": "Oral hygiene interventions for people with intellectual disabilities",
+    "reason": "摘要截断于纳入标准，未提供任何实测结局指标与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776597+00:00"
+  },
+  "APO_6CFE1F8B41": {
+    "status": "accepted_v22_neon",
+    "title": "Assessment of the periodontal health status in patients undergoing orthodontic treatment with fixed appliances and Invisalign system: A meta-analysis",
+    "updatedAt": "2026-12-08T14:08:21.776680+00:00"
+  },
+  "APO_6EFA22AB34": {
+    "status": "neon_rejected_scope",
+    "title": "Efficacy of professional hygiene and prophylaxis on preventing plaque increase in orthodontic patients with multibracket appliances: a systematic review",
+    "reason": "综述摘要仅作定性总结，未提供菌斑或牙龈结局指标的任何定量变化数值",
+    "updatedAt": "2026-12-08T14:08:21.776681+00:00"
+  },
+  "APO_CB54EBD69F": {
+    "status": "accepted_v22_neon",
+    "title": "Mechanical plaque removal of periodontal maintenance patients: A systematic review and network meta‐analysis",
+    "updatedAt": "2026-12-08T14:08:21.776756+00:00"
+  },
+  "APO_2E9687CA2B": {
+    "status": "accepted_v22_neon",
+    "title": "How effective is a powered toothbrush as compared to a manual toothbrush? A systematic review and meta‐analysis of single brushing exercises",
+    "updatedAt": "2026-12-08T14:08:21.776836+00:00"
+  },
+  "APO_43A9DDF5D7": {
+    "status": "neon_rejected_scope",
+    "title": "Oral care measures for preventing nursing home-acquired pneumonia",
+    "reason": "摘要截断于纳入标准，未提供任何实测结局指标与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776837+00:00"
+  },
+  "APO_0E37C89F52": {
+    "status": "neon_rejected_scope",
+    "title": "Chlorhexidine mouthrinse as an adjunctive treatment for gingival health",
+    "reason": "摘要截断于检索方法，未提供任何实测结局指标与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776838+00:00"
+  },
+  "APO_4629F8FB18": {
+    "status": "neon_rejected_scope",
+    "title": "Retention procedures for stabilising tooth position after treatment with orthodontic braces",
+    "reason": "摘要截断于结局指标说明，未提供任何实测结局指标与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776839+00:00"
+  },
+  "APO_54229BB469": {
+    "status": "neon_rejected_scope",
+    "title": "Treatment of periodontal disease for glycaemic control in people with diabetes mellitus",
+    "reason": "摘要截断于纳入标准，未提供任何实测结局指标与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776840+00:00"
+  },
+  "APO_26C0791307": {
+    "status": "neon_rejected_scope",
+    "title": "Treatment of periodontitis for glycaemic control in people with diabetes mellitus",
+    "reason": "摘要截断于纳入标准，未提供任何实测结局指标与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776841+00:00"
+  },
+  "APO_3EDA6902D2": {
+    "status": "neon_rejected_scope",
+    "title": "Intense Pulsed Light Treatment for Dry Eye Disease Due to Meibomian Gland Dysfunction; A 3-Year Retrospective Study",
+    "reason": "无对照组的单臂回顾性临床治疗病例系列，且摘要未给出泪膜破裂时间具体实测秒数变化",
+    "updatedAt": "2026-12-08T14:08:21.776842+00:00"
+  },
+  "APO_DA6EF75135": {
+    "status": "accepted_v22_neon",
+    "title": "A New System, the LipiFlow, for the Treatment of Meibomian Gland Dysfunction",
+    "updatedAt": "2026-12-08T14:08:21.776925+00:00"
+  },
+  "APO_20A4FA2994": {
+    "status": "neon_rejected_scope",
+    "title": "Dry Eye Disease Associated with Meibomian Gland Dysfunction: Focus on Tear Film Characteristics and the Therapeutic Landscape",
+    "reason": "叙述性治疗综述，未提供任何定量实测对照结局数值",
+    "updatedAt": "2026-12-08T14:08:21.776926+00:00"
+  },
+  "APO_B934D558E3": {
+    "status": "neon_rejected_scope",
+    "title": "Analysis of Cytokine Levels in Tears and Clinical Correlations After Intense Pulsed Light Treating Meibomian Gland Dysfunction",
+    "reason": "摘要未报告受试者样本量及核心指标具体定量变化数值，且仅测定院内强脉冲光治疗后的泪液炎症因子相关性，缺少日常可用定量结局数据",
+    "updatedAt": "2026-12-08T14:08:21.776928+00:00"
+  },
+  "APO_C1FB2F9509": {
+    "status": "neon_rejected_scope",
+    "title": "Therapeutic efficacy of intense pulsed light in patients with refractory meibomian gland dysfunction",
+    "reason": "属难治性睑板腺功能障碍的院内医疗设备联合挤压治疗研究，且摘要仅报告统计学差异显著结论，未提供任何结局指标的具体定量变化数值",
+    "updatedAt": "2026-12-08T14:08:21.776930+00:00"
+  },
+  "APO_9E0E72BA42": {
+    "status": "neon_rejected_scope",
+    "title": "Evaluation of the Factors which Contribute to the Ocular Complaints in Computer Users",
+    "reason": "横断面观察调查摘要在研究方法处截断，未包含任何结果与定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.776931+00:00"
+  },
+  "APO_7BA215BC27": {
+    "status": "neon_rejected_scope",
+    "title": "The influences of smartphone use on the status of the tear film and ocular surface",
+    "reason": "摘要结果部分截断且未报告眼表疾病指数或泪膜破裂时间等结局指标的具体实测数值，无法提炼定量对比证据",
+    "updatedAt": "2026-12-08T14:08:21.776932+00:00"
+  },
+  "APO_4981A3DD37": {
+    "status": "neon_rejected_scope",
+    "title": "Artificial Tears: A Systematic Review",
+    "reason": "人工泪液系统综述未报告纳入受试者总规模及干眼症状或体征改善的具体定量对比数值",
+    "updatedAt": "2026-12-08T14:08:21.776933+00:00"
+  },
+  "APO_88099BEAD0": {
+    "status": "neon_rejected_scope",
+    "title": "Hidden Hearing Loss? No Effect of Common Recreational Noise Exposure on Cochlear Nerve Response Amplitude in Humans",
+    "reason": "仅26人完成全程的小样本观察研究且摘要末尾截断，未报告听阈、噪声下言语测试及耳声发射的具体定量变化数据",
+    "updatedAt": "2026-12-08T14:08:21.776935+00:00"
+  },
+  "APO_424AA34EDA": {
+    "status": "neon_rejected_scope",
+    "title": "Clinical Interventions for Hyperacusis in Adults: A Scoping Review to Assess the Current Position and Determine Priorities for Research",
+    "reason": "纯研究现状范围综述，仅梳理听觉过敏的定义比例与干预类别，缺乏随机对照实验与定量疗效结局数据",
+    "updatedAt": "2026-12-08T14:08:21.776936+00:00"
+  },
+  "APO_67D0E7BAC8": {
+    "status": "accepted_v22_neon",
+    "title": "Incidence of Spontaneous Hearing Threshold Shifts during Modern Concert Performances",
+    "updatedAt": "2026-12-08T14:08:21.777017+00:00"
+  },
+  "APO_A64160590A": {
+    "status": "neon_rejected_scope",
+    "title": "Hearing in young adults. Part I: The effects of attitudes and beliefs toward noise, hearing loss, and hearing protector devices",
+    "reason": "仅调查18至30岁人群对噪声态度与听力状况的相关性，摘要未给出听阈差值或护耳器使用率的具体定量数据且末尾截断",
+    "updatedAt": "2026-12-08T14:08:21.777018+00:00"
+  },
+  "APO_FD50ED3AE0": {
+    "status": "neon_rejected_scope",
+    "title": "Effectiveness of Earplugs in Preventing Recreational Noise–Induced Hearing Loss: A Randomized Clinical Trial",
+    "reason": "随机对照试验摘要在基线特征与现场声压级处截断，缺失干预组与对照组在听阈偏移及耳鸣结局上的实测对比结果",
+    "updatedAt": "2026-12-08T14:08:21.777019+00:00"
+  },
+  "APO_D2EB81ABF8": {
+    "status": "neon_rejected_scope",
+    "title": "Hearing loss and tinnitus in rock musicians: A Norwegian survey",
+    "reason": "职业摇滚乐手横断面调查，未报告非乐手对照组听力损失率及佩戴护耳器的定量防损伤数值，缺少普通人对照实验数据",
+    "updatedAt": "2026-12-08T14:08:21.777020+00:00"
+  },
+  "APO_6AE9E17BE5": {
+    "status": "neon_rejected_scope",
+    "title": "Antibiotics for acute rhinosinusitis in adults",
+    "reason": "系统评价摘要在检索与资料提取阶段截断，未包含任何临床治愈率或不良反应的实测合并结果",
+    "updatedAt": "2026-12-08T14:08:21.777021+00:00"
+  },
+  "APO_F96D732311": {
+    "status": "neon_rejected_scope",
+    "title": "Water, hydration, and health",
+    "reason": "纯叙事综述，仅探讨饮水与健康的现有研究空白及方法建议，无定量实验对照或实测结局数据",
+    "updatedAt": "2026-12-08T14:08:21.777022+00:00"
+  },
+  "APO_2C327B3D19": {
+    "status": "neon_rejected_scope",
+    "title": "Systematic review of treatments for atopic eczema.",
+    "reason": "综述摘要在文献检索来源处截断，未包含任何疗效统计结果或定量对比数据",
+    "updatedAt": "2026-12-08T14:08:21.777023+00:00"
+  },
+  "APO_5FEABE074E": {
+    "status": "neon_rejected_scope",
+    "title": "Clinical applications of antimicrobial photodynamic therapy in dentistry",
+    "reason": "牙科光动力临床治疗综述，摘要末尾截断且未报告任何样本量、临床指标变化数值或对照组对比数据",
+    "updatedAt": "2026-12-08T14:08:21.777024+00:00"
+  },
+  "APO_F70BC02945": {
+    "status": "neon_rejected_scope",
+    "title": "Adverse events associated with home use of mouthrinses: a systematic review",
+    "reason": "居家漱口水不良反应系统评价虽纳入85篇文献，但摘要未报告牙面着色或味觉改变等具体发生率与量化数值且结论截断",
+    "updatedAt": "2026-12-08T14:08:21.777025+00:00"
+  },
+  "APO_119302EC73": {
+    "status": "neon_rejected_scope",
+    "title": "Garlic (Allium sativum L.) Bioactives and Its Role in Alleviating Oral Pathologies",
+    "reason": "定性综合综述，仅梳理大蒜提取物化学成分与潜在口腔抗炎机制，无人体对照实验及定量结局数据",
+    "updatedAt": "2026-12-08T14:08:21.777026+00:00"
+  },
+  "APO_ADDD51049A": {
+    "status": "neon_rejected_scope",
+    "title": "Efficacy and safety of Melaleuca alternifolia (tea tree) oil for human health—A systematic review of randomized controlled trials",
+    "reason": "茶树精油临床试验综述未报告受试者总数及牙菌斑、痤疮或皮肤炎症指标的具体变化数值，且末尾截断",
+    "updatedAt": "2026-12-08T14:08:21.777027+00:00"
+  },
+  "APO_83AA3A182D": {
+    "status": "neon_rejected_scope",
+    "title": "Lung cancer screening",
+    "reason": "属肺癌筛查定性综述，摘要未给出具体对照试验结局数字",
+    "updatedAt": "2026-12-08T14:08:21.777028+00:00"
+  },
+  "APO_F3116F801C": {
+    "status": "neon_rejected_scope",
+    "title": "The Rotterdam Study: 2016 objectives and design update",
+    "reason": "属队列研究设计与目标更新说明，摘要无具体定量结局数据",
+    "updatedAt": "2026-12-08T14:08:21.777029+00:00"
+  },
+  "APO_9B3F048A5D": {
+    "status": "accepted_v22_neon",
+    "title": "Prevalence, severity and underdiagnosis of COPD in the primary care setting",
+    "updatedAt": "2026-12-08T14:08:21.777097+00:00"
+  },
+  "APO_B69C91B722": {
+    "status": "accepted_v22_neon",
+    "title": "Nationwide real-world implementation of AI for cancer detection in population-based mammography screening",
+    "updatedAt": "2026-12-08T14:08:21.777174+00:00"
+  },
+  "APO_2DDD136DDE": {
+    "status": "accepted_v22_neon",
+    "title": "General health checks in adults for reducing morbidity and mortality from disease: Cochrane systematic review and meta-analysis",
+    "updatedAt": "2026-12-08T14:08:21.777243+00:00"
+  },
+  "APO_DEF04D5DDE": {
+    "status": "neon_rejected_scope",
+    "title": "Non-invasive diagnostic tests for Helicobacter pylori infection",
+    "reason": "摘要截断至纳入标准处，未包含具体诊断准确率对比数字",
+    "updatedAt": "2026-12-08T14:08:21.777245+00:00"
+  },
+  "APO_95488B1D33": {
+    "status": "accepted_v22_neon",
+    "title": "Body mass index in relation to oesophageal and oesophagogastric junction adenocarcinomas: a pooled analysis from the International BEACON Consortium",
+    "updatedAt": "2026-12-08T14:08:21.777318+00:00"
+  },
+  "APO_E780EAF3B2": {
+    "status": "accepted_v22_neon",
+    "title": "Systematic review and meta-analysis of the diagnostic accuracy of prostate-specific antigen (PSA) for the detection of prostate cancer in symptomatic patients",
+    "updatedAt": "2026-12-08T14:08:21.777387+00:00"
+  },
+  "APO_0DE9885139": {
+    "status": "accepted_v22_neon",
+    "title": "Social Relationships and Mortality Risk: A Meta-analytic Review",
+    "updatedAt": "2026-12-08T14:08:21.777456+00:00"
+  },
+  "APO_E19F8FFE78": {
+    "status": "neon_rejected_scope",
+    "title": "Effects of Intensive Glucose Lowering in Type 2 Diabetes",
+    "reason": "属2型糖尿病患者处方降糖药强化临床治疗试验，非普通人日常预防或生活干预",
+    "updatedAt": "2026-12-08T14:08:21.777457+00:00"
+  },
+  "APO_EF8607A586": {
+    "status": "neon_rejected_scope",
+    "title": "Liraglutide and Cardiovascular Outcomes in Type 2 Diabetes",
+    "reason": "属利拉鲁肽处方药临床治疗随机对照试验，不属于普通人日常生活干预或筛查",
+    "updatedAt": "2026-12-08T14:08:21.777458+00:00"
+  },
+  "APO_9CB2A1A6D1": {
+    "status": "neon_rejected_scope",
+    "title": "10-Year Follow-up of Intensive Glucose Control in Type 2 Diabetes",
+    "reason": "属糖尿病确诊患者处方降糖药与胰岛素临床治疗的十年随访研究",
+    "updatedAt": "2026-12-08T14:08:21.777460+00:00"
+  },
+  "APO_C169836926": {
+    "status": "neon_rejected_scope",
+    "title": "Rosuvastatin to Prevent Vascular Events in Men and Women with Elevated C-Reactive Protein",
+    "reason": "属瑞舒伐他汀处方药预防心血管事件的临床用药试验",
+    "updatedAt": "2026-12-08T14:08:21.777462+00:00"
+  },
+  "APO_42A81F4C0A": {
+    "status": "accepted_v22_neon",
+    "title": "A Clinical Trial of the Effects of Dietary Patterns on Blood Pressure",
+    "updatedAt": "2026-12-08T14:08:21.777537+00:00"
+  },
+  "APO_2EA5067613": {
+    "status": "neon_rejected_scope",
+    "title": "Health care-associated infections – an overview",
+    "reason": "属住院患者医疗相关感染与医护手卫生概览综述，无具体对照实验结局数字",
+    "updatedAt": "2026-12-08T14:08:21.777538+00:00"
+  },
+  "APO_C73B37E563": {
+    "status": "accepted_v22_neon",
+    "title": "Effect of Hand Hygiene on Infectious Disease Risk in the Community Setting: A Meta-Analysis",
+    "updatedAt": "2026-12-08T14:08:21.777608+00:00"
+  },
+  "APO_3E299E3D04": {
+    "status": "neon_rejected_scope",
+    "title": "Hand washing promotion for preventing diarrhoea",
+    "reason": "摘要在列出纳入试验数后截断，未呈现腹泻发生率等具体结局数字",
+    "updatedAt": "2026-12-08T14:08:21.777609+00:00"
+  },
+  "APO_7597DF0F26": {
+    "status": "neon_rejected_scope",
+    "title": "Effect of a community-led sanitation intervention on child diarrhoea and child growth in rural Mali: a cluster-randomised controlled trial",
+    "reason": "属马里农村消除露天排便与自建厕所的公共卫生基建项目，脱离普通人日常健康与消费决策场景",
+    "updatedAt": "2026-12-08T14:08:21.777610+00:00"
+  },
+  "APO_30F0B98664": {
+    "status": "accepted_v22_neon",
+    "title": "Physical interventions to interrupt or reduce the spread of respiratory viruses: systematic review",
+    "updatedAt": "2026-12-08T14:08:21.777676+00:00"
+  },
+  "APO_B05F592C35": {
+    "status": "neon_rejected_scope",
+    "title": "Assessing the impact of a school‐based water treatment, hygiene and sanitation programme on pupil absence in Nyanza Province, Kenya: a cluster‐randomized trial",
+    "reason": "肯尼亚农村小学供水与卫生基础设施项目，主要结局为学生缺勤率且整体无显著效果，受选举冲突混杂且未报告样本量，缺乏个人日常防病参考价值",
+    "updatedAt": "2026-12-08T14:08:21.777677+00:00"
+  },
+  "APO_86B1993AC3": {
+    "status": "accepted_v22_neon",
+    "title": "Effects of Hand Hygiene Campaigns on Incidence of Laboratory-confirmed Influenza and Absenteeism in Schoolchildren, Cairo, Egypt",
+    "updatedAt": "2026-12-08T14:08:21.777746+00:00"
+  },
+  "APO_2B7C7EE3DB": {
+    "status": "accepted_v22_neon",
+    "title": "Nonpharmaceutical Measures for Pandemic Influenza in Nonhealthcare Settings—Personal Protective and Environmental Measures",
+    "updatedAt": "2026-12-08T14:08:21.777809+00:00"
+  },
+  "APO_8ACCB35C87": {
+    "status": "neon_rejected_scope",
+    "title": "Effectiveness of hand hygiene interventions in reducing illness absence among children in educational settings: a systematic review and meta-analysis",
+    "reason": "校园手卫生荟萃分析中原始试验质量偏低且异质性高，摘要未给出任何具体定量效应数字且作者结论为证据模棱两可",
+    "updatedAt": "2026-12-08T14:08:21.777811+00:00"
+  },
+  "APO_6BBC6C558B": {
+    "status": "accepted_v22_neon",
+    "title": "Hand hygiene and risk of influenza virus infections in the community: a systematic review and meta-analysis",
+    "updatedAt": "2026-12-08T14:08:21.777875+00:00"
+  },
+  "APO_A038500917": {
+    "status": "neon_rejected_scope",
+    "title": "Mental Health of Children and Adolescents Amidst COVID-19 and Past Pandemics: A Rapid Systematic Review",
+    "reason": "儿童青少年疫情心理健康快速系统综述仅作定性主题归纳，摘要无任何具体定量结局对比数据",
+    "updatedAt": "2026-12-08T14:08:21.777877+00:00"
+  },
+  "APO_9B3B586B1A": {
+    "status": "neon_rejected_scope",
+    "title": "Going to work ill: A meta-analysis of the correlates of presenteeism and a dual-path model.",
+    "reason": "带病出勤组织心理学相关因素荟萃分析，聚焦工作压力与出勤动机结构方程模型，无个人健康干预或消费避坑定量结局",
+    "updatedAt": "2026-12-08T14:08:21.777878+00:00"
+  },
+  "APO_AA9931E299": {
+    "status": "neon_rejected_scope",
+    "title": "Vaccines for preventing influenza in healthy children",
+    "reason": "健康儿童流感疫苗综述摘要在结果部分前截断，未提供任何结局对比数字，且属医学疫苗接种范畴",
+    "updatedAt": "2026-12-08T14:08:21.777879+00:00"
+  },
+  "APO_D313348B67": {
+    "status": "neon_rejected_scope",
+    "title": "The Impact of Economic Crises on Communicable Disease Transmission and Control: A Systematic Review of the Evidence",
+    "reason": "经济危机与传染病传播及财政预算响应的系统综述，属宏观经济与公共卫生政策研究，无个人日常操作定量数据",
+    "updatedAt": "2026-12-08T14:08:21.777880+00:00"
+  },
+  "APO_DC447458A1": {
+    "status": "accepted_v22_neon",
+    "title": "Multitarget Stool DNA Testing for Colorectal-Cancer Screening",
+    "updatedAt": "2026-12-08T14:08:21.777955+00:00"
+  },
+  "APO_779A0F3A12": {
+    "status": "neon_rejected_scope",
+    "title": "Screening for Colorectal Cancer: U.S. Preventive Services Task Force Recommendation Statement",
+    "reason": "美国预防服务工作组结直肠癌筛查指南推荐声明，仅含年龄段分级建议，无具体定量实验结局对比数字",
+    "updatedAt": "2026-12-08T14:08:21.777956+00:00"
+  },
+  "APO_8598273ADF": {
+    "status": "accepted_v22_neon",
+    "title": "Potential of fecal microbiota for early‐stage detection of colorectal cancer",
+    "updatedAt": "2026-12-08T14:08:21.778036+00:00"
+  },
+  "APO_3F95B0BC37": {
+    "status": "accepted_v22_neon",
+    "title": "Colorectal-Cancer Incidence and Mortality with Screening Flexible Sigmoidoscopy",
+    "updatedAt": "2026-12-08T14:08:21.778115+00:00"
+  },
+  "APO_440C3BFACA": {
+    "status": "accepted_v22_neon",
+    "title": "Colonoscopy versus Fecal Immunochemical Testing in Colorectal-Cancer Screening",
+    "updatedAt": "2026-12-08T14:08:21.778188+00:00"
+  },
+  "APO_C124B327F3": {
+    "status": "accepted_v22_neon",
+    "title": "Long-Term Mortality after Screening for Colorectal Cancer",
+    "updatedAt": "2026-12-08T14:08:21.778260+00:00"
+  },
+  "APO_ECC7C484D5": {
+    "status": "neon_rejected_scope",
+    "title": "Computer work and musculoskeletal disorders of the neck and upper extremity: A systematic review",
+    "reason": "电脑工作与颈上肢肌肉骨骼疾病系统综述仅作有限或不足的定性证据分级，摘要无具体样本量或定量风险数值",
+    "updatedAt": "2026-12-08T14:08:21.778261+00:00"
+  },
+  "APO_64C9D72344": {
+    "status": "accepted_v22_neon",
+    "title": "Effects of ergonomic intervention in work with video display units",
+    "updatedAt": "2026-12-08T14:08:21.778327+00:00"
+  },
+  "APO_E14B488E2D": {
+    "status": "accepted_v22_neon",
+    "title": "A randomised controlled trial evaluating the effects of two workstation interventions on upper body pain and incident musculoskeletal disorders among computer operators",
+    "updatedAt": "2026-12-08T14:08:21.778398+00:00"
+  },
+  "APO_833CDAFCA8": {
+    "status": "neon_rejected_scope",
+    "title": "Effectiveness of the Stand More AT (SMArT) Work intervention: cluster randomised controlled trial",
+    "reason": "摘要截断且未提供任何实际结局对比数据，无法提取定量结论",
+    "updatedAt": "2026-12-08T14:08:21.778399+00:00"
+  },
+  "APO_B40AF9D485": {
+    "status": "neon_rejected_scope",
+    "title": "Photographic measurement of upper-body sitting posture of high school students: A reliability and validity study",
+    "reason": "坐姿测量工具的信效度方法学研究，无健康干预及结局对比数据",
+    "updatedAt": "2026-12-08T14:08:21.778400+00:00"
+  },
+  "APO_C18A539D98": {
+    "status": "accepted_v22_neon",
+    "title": "The effectiveness of physical and organisational ergonomic interventions on low back pain and neck pain: a systematic review",
+    "updatedAt": "2026-12-08T14:08:21.778471+00:00"
+  },
+  "APO_46DDCD3BA8": {
+    "status": "neon_rejected_scope",
+    "title": "Ergonomic risk and preventive measures of musculoskeletal disorders in the dentistry environment: an umbrella review",
+    "reason": "摘要在结果前截断，缺乏具体干预措施与结局对比数据，且主要面向牙科职业",
+    "updatedAt": "2026-12-08T14:08:21.778472+00:00"
+  },
+  "APO_E3FB679D42": {
+    "status": "accepted_v22_neon",
+    "title": "Efficacy of Ergonomic Interventions on Work-Related Musculoskeletal Pain: A Systematic Review and Meta-Analysis",
+    "updatedAt": "2026-12-08T14:08:21.778541+00:00"
+  },
+  "APO_EBFCF70C7A": {
+    "status": "neon_rejected_scope",
+    "title": "Workplace-Based Interventions for Neck Pain in Office Workers: Systematic Review and Meta-Analysis",
+    "reason": "系统评价摘要未给出任何疼痛改善的具体定量数值，且末尾截断",
+    "updatedAt": "2026-12-08T14:08:21.778542+00:00"
+  },
+  "APO_63A4079B27": {
+    "status": "neon_rejected_scope",
+    "title": "Passive Shoulder Exoskeletons: More Effective in the Lab Than in the Field?",
+    "reason": "工业装配线无源外骨骼工程测评，样本仅4名工人且非普通人日常场景",
+    "updatedAt": "2026-12-08T14:08:21.778544+00:00"
+  },
+  "APO_FD9A82AF59": {
+    "status": "neon_rejected_scope",
+    "title": "Ergonomic interventions for preventing musculoskeletal disorders in dental care practitioners",
+    "reason": "摘要仅包含检索与筛选流程并在提取步骤截断，无任何结局数据",
+    "updatedAt": "2026-12-08T14:08:21.778546+00:00"
+  },
+  "APO_7AEF471236": {
+    "status": "accepted_v22_neon",
+    "title": "A randomised controlled trial of postural interventions for prevention of musculoskeletal symptoms among computer users",
+    "updatedAt": "2026-12-08T14:08:21.778621+00:00"
+  },
+  "APO_C748D3FEC4": {
+    "status": "accepted_v22_neon",
+    "title": "An indoor air filtration study in homes of elderly: cardiovascular and respiratory effects of exposure to particulate matter",
+    "updatedAt": "2026-12-08T14:08:21.778693+00:00"
+  },
+  "APO_0016CCE15C": {
+    "status": "accepted_v22_neon",
+    "title": "A randomized double‐blind crossover study of indoor air filtration and acute changes in cardiorespiratory health in a First Nations community",
+    "updatedAt": "2026-12-08T14:08:21.778760+00:00"
+  },
+  "APO_08CE2BB97F": {
+    "status": "neon_rejected_scope",
+    "title": "Individual- and Household-Level Interventions to Reduce Air Pollution Exposures and Health Risks: a Review of the Recent Literature",
+    "reason": "叙述性文献综述，摘要未提供纳入篇数、样本量及具体定量结局数字",
+    "updatedAt": "2026-12-08T14:08:21.778761+00:00"
+  },
+  "APO_991A302D1D": {
+    "status": "neon_rejected_scope",
+    "title": "Effectiveness of a portable air cleaner in removing aerosol particles in homes close to highways",
+    "reason": "摘要未披露家庭样本量及污染物降幅的具体定量数字，且未测人体健康结局",
+    "updatedAt": "2026-12-08T14:08:21.778762+00:00"
+  },
+  "APO_D70B991F34": {
+    "status": "neon_rejected_scope",
+    "title": "Reduction of environmental pollutants for prevention of cardiovascular disease: it’s time to act",
+    "reason": "宏观环境健康倡议与社会成本述评，无个人干预对照试验及量化健康结局",
+    "updatedAt": "2026-12-08T14:08:21.778763+00:00"
+  },
+  "APO_F07CCEC8E1": {
+    "status": "accepted_v22_neon",
+    "title": "HEPA filtration improves asthma control in children exposed to traffic‐related airborne particles",
+    "updatedAt": "2026-12-08T14:08:21.778831+00:00"
+  },
+  "APO_03EA016CA4": {
+    "status": "accepted_v22_neon",
+    "title": "A review on reducing indoor particulate matter concentrations from personal‐level air filtration intervention under real‐world exposure situations",
+    "updatedAt": "2026-12-08T14:08:21.778900+00:00"
+  },
+  "APO_DAEE9D01C4": {
+    "status": "accepted_v22_neon",
+    "title": "Effectiveness of indoor air purification intervention in improving cardiovascular health: A systematic review and meta-analysis of randomized controlled trials",
+    "updatedAt": "2026-12-08T14:08:21.778972+00:00"
+  },
+  "APO_36BE7A4610": {
+    "status": "accepted_v22_neon",
+    "title": "Real-World Effectiveness of Portable Air Cleaners in Reducing Home Particulate Matter Concentrations",
+    "updatedAt": "2026-12-08T14:08:21.779045+00:00"
+  },
+  "APO_F44CDFA76B": {
+    "status": "neon_rejected_scope",
+    "title": "Cardiorespiratory responses in healthy young adults with exposure to indoor airborne PAEs: A randomized, crossover trial of air purification",
+    "reason": "摘要在结果部分截断，缺少空气净化降低室内塑化剂浓度及血压心肺指标的具体定量对照数据",
+    "updatedAt": "2026-12-08T14:08:21.779047+00:00"
+  },
+  "APO_F7AC9FF9F7": {
+    "status": "accepted_v22_neon",
+    "title": "Reduction of Outdoor and Indoor PM2.5 Source Contributions via Portable Air Filtration Systems in a Senior Residential Facility in Detroit, Michigan",
+    "updatedAt": "2026-12-08T14:08:21.779122+00:00"
+  },
+  "APO_E5E72DBFFE": {
+    "status": "neon_rejected_scope",
+    "title": "Effectiveness of household-level interventions for reducing the impact of air pollution on health outcomes – a systematic review",
+    "reason": "摘要在纳入文献数量处截断，未呈现任何家庭空气污染干预的具体健康结局或定量对比数据",
+    "updatedAt": "2026-12-08T14:08:21.779123+00:00"
+  },
+  "APO_3CE4C26DEF": {
+    "status": "accepted_v22_neon",
+    "title": "Results of a Home-Based Environmental Intervention among Urban Children with Asthma",
+    "updatedAt": "2026-12-08T14:08:21.779197+00:00"
+  },
+  "APO_7A203DA681": {
+    "status": "neon_rejected_scope",
+    "title": "The link between fungi and severe asthma: a summary of the evidence",
+    "reason": "叙事性文献综述及重度哮喘抗真菌处方药物治疗探讨，无普通人居家防护定量对照试验数据",
+    "updatedAt": "2026-12-08T14:08:21.779198+00:00"
+  },
+  "APO_94CC95F94A": {
+    "status": "accepted_v22_neon",
+    "title": "Control of Exposure to Mite Allergen and Allergen-Impermeable Bed Covers for Adults with Asthma",
+    "updatedAt": "2026-12-08T14:08:21.779271+00:00"
+  },
+  "APO_9240A6F44C": {
+    "status": "accepted_v22_neon",
+    "title": "Evaluation of Impermeable Covers for Bedding in Patients with Allergic Rhinitis",
+    "updatedAt": "2026-12-08T14:08:21.779339+00:00"
+  },
+  "APO_2677EB2BD0": {
+    "status": "accepted_v22_neon",
+    "title": "House dust mite control measures for asthma: systematic review",
+    "updatedAt": "2026-12-08T14:08:21.779410+00:00"
+  },
+  "APO_8A563834C0": {
+    "status": "accepted_v22_neon",
+    "title": "House dust mite avoidance measures for perennial allergic rhinitis: an updated Cochrane systematic review",
+    "updatedAt": "2026-12-08T14:08:21.779477+00:00"
+  },
+  "APO_B4F56AC68D": {
+    "status": "accepted_v22_neon",
+    "title": "Effect of a bed covering system in children with asthma and house dust mite hypersensitivity",
+    "updatedAt": "2026-12-08T14:08:21.779546+00:00"
+  },
+  "APO_D07895518D": {
+    "status": "accepted_v22_neon",
+    "title": "Distracted Driving and Risk of Road Crashes among Novice and Experienced Drivers",
+    "updatedAt": "2026-12-08T14:08:21.779621+00:00"
+  },
+  "APO_D75AE0516F": {
+    "status": "accepted_v22_neon",
+    "title": "A meta-analysis of the effects of texting on driving",
+    "updatedAt": "2026-12-08T14:08:21.779691+00:00"
+  },
+  "APO_FBB7755CAB": {
+    "status": "accepted_v22_neon",
+    "title": "Climate warming may undermine sleep duration and quality in repeated-measure study of 23 million records",
+    "updatedAt": "2026-12-08T14:08:21.779767+00:00"
+  },
+  "APO_A6E14E3372": {
+    "status": "accepted_v22_neon",
+    "title": "Pilot study of the effects of ventilation and ventilation noise on sleep quality in the young and elderly",
+    "updatedAt": "2026-12-08T14:08:21.779838+00:00"
+  },
+  "APO_01086807F8": {
+    "status": "accepted_v22_neon",
+    "title": "Short-term exposure to indoor PM2.5 in office buildings and cognitive performance in adults: An intervention study",
+    "updatedAt": "2026-12-08T14:08:21.779910+00:00"
+  },
+  "APO_F25D412755": {
+    "status": "neon_rejected_scope",
+    "title": "Indoor comfort domains and well-being of older adults in residential settings: A scoping review",
+    "reason": "范围综述仅梳理173篇文献的研究空白与设计方向，无具体定量干预对照结局数据",
+    "updatedAt": "2026-12-08T14:08:21.779912+00:00"
+  },
+  "APO_42D21AACF5": {
+    "status": "neon_rejected_scope",
+    "title": "Exercise cardiorespiratory and thermoregulatory responses in normoxic, hypoxic, and hot environment following 10-day continuous hypoxic exposure",
+    "reason": "10天连续低氧舱暴露属高原特种极限生理研究，无正常对照且与普通人日常生活安全及健康无关",
+    "updatedAt": "2026-12-08T14:08:21.779913+00:00"
+  },
+  "APO_0C95DB871E": {
+    "status": "accepted_v22_neon",
+    "title": "Effectiveness of filtering or decontaminating air to reduce or prevent respiratory infections: A systematic review",
+    "updatedAt": "2026-12-08T14:08:21.779979+00:00"
+  },
+  "APO_235FAA596D": {
+    "status": "accepted_v22_neon",
+    "title": "Effectiveness of conservative interventions including exercise, manual therapy and medical management in adults with shoulder impingement: a systematic review and meta-analysis of RCTs",
+    "updatedAt": "2026-12-08T14:08:21.780048+00:00"
+  },
+  "APO_6DC643FA27": {
+    "status": "accepted_v22_neon",
+    "title": "Current evidence does not support the use of Kinesio Taping in clinical practice: a systematic review",
+    "updatedAt": "2026-12-08T14:08:21.780120+00:00"
+  },
+  "APO_97E16FB301": {
+    "status": "neon_rejected_scope",
+    "title": "Manipulation and mobilisation for neck pain contrasted against an inactive control or another active treatment",
+    "reason": "摘要截断于资料收集与分析步骤，未呈现任何具体结局数字或对照结果",
+    "updatedAt": "2026-12-08T14:08:21.780121+00:00"
+  },
+  "APO_E2E8D34735": {
+    "status": "neon_rejected_scope",
+    "title": "Splinting for carpal tunnel syndrome",
+    "reason": "摘要截断于纳入29项试验处，缺乏任何具体结局数值或对照效应数据",
+    "updatedAt": "2026-12-08T14:08:21.780122+00:00"
+  },
+  "APO_DB073D5612": {
+    "status": "neon_rejected_scope",
+    "title": "Spinal manipulative therapy for adults with chronic low back pain",
+    "reason": "摘要仅包含研究背景与检索方法，在合成方法处截断，无任何实测结果数据",
+    "updatedAt": "2026-12-08T14:08:21.780123+00:00"
+  },
+  "APO_197B53C79D": {
+    "status": "accepted_v22_neon",
+    "title": "Efficacy of Physiotherapy Treatment in Primary Dysmenorrhea: A Systematic Review and Meta-Analysis",
+    "updatedAt": "2026-12-08T14:08:21.780190+00:00"
+  },
+  "APO_B6AE0845E0": {
+    "status": "neon_rejected_scope",
+    "title": "Treatments for kinesiophobia in people with chronic pain: A scoping review",
+    "reason": "属于定性范围综述，仅梳理干预类型与评估量表，无任何定量对照结局数据",
+    "updatedAt": "2026-12-08T14:08:21.780192+00:00"
+  },
+  "APO_E1C30041F3": {
+    "status": "accepted_v22_neon",
+    "title": "Effectiveness of Dry Needling for Myofascial Trigger Points Associated with Neck Pain Symptoms: An Updated Systematic Review and Meta-Analysis",
+    "updatedAt": "2026-12-08T14:08:21.780261+00:00"
+  },
+  "APO_1AFD523750": {
+    "status": "neon_rejected_scope",
+    "title": "Myofascial Pain Syndrome: An Update on Clinical Characteristics, Etiopathogenesis, Diagnosis, and Treatment",
+    "reason": "属于临床叙述性综述，无定量试验样本或具体实测结局数值",
+    "updatedAt": "2026-12-08T14:08:21.780262+00:00"
+  },
+  "APO_064AE84F82": {
+    "status": "neon_rejected_scope",
+    "title": "TIDieR-Placebo: A guide and checklist for reporting placebo and sham controls",
+    "reason": "属于临床试验安慰剂报告规范指南清单，非面向普通人的定量干预研究",
+    "updatedAt": "2026-12-08T14:08:21.780264+00:00"
+  },
+  "APO_9BFE10313F": {
+    "status": "neon_rejected_scope",
+    "title": "The efficacy of muscle energy techniques in symptomatic and asymptomatic subjects: a systematic review",
+    "reason": "摘要仅作定性有效陈述，未提供任何具体疼痛或关节活动度定量改变数值",
+    "updatedAt": "2026-12-08T14:08:21.780264+00:00"
+  },
+  "APO_9C5A50DCE8": {
+    "status": "accepted_v22_neon",
+    "title": "The Beneficial Effects of High-Intensity Laser Therapy and Co-Interventions on Musculoskeletal Pain Management: A Systematic Review",
+    "updatedAt": "2026-12-08T14:08:21.780339+00:00"
+  },
+  "APO_48504CBDF8": {
+    "status": "neon_rejected_scope",
+    "title": "Exercise for osteoarthritis of the knee",
+    "reason": "摘要在主要结果开头即截断，仅列纳入试验数而无任何结局对比数据",
+    "updatedAt": "2026-12-08T14:08:21.780340+00:00"
+  },
+  "APO_B417279FDF": {
+    "status": "neon_rejected_scope",
+    "title": "Glucosamine and Chondroitin for Treatment of Osteoarthritis: A Systematic Quality Assessment and Meta-analysis",
+    "reason": "摘要截断于数据提取方法阶段，未呈现任何实测疗效或对比结果数字",
+    "updatedAt": "2026-12-08T14:08:21.780342+00:00"
+  },
+  "APO_DF4B1D56B0": {
+    "status": "neon_rejected_scope",
+    "title": "Tanezumab for the Treatment of Pain from Osteoarthritis of the Knee",
+    "reason": "属于单克隆抗体生物制剂临床药物概念验证试验，不属于普通人日常预防或消费避坑范畴",
+    "updatedAt": "2026-12-08T14:08:21.780343+00:00"
+  },
+  "APO_B22A7C435B": {
+    "status": "accepted_v22_neon",
+    "title": "Glucosamine therapy for treating osteoarthritis",
+    "updatedAt": "2026-12-08T14:08:21.780410+00:00"
+  },
+  "APO_D9301FD8D2": {
+    "status": "accepted_v22_neon",
+    "title": "Efficacy and safety of paracetamol for spinal pain and osteoarthritis: systematic review and meta-analysis of randomised placebo controlled trials",
+    "updatedAt": "2026-12-08T14:08:21.780479+00:00"
+  },
+  "APO_8D8671CB59": {
+    "status": "accepted_v22_neon",
+    "title": "Effects of glucosamine, chondroitin, or placebo in patients with osteoarthritis of hip or knee: network meta-analysis",
+    "updatedAt": "2026-12-08T14:08:21.780549+00:00"
+  },
+  "APO_04C9D22061": {
+    "status": "neon_rejected_scope",
+    "title": "Endothelial dysfunction: a comprehensive appraisal.",
+    "reason": "机制性综述文章，无随机对照干预数据与具体人群结局数值",
+    "updatedAt": "2026-12-08T14:08:21.780550+00:00"
+  },
+  "APO_F16717B9EC": {
+    "status": "neon_rejected_scope",
+    "title": "European evidence-based Consensus on the management of ulcerative colitis: Current management",
+    "reason": "溃疡性结肠炎临床诊疗共识，属住院与处方医疗管理范畴",
+    "updatedAt": "2026-12-08T14:08:21.780551+00:00"
+  },
+  "APO_E7F7CF9745": {
+    "status": "neon_rejected_scope",
+    "title": "The Effects of Massage Guns on Performance and Recovery: A Systematic Review",
+    "reason": "系统评价摘要未报告具体结局变化数值，且纳入偏倚风险较高的非随机研究",
+    "updatedAt": "2026-12-08T14:08:21.780552+00:00"
+  },
+  "APO_B97AAD9005": {
+    "status": "accepted_v22_neon",
+    "title": "The Acute Effects of Theragun™ Percussive Therapy on Viscoelastic Tissue Dynamics and Hamstring Group Range of Motion",
+    "updatedAt": "2026-12-08T14:08:21.780653+00:00"
+  },
+  "APO_9CD8FEBEF5": {
+    "status": "neon_rejected_scope",
+    "title": "The Influence of Therapeutic Massage on Muscle Recovery, Physiological, Psychological and Performance in Sport: A Systematic Review",
+    "reason": "治疗性按摩综述仅统计有效研究篇数，缺乏具体结局数值且摘要截断",
+    "updatedAt": "2026-12-08T14:08:21.780654+00:00"
+  },
+  "APO_E1F2482404": {
+    "status": "neon_rejected_scope",
+    "title": "Short-Term Tensiomyography Responses of the Vastus Medialis to Percussive Massage Therapy with Different Frequency–Duration Combinations",
+    "reason": "无空白对照且干预顺序固定存在混杂，仅测肌电收缩微位移无功能结局",
+    "updatedAt": "2026-12-08T14:08:21.780655+00:00"
+  },
+  "APO_3A4C05E224": {
+    "status": "neon_rejected_scope",
+    "title": "Impact of self-myofascial release before and during complex training on creatine kinase and DOMS in football players",
+    "reason": "摘要未报告肌酸激酶与肌肉酸痛的具体数值及组间差值，缺乏定量结局数据",
+    "updatedAt": "2026-12-08T14:08:21.780656+00:00"
+  },
+  "APO_D82549CA9A": {
+    "status": "neon_rejected_scope",
+    "title": "The Acute Effects of Theragun™ Percussive Therapy on Viscoelastic Tissue Dynamics and Hamstring Group Range of Motion",
+    "reason": "与同批文献APO_B97AAD9005完全重复，同为20人筋膜枪急性试验",
+    "updatedAt": "2026-12-08T14:08:21.780657+00:00"
+  },
+  "APO_2AC9F294AB": {
+    "status": "accepted_v22_neon",
+    "title": "Effectiveness of percussive massage on quadriceps fatigue, soreness, knee torque and jump height in active adults: a randomized crossover trial",
+    "updatedAt": "2026-12-08T14:08:21.780774+00:00"
+  },
+  "APO_380A6E4B1F": {
+    "status": "neon_rejected_scope",
+    "title": "Acute Effects of Percussive Massage Intensity on Change-of-Direction Performance, Vertical Jump Kinetics, and Neuromuscular Performance Across Morning and Evening Sessions in Trained Male Football Players",
+    "reason": "18名男足运动员小样本交叉试验，摘要未给出变向耗时与跳高等具体实测数值",
+    "updatedAt": "2026-12-08T14:08:21.780775+00:00"
+  },
+  "APO_10ED944D7C": {
+    "status": "neon_rejected_scope",
+    "title": "Comparative Effectiveness of Foam Rolling and Percussive Therapy in Post-Exercise Recovery: A Literature Review",
+    "reason": "叙事性文献综述，缺乏系统合并的定量干预对照数据",
+    "updatedAt": "2026-12-08T14:08:21.780776+00:00"
+  },
+  "APO_ABB3E012FB": {
+    "status": "neon_rejected_scope",
+    "title": "Investigating the Effects of Shockwave and Percussion Massage Gun on Subacute Myofascial Pain in Gasterocenemious Muscle",
+    "reason": "属临床冲击波与电疗对比试验，且摘要未报告疼痛评分与活动度具体测量数值",
+    "updatedAt": "2026-12-08T14:08:21.780777+00:00"
+  },
+  "APO_30DD85D81D": {
+    "status": "neon_rejected_scope",
+    "title": "Sensory environment on health-related outcomes of hospital patients",
+    "reason": "针对住院患者医院建筑环境的系统评价，摘要仅含方法学未见任何结果数据",
+    "updatedAt": "2026-12-08T14:08:21.780778+00:00"
+  },
+  "APO_DB78DD3A23": {
+    "status": "accepted_v22_neon",
+    "title": "Short-Wavelength Light-Blocking Eyeglasses Attenuate Symptoms of Eye Fatigue",
+    "updatedAt": "2026-12-08T14:08:21.780851+00:00"
+  },
+  "APO_F3B3694B62": {
+    "status": "accepted_v22_neon",
+    "title": "Fruit and vegetable intake and the risk of cardiovascular disease, total cancer and all-cause mortality—a systematic review and dose-response meta-analysis of prospective studies",
+    "updatedAt": "2026-12-08T14:08:21.780930+00:00"
+  },
+  "APO_C44920669C": {
+    "status": "accepted_v22_neon",
+    "title": "Mortality in Randomized Trials of Antioxidant Supplements for Primary and Secondary Prevention: Systematic Review and Meta-analysis",
+    "updatedAt": "2026-12-08T14:08:21.781004+00:00"
+  },
+  "APO_D409D67179": {
+    "status": "neon_rejected_scope",
+    "title": "Effect of Selenium and Vitamin E on Risk of Prostate Cancer and Other Cancers: The Selenium and Vitamin E Cancer Prevention Trial (SELECT)",
+    "reason": "摘要结果部分在首个风险比片段处截断，无法核实各组完整结局与置信区间",
+    "updatedAt": "2026-12-08T14:08:21.781005+00:00"
+  },
+  "APO_7BB39E3223": {
+    "status": "accepted_v22_neon",
+    "title": "Fruit and vegetable consumption and mortality from all causes, cardiovascular disease, and cancer: systematic review and dose-response meta-analysis of prospective cohort studies",
+    "updatedAt": "2026-12-08T14:08:21.781081+00:00"
+  },
+  "APO_1BA54BBF33": {
+    "status": "accepted_v22_neon",
+    "title": "Impulsive buying in the digital age: investigating the dynamics of sales promotion, FOMO, and digital payment methods",
+    "updatedAt": "2026-12-08T14:08:21.781155+00:00"
+  },
+  "APO_CE7E4BB6CC": {
+    "status": "accepted_v22_neon",
+    "title": "Less cash, more splash? A meta-analysis on the cashless effect",
+    "updatedAt": "2026-12-08T14:08:21.781224+00:00"
+  },
+  "APO_ADD68058BD": {
+    "status": "accepted_v22_neon",
+    "title": "Shining a Light on Dark Patterns",
+    "updatedAt": "2026-12-08T14:08:21.781294+00:00"
+  },
+  "APO_1618F231B3": {
+    "status": "neon_rejected_scope",
+    "title": "Vulnerability to and acceptability of different types of sludge",
+    "reason": "属公共政策繁文缛节感知调查，无实验对照且摘要未提供任何具体量化结局数字，不符合定量实证准入要求",
+    "updatedAt": "2026-12-08T14:08:21.781295+00:00"
+  },
+  "APO_36201F59D9": {
+    "status": "accepted_v22_neon",
+    "title": "Exercise Reduces Ambulatory Blood Pressure in Patients With Hypertension: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+    "updatedAt": "2026-12-08T14:08:21.781379+00:00"
+  },
+  "APO_C083187AB6": {
+    "status": "accepted_v22_neon",
+    "title": "Self-monitoring of blood pressure in hypertension: A systematic review and individual patient data meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.781451+00:00"
+  },
+  "APO_133EC681FA": {
+    "status": "neon_rejected_scope",
+    "title": "Home blood pressure-lowering effect of a non-steroidal mineralocorticoid receptor blocker, esaxerenone, versus trichlormethiazide for uncontrolled hypertension: the EXCITE-HT randomized controlled study.",
+    "reason": "处方降压药二线临床对照试验，属临床用药治疗而非日常预防或筛查避坑",
+    "updatedAt": "2026-12-08T14:08:21.781452+00:00"
+  },
+  "APO_40E0B9AC8E": {
+    "status": "accepted_v22_neon",
+    "title": "Masked Hypertension: A Systematic Review.",
+    "updatedAt": "2026-12-08T14:08:21.781529+00:00"
+  },
+  "APO_A31621AABE": {
+    "status": "accepted_v22_neon",
+    "title": "Acute physical exercise and ambulatory blood pressure in resistant hypertension.",
+    "updatedAt": "2026-12-08T14:08:21.781602+00:00"
+  },
+  "APO_A983F424D7": {
+    "status": "accepted_v22_neon",
+    "title": "Reduced lung-cancer mortality with low-dose computed tomographic screening.",
+    "updatedAt": "2026-12-08T14:08:21.781672+00:00"
+  },
+  "APO_16906A8530": {
+    "status": "accepted_v22_neon",
+    "title": "Effect of flexible sigmoidoscopy-based screening on colorectal cancer incidence and mortality: an updated systematic review and meta-analysis of randomized controlled trials.",
+    "updatedAt": "2026-12-08T14:08:21.781741+00:00"
+  },
+  "APO_2A01198133": {
+    "status": "accepted_v22_neon",
+    "title": "Risk of Colorectal Cancer and Cancer Related Mortality After Detection of Low-risk or High-risk Adenomas, Compared With No Adenoma, at Index Colonoscopy: A Systematic Review and Meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.781815+00:00"
+  },
+  "APO_9FFF4DC0F6": {
+    "status": "accepted_v22_neon",
+    "title": "Screening for Helicobacter pylori to Prevent Gastric Cancer: A Pragmatic Randomized Clinical Trial.",
+    "updatedAt": "2026-12-08T14:08:21.781892+00:00"
+  },
+  "APO_92BD2E3DC7": {
+    "status": "accepted_v22_neon",
+    "title": "Effect of flexible sigmoidoscopy-based screening on incidence and mortality of colorectal cancer: a systematic review and meta-analysis of randomized controlled trials.",
+    "updatedAt": "2026-12-08T14:08:21.781966+00:00"
+  },
+  "APO_42C13C9934": {
+    "status": "accepted_v22_neon",
+    "title": "Real-Time Computer-Aided Detection of Colorectal Neoplasia During Colonoscopy : A Systematic Review and Meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.782036+00:00"
+  },
+  "APO_6DB1F82A15": {
+    "status": "neon_rejected_scope",
+    "title": "High-flow oxygen through nasal cannula in acute hypoxemic respiratory failure.",
+    "reason": "急性低氧性呼吸衰竭重症监护氧疗与插管临床试验，属重症住院治疗范畴",
+    "updatedAt": "2026-12-08T14:08:21.782037+00:00"
+  },
+  "APO_091CC27131": {
+    "status": "accepted_v22_neon",
+    "title": "Face masks to prevent transmission of respiratory infections: Systematic review and meta-analysis of randomized controlled trials on face mask use.",
+    "updatedAt": "2026-12-08T14:08:21.782108+00:00"
+  },
+  "APO_04950AFB80": {
+    "status": "accepted_v22_neon",
+    "title": "The effects of school-based hygiene intervention programme: Systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.782175+00:00"
+  },
+  "APO_1E6EF651FB": {
+    "status": "neon_rejected_scope",
+    "title": "Infection prevention and control measures for multidrug-resistant organisms: a systematic review and network meta-analysis.",
+    "reason": "医院与重症监护室多重耐药菌院感防控措施对比，属医疗机构临床管理范畴",
+    "updatedAt": "2026-12-08T14:08:21.782176+00:00"
+  },
+  "APO_C41255274E": {
+    "status": "accepted_v22_neon",
+    "title": "A randomized, controlled trial of a multifaceted intervention including alcohol-based hand sanitizer and hand-hygiene education to reduce illness transmission in the home.",
+    "updatedAt": "2026-12-08T14:08:21.782246+00:00"
+  },
+  "APO_B0CF8AE34D": {
+    "status": "accepted_v22_neon",
+    "title": "Efficacy of high-dose versus standard-dose influenza vaccine in older adults.",
+    "updatedAt": "2026-12-08T14:08:21.782325+00:00"
+  },
+  "APO_D271586FAF": {
+    "status": "accepted_v22_neon",
+    "title": "High-Dose Influenza Vaccine Effectiveness against Hospitalization in Older Adults.",
+    "updatedAt": "2026-12-08T14:08:21.782399+00:00"
+  },
+  "APO_C3259EE17A": {
+    "status": "neon_rejected_scope",
+    "title": "Systematic review and meta-analysis of recombinant herpes zoster vaccine in immunocompromised populations.",
+    "reason": "研究对象为移植受者、肿瘤化疗及HIV等临床免疫受损患者，属专科医疗管理而非普通人日常防病。",
+    "updatedAt": "2026-12-08T14:08:21.782401+00:00"
+  },
+  "APO_CAE442F34A": {
+    "status": "neon_rejected_scope",
+    "title": "Efficacy and safety of upadacitinib versus dupilumab in adults and adolescents with moderate-to-severe atopic dermatitis: week 16 results of an open-label randomized efficacy assessor-blinded head-to-head phase IIIb/IV study (Level Up).",
+    "reason": "属乌帕替尼与度普利尤单抗两种处方系统药物的临床治疗头对头比较，非普通人日常防病干预。",
+    "updatedAt": "2026-12-08T14:08:21.782402+00:00"
+  },
+  "APO_D54D62A6AE": {
+    "status": "accepted_v22_neon",
+    "title": "Efficacy, Immunogenicity, and Safety of Modified mRNA Influenza Vaccine.",
+    "updatedAt": "2026-12-08T14:08:21.782470+00:00"
+  },
+  "APO_BB0E8AAA77": {
+    "status": "accepted_v22_neon",
+    "title": "Effect of HEPA Filtration Air Purifiers on Blood Pressure: A Pragmatic Randomized Crossover Trial.",
+    "updatedAt": "2026-12-08T14:08:21.782541+00:00"
+  },
+  "APO_6A7654D4E1": {
+    "status": "accepted_v22_neon",
+    "title": "Randomized Clinical Trial of Air Cleaners to Improve Indoor Air Quality and Chronic Obstructive Pulmonary Disease Health: Results of the CLEAN AIR Study.",
+    "updatedAt": "2026-12-08T14:08:21.782611+00:00"
+  },
+  "APO_654C880EAB": {
+    "status": "accepted_v22_neon",
+    "title": "Randomized trial of a portable HEPA air cleaner intervention to reduce asthma morbidity among Latino children in an agricultural community.",
+    "updatedAt": "2026-12-08T14:08:21.782676+00:00"
+  },
+  "APO_3E29491BCB": {
+    "status": "accepted_v22_neon",
+    "title": "Improved indoor air quality during desert dust storms: The impact of the MEDEA exposure-reduction strategies.",
+    "updatedAt": "2026-12-08T14:08:21.782741+00:00"
+  },
+  "APO_A0A69040CD": {
+    "status": "accepted_v22_neon",
+    "title": "Blood Pressure Effect of Traffic-Related Air Pollution : A Crossover Trial of In-Vehicle Filtration.",
+    "updatedAt": "2026-12-08T14:08:21.782810+00:00"
+  },
+  "APO_04F9E353B5": {
+    "status": "accepted_v22_neon",
+    "title": "Effects of Home Particulate Air Filtration on Blood Pressure: A Systematic Review.",
+    "updatedAt": "2026-12-08T14:08:21.782878+00:00"
+  },
+  "APO_94FB6932BC": {
+    "status": "accepted_v22_neon",
+    "title": "Air Purifiers and Acute Respiratory Infections in Residential Aged Care: A Randomized Clinical Trial.",
+    "updatedAt": "2026-12-08T14:08:21.782946+00:00"
+  },
+  "APO_8BC1271221": {
+    "status": "accepted_v22_neon",
+    "title": "Can individual protective measures safeguard cardiopulmonary health from air pollution? A systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.783015+00:00"
+  },
+  "APO_05947A7DA9": {
+    "status": "neon_rejected_scope",
+    "title": "Patterns and predictors of air purifier adherence in children with asthma living in low-income, urban households.",
+    "reason": "仅监测空气净化器开机依从性与季节波动，未报告真假净化器对照的健康结局差异。",
+    "updatedAt": "2026-12-08T14:08:21.783016+00:00"
+  },
+  "APO_532F7517C2": {
+    "status": "accepted_v22_neon",
+    "title": "Prompted hands-free drinking improves simulated race car driving in a hot environment.",
+    "updatedAt": "2026-12-08T14:08:21.783086+00:00"
+  },
+  "APO_5CEF8DD236": {
+    "status": "accepted_v22_neon",
+    "title": "A randomized trial of behavioral interventions yielding sustained reductions in distracted driving.",
+    "updatedAt": "2026-12-08T14:08:21.783161+00:00"
+  },
+  "APO_76D9FFF154": {
+    "status": "neon_rejected_scope",
+    "title": "Feedback and Financial Incentives for Reducing Cell Phone Use While Driving: A Randomized Clinical Trial.",
+    "reason": "英文摘要截断，缺失样本量与全部试验组间实测结果数字，无法核验干预成效。",
+    "updatedAt": "2026-12-08T14:08:21.783162+00:00"
+  },
+  "APO_BD6AEECCB8": {
+    "status": "accepted_v22_neon",
+    "title": "The Impact of Untreated Attention-Deficit/Hyperactivity Disorder on Motor Vehicle Accidents: A Systematic Review and Meta-Analysis.",
+    "updatedAt": "2026-12-08T14:08:21.783236+00:00"
+  },
+  "APO_5E8614B05B": {
+    "status": "accepted_v22_neon",
+    "title": "Semiparametric Bayesian models for evaluating time-variant driving risk factors using naturalistic driving data and case-crossover approach.",
+    "updatedAt": "2026-12-08T14:08:21.783306+00:00"
+  },
+  "APO_48119A5832": {
+    "status": "accepted_v22_neon",
+    "title": "Risk factors for neck pain in college students: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.783379+00:00"
+  },
+  "APO_651883A9BE": {
+    "status": "accepted_v22_neon",
+    "title": "The effects of pillow designs on neck pain, waking symptoms, neck disability, sleep quality and spinal alignment in adults: A systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.783456+00:00"
+  },
+  "APO_4CD41D5AEE": {
+    "status": "neon_rejected_scope",
+    "title": "Effects of Inhalation Aromatherapy With Rosa damascena (Damask Rose) on the State Anxiety and Sleep Quality of Operating Room Personnel During the COVID-19 Pandemic: A Randomized Controlled Trial.",
+    "reason": "非盲法芳香疗法干预且摘要未披露焦虑或睡眠评分的具体变化数值",
+    "updatedAt": "2026-12-08T14:08:21.783457+00:00"
+  },
+  "APO_861BCE38A5": {
+    "status": "neon_rejected_scope",
+    "title": "Optimal management after paediatric lumbar puncture: a randomized controlled trial.",
+    "reason": "住院儿童腰椎穿刺术后卧床与禁食护理，属于院内临床操作护理范畴",
+    "updatedAt": "2026-12-08T14:08:21.783458+00:00"
+  },
+  "APO_B368FCB69B": {
+    "status": "accepted_v22_neon",
+    "title": "Acute Exposure to Simulated Nocturnal Train Noise Leads to Impaired Sleep Quality and Endothelial Dysfunction in Young Healthy Men and Women: A Sex-Specific Analysis.",
+    "updatedAt": "2026-12-08T14:08:21.783531+00:00"
+  },
+  "APO_327E7600C3": {
+    "status": "neon_rejected_scope",
+    "title": "The effect on back pain, anxiety, and comfort levels of an elevated supine position and back support applied to patients undergoing coronary angiography: A randomized controlled experimental study.",
+    "reason": "冠心病重症监护室冠状动脉造影术后体位护理，属于院内临床操作范畴",
+    "updatedAt": "2026-12-08T14:08:21.783532+00:00"
+  },
+  "APO_6DCC1321F7": {
+    "status": "neon_rejected_scope",
+    "title": "A Collagen Supplement Improves Skin Hydration, Elasticity, Roughness, and Density: Results of a Randomized, Placebo-Controlled, Blind Study.",
+    "reason": "品牌胶原蛋白饮品厂商署名试验，摘要未披露任何皮肤指标具体变化数值",
+    "updatedAt": "2026-12-08T14:08:21.783533+00:00"
+  },
+  "APO_8330CD2848": {
+    "status": "accepted_v22_neon",
+    "title": "Effects of Coenzyme Q10 on Statin-Induced Myopathy: An Updated Meta-Analysis of Randomized Controlled Trials.",
+    "updatedAt": "2026-12-08T14:08:21.783609+00:00"
+  },
+  "APO_5B1A42C9EC": {
+    "status": "accepted_v22_neon",
+    "title": "Role of resveratrol supplementation in regulation of glucose hemostasis, inflammation and oxidative stress in patients with diabetes mellitus type 2: A randomized, placebo-controlled trial.",
+    "updatedAt": "2026-12-08T14:08:21.783687+00:00"
+  },
+  "APO_22AA9AE107": {
+    "status": "neon_rejected_scope",
+    "title": "Equol and Resveratrol Improve Bone Turnover Biomarkers in Postmenopausal Women: A Clinical Trial.",
+    "reason": "含厂商署名的小样本补剂试验，摘要未给出骨密度或骨转换指标具体变化数值",
+    "updatedAt": "2026-12-08T14:08:21.783689+00:00"
+  },
+  "APO_42A86095B6": {
+    "status": "accepted_v22_neon",
+    "title": "Efficacy and adverse effects of ginkgo biloba for cognitive impairment and dementia: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.783762+00:00"
+  },
+  "APO_B9CD70E6C9": {
+    "status": "neon_rejected_scope",
+    "title": "Oral coenzyme Q10 supplementation in patients with migraine: Effects on clinical features and inflammatory markers.",
+    "reason": "45人小样本辅酶Q10合并常规用药试验，摘要未提供任何结局指标变化数值",
+    "updatedAt": "2026-12-08T14:08:21.783763+00:00"
+  },
+  "APO_A49114AFA4": {
+    "status": "accepted_v22_neon",
+    "title": "Regular Supplementation With Resveratrol Improves Bone Mineral Density in Postmenopausal Women: A Randomized, Placebo-Controlled Trial.",
+    "updatedAt": "2026-12-08T14:08:21.783839+00:00"
+  },
+  "APO_7E7AA9F701": {
+    "status": "accepted_v22_neon",
+    "title": "Efficacy of coenzyme Q10 in migraine prophylaxis: a randomized controlled trial.",
+    "updatedAt": "2026-12-08T14:08:21.783917+00:00"
+  },
+  "APO_E2BBEA9263": {
+    "status": "neon_rejected_scope",
+    "title": "Acute Treatments for Episodic Migraine in Adults: A Systematic Review and Meta-analysis.",
+    "reason": "偏向处方药急性镇痛临床治疗综述，且摘要在展示具体结局数值前截断",
+    "updatedAt": "2026-12-08T14:08:21.783918+00:00"
+  },
+  "APO_9AD22431EF": {
+    "status": "accepted_v22_neon",
+    "title": "Dietary supplements for treating osteoarthritis: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.783996+00:00"
+  },
+  "APO_35765B5359": {
+    "status": "neon_rejected_scope",
+    "title": "Efficacy and tolerability of an undenatured type II collagen supplement in modulating knee osteoarthritis symptoms: a multicenter randomized, double-blind, placebo-controlled study.",
+    "reason": "含厂商署名膝骨关节炎补剂试验，摘要未披露疼痛与功能量表的具体变化数值",
+    "updatedAt": "2026-12-08T14:08:21.783997+00:00"
+  },
+  "APO_147E28AB7B": {
+    "status": "neon_rejected_scope",
+    "title": "Efficacy and safety of corticosteroids, hyaluronic acid, and PRP and combination therapy for knee osteoarthritis: a systematic review and network meta-analysis.",
+    "reason": "膝关节腔注射激素、PRP与透明质酸属于临床有创治疗，且摘要仅列排序无具体评分变化值",
+    "updatedAt": "2026-12-08T14:08:21.783998+00:00"
+  },
+  "APO_B9988485BA": {
+    "status": "neon_rejected_scope",
+    "title": "The Role of Hyaluronic Acid for Soft Tissue Indications: A Systematic Review and Meta-Analysis.",
+    "reason": "软组织损伤注射透明质酸属于临床有创治疗且作者披露商业利益关联，摘要在报告结果前截断",
+    "updatedAt": "2026-12-08T14:08:21.783999+00:00"
+  },
+  "APO_F157CF48C8": {
+    "status": "neon_rejected_scope",
+    "title": "Comparative effectiveness of pharmacologic interventions for knee osteoarthritis: a systematic review and network meta-analysis.",
+    "reason": "属于膝骨关节炎处方药及关节腔注射的临床药物对比治疗研究，且摘要在局限部分截断，不属于普通人日常预防或非处方避坑范畴",
+    "updatedAt": "2026-12-08T14:08:21.784000+00:00"
+  },
+  "APO_EE7670593D": {
+    "status": "neon_rejected_scope",
+    "title": "Repetitive transcranial magnetic stimulation for neuropathic pain: a randomized multicentre sham-controlled trial.",
+    "reason": "属于门诊神经病理性疼痛重复经颅磁刺激临床医疗器械治疗试验，且摘要在结果数值处截断，未给出具体结局数据",
+    "updatedAt": "2026-12-08T14:08:21.784001+00:00"
+  },
+  "APO_0764C7EAB2": {
+    "status": "accepted_v22_neon",
+    "title": "Krill Oil for Knee Osteoarthritis: A Randomized Clinical Trial.",
+    "updatedAt": "2026-12-08T14:08:21.784077+00:00"
+  },
+  "APO_6C333B346F": {
+    "status": "neon_rejected_scope",
+    "title": "Association of Pharmacological Treatments With Long-term Pain Control in Patients With Knee Osteoarthritis: A Systematic Review and Meta-analysis.",
+    "reason": "属于膝骨关节炎长期处方药物临床疗效综述，且摘要在药物分类处截断，未提供具体结局对比数字",
+    "updatedAt": "2026-12-08T14:08:21.784078+00:00"
+  },
+  "APO_B590DEE1AF": {
+    "status": "neon_rejected_scope",
+    "title": "Comparative effectiveness of physical therapy interventions in adults with rotator cuff tendinopathy: a systematic review and network meta-analysis.",
+    "reason": "涉及经皮电解与干针等临床物理治疗操作，仅报告标准化合并值且结论截断，缺少可直观换算的日常结局数值",
+    "updatedAt": "2026-12-08T14:08:21.784079+00:00"
+  },
+  "APO_6DBC2F94EE": {
+    "status": "neon_rejected_scope",
+    "title": "Cerebellar transcranial direct current stimulation improves adaptive postural control.",
+    "reason": "小样本（N=28）实验室小脑直流电刺激与跟腱振动平衡测试，摘要未报告具体平衡指标变化数值",
+    "updatedAt": "2026-12-08T14:08:21.784080+00:00"
+  },
+  "APO_981DB0CDCD": {
+    "status": "neon_rejected_scope",
+    "title": "The effectiveness of dry needling in patients with chronic low back pain: a prospective, randomized, single-blinded study.",
+    "reason": "属于腰椎L5-S1病变临床侵入性干针康复治疗（N=40），摘要未给出假针对照组具体评分数值且结尾截断",
+    "updatedAt": "2026-12-08T14:08:21.784081+00:00"
+  },
+  "APO_2CE934C144": {
+    "status": "neon_rejected_scope",
+    "title": "Whole body vibration improves symptoms of diabetic peripheral neuropathy.",
+    "reason": "小样本（N=20）糖尿病周围神经病变全身振动临床试验，摘要未给出具体疼痛评分数值仅列出显著性检验结果",
+    "updatedAt": "2026-12-08T14:08:21.784082+00:00"
+  },
+  "APO_4CD6329B01": {
+    "status": "accepted_v22_neon",
+    "title": "Vitamin C for preventing and treating the common cold.",
+    "updatedAt": "2026-12-08T14:08:21.784152+00:00"
+  },
+  "APO_A10A741FFF": {
+    "status": "accepted_v22_neon",
+    "title": "Probiotics for the prevention of antibiotic-associated diarrhoea: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.784218+00:00"
+  },
+  "APO_E851BAA831": {
+    "status": "accepted_v22_neon",
+    "title": "Vitamin C reduces the severity of common colds: a meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.784286+00:00"
+  },
+  "APO_C164607AD4": {
+    "status": "neon_rejected_scope",
+    "title": "Probiotics for the prevention of pediatric antibiotic-associated diarrhea.",
+    "reason": "摘要在检索与统计方法部分截断，完全未提供具体试验样本量与结局数值",
+    "updatedAt": "2026-12-08T14:08:21.784287+00:00"
+  },
+  "APO_A383C9DE7C": {
+    "status": "accepted_v22_neon",
+    "title": "Probiotics for the Prevention of Antibiotic-associated Diarrhea in Adults: A Meta-Analysis of Randomized Placebo-Controlled Trials.",
+    "updatedAt": "2026-12-08T14:08:21.784353+00:00"
+  },
+  "APO_41C1353208": {
+    "status": "neon_rejected_scope",
+    "title": "Probiotics for the prevention of Clostridioides difficile-associated diarrhea in adults and children.",
+    "reason": "摘要在统计合成方法处截断，未列出任何实际入组数量或具体结局数据",
+    "updatedAt": "2026-12-08T14:08:21.784354+00:00"
+  },
+  "APO_587BC870B9": {
+    "status": "neon_rejected_scope",
+    "title": "Probiotics for the prevention of Clostridium difficile-associated diarrhea in adults and children.",
+    "reason": "摘要在数据分析方法处截断，未包含任何试验结果与结局数值",
+    "updatedAt": "2026-12-08T14:08:21.784355+00:00"
+  },
+  "APO_291BD3C2F0": {
+    "status": "accepted_v22_neon",
+    "title": "Nonantibiotic prophylaxis for urinary tract infections: a network meta-analysis of randomized controlled trials.",
+    "updatedAt": "2026-12-08T14:08:21.784430+00:00"
+  },
+  "APO_3B0DCC55DC": {
+    "status": "neon_rejected_scope",
+    "title": "Oral Probiotics in Acne vulgaris: A Systematic Review and Meta-Analysis of Double-Blind Randomized Clinical Trials.",
+    "reason": "仅纳入3项痤疮益生菌试验（N=231），摘要仅有标准化合并值且研究间差异显著、预测区间跨过无效线，缺少直观皮损数量或比例变化数字",
+    "updatedAt": "2026-12-08T14:08:21.784432+00:00"
+  },
+  "APO_09C0AA1275": {
+    "status": "accepted_v22_neon",
+    "title": "Effect of a Salt Substitute on Incidence of Hypertension and Hypotension Among Normotensive Adults.",
+    "updatedAt": "2026-12-08T14:08:21.784511+00:00"
+  },
+  "APO_A82FD141AC": {
+    "status": "accepted_v22_neon",
+    "title": "Long-Term Effect of Salt Substitution for Cardiovascular Outcomes : A Systematic Review and Meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.784579+00:00"
+  },
+  "APO_B7D0AF1504": {
+    "status": "accepted_v22_neon",
+    "title": "Salt Substitution and Recurrent Stroke and Death: A Randomized Clinical Trial.",
+    "updatedAt": "2026-12-08T14:08:21.784649+00:00"
+  },
+  "APO_3EDCBEE480": {
+    "status": "accepted_v22_neon",
+    "title": "Effects of salt substitution on cumulative blood pressure: a secondary analysis of the SSaSS.",
+    "updatedAt": "2026-12-08T14:08:21.784728+00:00"
+  },
+  "APO_F368AF2EFC": {
+    "status": "accepted_v22_neon",
+    "title": "Effects of salt substitutes on clinical outcomes: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.784802+00:00"
+  },
+  "APO_3D45084485": {
+    "status": "neon_rejected_scope",
+    "title": "New wrinkles in hypertension management 2022.",
+    "reason": "综述性文献述评且涵盖处方降压药临床管理，无独立试验对照组及普通人日常定量实测结局",
+    "updatedAt": "2026-12-08T14:08:21.784804+00:00"
+  },
+  "APO_E420DC06D6": {
+    "status": "neon_rejected_scope",
+    "title": "Effectiveness of non-pharmacological interventions in improving sleep quality after cardiac surgery: A systematic review and meta-analysis.",
+    "reason": "研究对象为心脏搭桥等术后重症住院患者，属于医院临床术后康复范畴，不适用普通人日常情景",
+    "updatedAt": "2026-12-08T14:08:21.784805+00:00"
+  },
+  "APO_F53BF0094C": {
+    "status": "accepted_v22_neon",
+    "title": "The Effectiveness of Hearing Protection Devices: A Systematic Review and Meta-Analysis.",
+    "updatedAt": "2026-12-08T14:08:21.784874+00:00"
+  },
+  "APO_8F26335FD8": {
+    "status": "neon_rejected_scope",
+    "title": "Primary prevention of periodontitis: managing gingivitis.",
+    "reason": "摘要在结果部分截断，仅说明四类牙龈炎预防路径的综述框架，缺乏任何具体试验数据与定量结局数值",
+    "updatedAt": "2026-12-08T14:08:21.784875+00:00"
+  },
+  "APO_1198903069": {
+    "status": "neon_rejected_scope",
+    "title": "Xylitol-containing products for preventing dental caries in children and adults.",
+    "reason": "摘要在方法学部分截断，未呈现纳入试验数量、木糖醇具体防龋对比数值或安全结局数据",
+    "updatedAt": "2026-12-08T14:08:21.784876+00:00"
+  },
+  "APO_DD7113CF72": {
+    "status": "accepted_v22_neon",
+    "title": "The efficacy of powered toothbrushes: A systematic review and network meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.784943+00:00"
+  },
+  "APO_4FAE397E22": {
+    "status": "accepted_v22_neon",
+    "title": "Prenatal Oral Health Care and Early Childhood Caries Prevention: A Systematic Review and Meta-Analysis.",
+    "updatedAt": "2026-12-08T14:08:21.785017+00:00"
+  },
+  "APO_D18A7F0938": {
+    "status": "accepted_v22_neon",
+    "title": "Sugar substitutes on caries prevention in permanent teeth among children and adolescents: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.785086+00:00"
+  },
+  "APO_3C3FF95E40": {
+    "status": "neon_rejected_scope",
+    "title": "Topical fluoride for caries prevention: executive summary of the updated clinical recommendations and supporting systematic review.",
+    "reason": "属于专业涂氟及处方级局部用氟指南摘要，摘要未提供任何具体防龋对比结局数值与受试样本总量",
+    "updatedAt": "2026-12-08T14:08:21.785087+00:00"
+  },
+  "APO_AE53220747": {
+    "status": "accepted_v22_neon",
+    "title": "Reduced melanoma after regular sunscreen use: randomized trial follow-up.",
+    "updatedAt": "2026-12-08T14:08:21.785161+00:00"
+  },
+  "APO_9D76244CC8": {
+    "status": "accepted_v22_neon",
+    "title": "Use of sunscreen and risk of melanoma and non-melanoma skin cancer: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.785231+00:00"
+  },
+  "APO_2A5579B8BA": {
+    "status": "accepted_v22_neon",
+    "title": "Frequent oil baths and skin barrier during infancy in the PreventADALL study.",
+    "updatedAt": "2026-12-08T14:08:21.785313+00:00"
+  },
+  "APO_417E34560E": {
+    "status": "neon_rejected_scope",
+    "title": "Ceramide-Containing Adjunctive Skin Care for Skin Barrier Restoration During Acne Vulgaris Treatment.",
+    "reason": "摘要未披露受试样本量及各时间点经皮失水、干燥评分或炎性皮损的具体数值，缺乏可供核验的定量对比数据",
+    "updatedAt": "2026-12-08T14:08:21.785314+00:00"
+  },
+  "APO_286E6F661C": {
+    "status": "accepted_v22_neon",
+    "title": "Mitigation of retinol-induced skin irritation by physiologic lipids: Evidence from patch testing.",
+    "updatedAt": "2026-12-08T14:08:21.785392+00:00"
+  },
+  "APO_3D24874989": {
+    "status": "accepted_v22_neon",
+    "title": "Early initiation of short-term emollient use for the prevention of atopic dermatitis in high-risk infants-The STOP-AD randomised controlled trial.",
+    "updatedAt": "2026-12-08T14:08:21.785470+00:00"
+  },
+  "APO_AF9461A0D7": {
+    "status": "accepted_v22_neon",
+    "title": "Application of moisturizer to neonates prevents development of atopic dermatitis.",
+    "updatedAt": "2026-12-08T14:08:21.785539+00:00"
+  },
+  "APO_CF076D4283": {
+    "status": "neon_rejected_scope",
+    "title": "Different types of emollient cream exhibit diverse physiological effects on the skin barrier in adults with atopic dermatitis.",
+    "reason": "摘要在方法部分截断，未呈现样本量及任何实测结局对比数据",
+    "updatedAt": "2026-12-08T14:08:21.785540+00:00"
+  },
+  "APO_A47D77CAAF": {
+    "status": "neon_rejected_scope",
+    "title": "Effect of laughter exercise versus 0.1% sodium hyaluronic acid on ocular surface discomfort in dry eye disease: non-inferiority randomised controlled trial.",
+    "reason": "摘要在主要结局指标定义处截断，缺少样本量与实测结果数据",
+    "updatedAt": "2026-12-08T14:08:21.785541+00:00"
+  },
+  "APO_65372A0784": {
+    "status": "accepted_v22_neon",
+    "title": "Effect of different artificial tears on tear film parameters in dry eye disease.",
+    "updatedAt": "2026-12-08T14:08:21.785609+00:00"
+  },
+  "APO_4522AC39B0": {
+    "status": "neon_rejected_scope",
+    "title": "Intense pulsed light (IPL) therapy for the treatment of meibomian gland dysfunction.",
+    "reason": "摘要在主要结果开头截断，仅说明纳入3项试验而无样本量及结局数据",
+    "updatedAt": "2026-12-08T14:08:21.785610+00:00"
+  },
+  "APO_C9E3967003": {
+    "status": "accepted_v22_neon",
+    "title": "n-3 Fatty Acid Supplementation for the Treatment of Dry Eye Disease.",
+    "updatedAt": "2026-12-08T14:08:21.785682+00:00"
+  },
+  "APO_B311A50A09": {
+    "status": "accepted_v22_neon",
+    "title": "Hypochlorous acid hygiene solution in patients affected by blepharitis: a prospective randomised study.",
+    "updatedAt": "2026-12-08T14:08:21.785751+00:00"
+  },
+  "APO_2AE01A2BF3": {
+    "status": "accepted_v22_neon",
+    "title": "Intense pulsed light improves signs and symptoms of dry eye disease due to meibomian gland dysfunction: A randomized controlled study.",
+    "updatedAt": "2026-12-08T14:08:21.785823+00:00"
+  },
+  "APO_10BBE69B76": {
+    "status": "accepted_v22_neon",
+    "title": "Effects of electroacupuncture on dry eye: A pilot randomized controlled trial.",
+    "updatedAt": "2026-12-08T14:08:21.785891+00:00"
+  },
+  "APO_5871D28FB6": {
+    "status": "accepted_v22_neon",
+    "title": "An Eyelid Warming Device for the Management of Meibomian Gland Dysfunction.",
+    "updatedAt": "2026-12-08T14:08:21.785965+00:00"
+  },
+  "APO_CAB9FEAFFC": {
+    "status": "neon_rejected_scope",
+    "title": "Two multicenter, randomized studies of the efficacy and safety of cyclosporine ophthalmic emulsion in moderate to severe dry eye disease. CsA Phase 3 Study Group.",
+    "reason": "环孢素滴眼液属于处方免疫抑制药物三期临床治疗试验，非日常居家预防或消费避坑",
+    "updatedAt": "2026-12-08T14:08:21.785967+00:00"
+  },
+  "APO_BA15EA83F9": {
+    "status": "accepted_v22_neon",
+    "title": "Effectiveness of honey for symptomatic relief in upper respiratory tract infections: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.786042+00:00"
+  },
+  "APO_D75AEA395B": {
+    "status": "neon_rejected_scope",
+    "title": "Honey for acute cough in children.",
+    "reason": "摘要在主要结果开头截断，仅说明纳入6项试验899名儿童，缺少结局比较数值",
+    "updatedAt": "2026-12-08T14:08:21.786044+00:00"
+  },
+  "APO_0CE121D2E1": {
+    "status": "accepted_v22_neon",
+    "title": "Saline nasal irrigation for acute upper respiratory tract infections in infants and children: A systematic review and meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.786113+00:00"
+  },
+  "APO_39E5ECBAD6": {
+    "status": "accepted_v22_neon",
+    "title": "Effectiveness of antitussives, anticholinergics, and honey versus usual care in adults with uncomplicated acute bronchitis: a multiarm randomized clinical trial.",
+    "updatedAt": "2026-12-08T14:08:21.786184+00:00"
+  },
+  "APO_B2B2080D5A": {
+    "status": "accepted_v22_neon",
+    "title": "Hypertonic Saline Versus Isotonic Saline Nasal Irrigation: Systematic Review and Meta-analysis.",
+    "updatedAt": "2026-12-08T14:08:21.786252+00:00"
+  },
+  "APO_B7A476DFA8": {
+    "status": "neon_rejected_scope",
+    "title": "Saline nasal irrigation for acute upper respiratory tract infections.",
+    "reason": "摘要在主要结果首句截断，仅提及5项试验544名儿童，缺少结局对比数据",
+    "updatedAt": "2026-12-08T14:08:21.786253+00:00"
+  },
+  "APO_9555F0451D": {
+    "status": "accepted_v22_neon",
+    "title": "Effect of honey, dextromethorphan, and no treatment on nocturnal cough and sleep quality for coughing children and their parents.",
+    "updatedAt": "2026-12-08T14:08:21.786322+00:00"
+  },
+  "APO_5AC70360C5": {
+    "status": "accepted_v22_neon",
+    "title": "Saline nasal irrigation for acute upper respiratory tract infections.",
+    "updatedAt": "2026-12-08T14:08:21.786385+00:00"
+  },
+  "APO_2E0BFCEABB": {
+    "status": "accepted_v22_neon",
+    "title": "Efficacy of nasal saline irrigation in conjunction with intranasal steroids in allergic rhinitis.",
+    "updatedAt": "2026-12-08T14:08:21.786466+00:00"
   }
 }
