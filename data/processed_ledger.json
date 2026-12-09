@@ -13408,5 +13408,2271 @@
     "status": "accepted_v22_neon",
     "title": "Efficacy of nasal saline irrigation in conjunction with intranasal steroids in allergic rhinitis.",
     "updatedAt": "2026-12-08T14:08:21.786466+00:00"
+  },
+  "APO_31F561201B": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Helmets for preventing injury in motorcycle riders.",
+    "reason": "摘要在筛选标准处截断，未提供任何具体对照数据或定量实测结果",
+    "updatedAt": "2026-12-09T08:33:45.933169+00:00"
+  },
+  "APO_73274C2F59": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Fatal residential fires: who dies and who survives?",
+    "updatedAt": "2026-12-09T08:33:45.933779+00:00"
+  },
+  "APO_A30D63A31E": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Mushroom Poisoning Outbreaks - China, 2025.",
+    "reason": "属于全国野生菌中毒监测统计公报，无对照组或行为干预定量对比结果",
+    "updatedAt": "2026-12-09T08:33:45.933786+00:00"
+  },
+  "APO_1E4A81C50B": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Mushroom Poisoning Outbreaks - China, 2024.",
+    "reason": "属于全国野生菌中毒监测统计公报，无对照组或行为干预定量对比结果",
+    "updatedAt": "2026-12-09T08:33:45.933789+00:00"
+  },
+  "APO_22C11259F0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Blood pressure lowering for prevention of cardiovascular disease and death: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.934008+00:00"
+  },
+  "APO_3681C1B000": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Prevalence, awareness, treatment, and control of hypertension in China: data from 1·7 million adults in a population-based screening study (China PEACE Million Persons Project).",
+    "reason": "摘要在方法学分组处截断，未呈现患病率、治疗率及控制率等定量结果",
+    "updatedAt": "2026-12-09T08:33:45.934011+00:00"
+  },
+  "APO_871DB2EC53": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Children can't fly: a program to prevent childhood morbidity and mortality from window falls.",
+    "updatedAt": "2026-12-09T08:33:45.934121+00:00"
+  },
+  "APO_F46B112DED": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Unintentional Window Falls in Children and Adolescents.",
+    "reason": "为急诊与创伤登记描述性统计，缺少护栏等防护对照及具体风险率对比数据",
+    "updatedAt": "2026-12-09T08:33:45.934124+00:00"
+  },
+  "APO_E5BE0C2880": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association between wearing a personal floatation device and death by drowning among recreational boaters: a matched cohort analysis of United States Coast Guard data.",
+    "updatedAt": "2026-12-09T08:33:45.934215+00:00"
+  },
+  "APO_83E071568F": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Unintentional Drowning Mortality Among Individuals Under Age 20 - China, 2013-2021.",
+    "reason": "属于全国死因监测趋势公报，无防护措施对照或干预实测数据",
+    "updatedAt": "2026-12-09T08:33:45.934217+00:00"
+  },
+  "APO_0737FEB45E": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Injury Mortality of Children and Adolescents Aged 0-19 Years - China, 2010-2021.",
+    "reason": "属于全国儿童伤害死因统计公报，缺少具体预防干预或暴露对照数据",
+    "updatedAt": "2026-12-09T08:33:45.934220+00:00"
+  },
+  "APO_8E83E541DD": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Characteristics of Falls Among Older People - China, 2018.",
+    "reason": "属于全国伤害监测描述性公报，无对照比较或跌倒干预定量结果",
+    "updatedAt": "2026-12-09T08:33:45.934222+00:00"
+  },
+  "APO_5C790B5AB3": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Efficacy of neonatal HBV vaccination on liver cancer and other liver diseases over 30-year follow-up of the Qidong hepatitis B intervention study: a cluster randomized controlled trial.",
+    "reason": "摘要在结局句截断，未完整呈现肝癌发病率及肝病死亡率的具体对照数值",
+    "updatedAt": "2026-12-09T08:33:45.934224+00:00"
+  },
+  "APO_96465F5C6B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Prevention of Chronic Hepatitis B after 3 Decades of Escalating Vaccination Policy, China.",
+    "updatedAt": "2026-12-09T08:33:45.934317+00:00"
+  },
+  "APO_F8CC31CCC1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "HPV Vaccination and the Risk of Invasive Cervical Cancer.",
+    "updatedAt": "2026-12-09T08:33:45.934406+00:00"
+  },
+  "APO_44784FABC7": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "HPV screening for cervical cancer in rural India.",
+    "updatedAt": "2026-12-09T08:33:45.934538+00:00"
+  },
+  "APO_D663FC0C7E": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Screening for colorectal cancer using the faecal occult blood test, Hemoccult.",
+    "reason": "摘要在数据分析处截断，未包含纳入试验数、受试规模及死亡率下降等定量结果",
+    "updatedAt": "2026-12-09T08:33:45.934540+00:00"
+  },
+  "APO_04742EF670": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Influenza Vaccination After Myocardial Infarction: A Randomized, Double-Blind, Placebo-Controlled, Multicenter Trial.",
+    "updatedAt": "2026-12-09T08:33:45.934697+00:00"
+  },
+  "APO_D5C34C2771": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Association of Influenza Vaccination With Cardiovascular Risk: A Meta-analysis.",
+    "reason": "提供的原摘要在结果开头数字处截断，缺少任何定量结局对比数据。",
+    "updatedAt": "2026-12-09T08:33:45.934700+00:00"
+  },
+  "APO_BED1F6B446": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Vaccines for preventing influenza in the elderly.",
+    "reason": "提供的原摘要在纳入标准处截断，未包含任何试验对照结果与定量数据。",
+    "updatedAt": "2026-12-09T08:33:45.934702+00:00"
+  },
+  "APO_A05563B1F2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Efficacy of an adjuvanted herpes zoster subunit vaccine in older adults.",
+    "updatedAt": "2026-12-09T08:33:45.934838+00:00"
+  },
+  "APO_2C6F8749A8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Polysaccharide conjugate vaccine against pneumococcal pneumonia in adults.",
+    "updatedAt": "2026-12-09T08:33:45.934974+00:00"
+  },
+  "APO_41F4315340": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effects of Helicobacter pylori treatment and vitamin and garlic supplementation on gastric cancer incidence and mortality: follow-up of a randomized intervention trial.",
+    "updatedAt": "2026-12-09T08:33:45.935113+00:00"
+  },
+  "APO_4F58E78285": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Suicide prevention strategies revisited: 10-year systematic review.",
+    "updatedAt": "2026-12-09T08:33:45.935199+00:00"
+  },
+  "APO_24E3DBFFAC": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Home safety education and provision of safety equipment for injury prevention.",
+    "reason": "提供的原摘要在纳入标准处截断，未包含任何试验数量、干预效果或定量结局数据。",
+    "updatedAt": "2026-12-09T08:33:45.935201+00:00"
+  },
+  "APO_E81A42AEE1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Non-visible versus visible haematuria and bladder cancer risk: a study of electronic records in primary care.",
+    "updatedAt": "2026-12-09T08:33:45.935296+00:00"
+  },
+  "APO_7AD4B92FE6": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Prediction of cardiovascular events and all-cause mortality with erectile dysfunction: a systematic review and meta-analysis of cohort studies.",
+    "updatedAt": "2026-12-09T08:33:45.935385+00:00"
+  },
+  "APO_C6EE863BCE": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The effect of lifestyle modification and cardiovascular risk factor reduction on erectile dysfunction: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.935505+00:00"
+  },
+  "APO_CB792EEC67": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Development and evaluation of an abridged, 5-item version of the International Index of Erectile Function (IIEF-5) as a diagnostic tool for erectile dysfunction.",
+    "updatedAt": "2026-12-09T08:33:45.935598+00:00"
+  },
+  "APO_8EA9443B81": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Condom effectiveness in reducing heterosexual HIV transmission: a systematic review and meta-analysis of studies on HIV serodiscordant couples.",
+    "updatedAt": "2026-12-09T08:33:45.935683+00:00"
+  },
+  "APO_9A86F21C13": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effectiveness and safety of oral HIV preexposure prophylaxis for all populations.",
+    "updatedAt": "2026-12-09T08:33:45.935794+00:00"
+  },
+  "APO_8A6590C709": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Risk of HIV transmission through condomless sex in serodifferent gay couples with the HIV-positive partner taking suppressive antiretroviral therapy (PARTNER): final results of a multicentre, prospective, observational study.",
+    "reason": "提供的原摘要在方法学部分末端截断，未包含入组样本量及随访期间的HIV传播实测数字。",
+    "updatedAt": "2026-12-09T08:33:45.935797+00:00"
+  },
+  "APO_22CACC11C5": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The duration of the suicidal process: how much time is left for intervention between consideration and accomplishment of a suicide attempt?",
+    "updatedAt": "2026-12-09T08:33:45.935887+00:00"
+  },
+  "APO_BC8E196423": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Fatal and non-fatal repetition of self-harm. Systematic review.",
+    "updatedAt": "2026-12-09T08:33:45.935974+00:00"
+  },
+  "APO_06304DD2C7": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Medical management of paraquat ingestion.",
+    "reason": "原摘要为院内百草枯中毒临床救治机制与住院处置综述，缺乏具体的样本规模、分组对照与定量结局数字。",
+    "updatedAt": "2026-12-09T08:33:45.935976+00:00"
+  },
+  "APO_617ADFC1A2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Clinical and Laboratory Profile of Paraquat Poisoning: A Toxicological Crisis in Bangladesh.",
+    "updatedAt": "2026-12-09T08:33:45.936066+00:00"
+  },
+  "APO_F681253ABB": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Hyperbaric oxygen for acute carbon monoxide poisoning.",
+    "reason": "属院内高压氧舱专科急诊治疗方案（含气管插管重症），非普通人日常预防、筛查、常备药或院外急救决策，且摘要末尾截断。",
+    "updatedAt": "2026-12-09T08:33:45.936068+00:00"
+  },
+  "APO_39589A8E08": {
+    "status": "neon_v23_rejected_scope",
+    "title": "White matter hyperintensities and neuropsychological outcome following carbon monoxide poisoning.",
+    "reason": "属一氧化碳中毒住院患者的脑部MRI白质病变影像预后研究（N=73），未涉及普通人可执行的预防、筛查或院外干预。",
+    "updatedAt": "2026-12-09T08:33:45.936070+00:00"
+  },
+  "APO_EA146AFD3A": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Clinical features and prognostic predictors for patients admitted to trauma intensive care unit due to fall from height in South Xinjiang.",
+    "reason": "属创伤ICU重症住院临床特征与预后预测研究，非普通人预防或日常决策，且摘要核心死亡率数值被截断。",
+    "updatedAt": "2026-12-09T08:33:45.936072+00:00"
+  },
+  "APO_15C8401635": {
+    "status": "neon_v23_rejected_scope",
+    "title": "[Prediction of Return to Work following Multiple Trauma in Patients with ISS of at least 25].",
+    "reason": "属极重度多发伤（ISS≥25）住院康复期重返工作预后模型（N=84，无对照组），与普通人日常防病筛查或消费决策无直接关联。",
+    "updatedAt": "2026-12-09T08:33:45.936074+00:00"
+  },
+  "APO_061EFEC986": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Risk of end-stage renal disease following live kidney donation.",
+    "reason": "原摘要在报告健康非供体对照组的终末期肾病发生人数与随访率时被截断，缺少核心组间风险对比结果数值。",
+    "updatedAt": "2026-12-09T08:33:45.936076+00:00"
+  },
+  "APO_CB91F0B230": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Long-term risks for kidney donors.",
+    "updatedAt": "2026-12-09T08:33:45.936161+00:00"
+  },
+  "APO_2956B3BE42": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Long-term consequences of kidney donation.",
+    "updatedAt": "2026-12-09T08:33:45.936251+00:00"
+  },
+  "APO_7DA03A1BAD": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Economic and health consequences of selling a kidney in India.",
+    "updatedAt": "2026-12-09T08:33:45.936336+00:00"
+  },
+  "APO_47B89CAF1C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Gambling disorder, increased mortality, suicidality, and associated comorbidity: A longitudinal nationwide register study.",
+    "updatedAt": "2026-12-09T08:33:45.936422+00:00"
+  },
+  "APO_2DB8648941": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Preexposure chemoprophylaxis for HIV prevention in men who have sex with men.",
+    "updatedAt": "2026-12-09T08:33:45.936531+00:00"
+  },
+  "APO_B6AEE89C89": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Pre-exposure prophylaxis to prevent the acquisition of HIV-1 infection (PROUD): effectiveness results from the pilot phase of a pragmatic open-label randomised trial.",
+    "reason": "原摘要在结果部分刚提及“Three HI”即被截断，未呈现立即组与延迟组的HIV感染发生率对比数据。",
+    "updatedAt": "2026-12-09T08:33:45.936533+00:00"
+  },
+  "APO_FCEEDC5B40": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "On-Demand Preexposure Prophylaxis in Men at High Risk for HIV-1 Infection.",
+    "updatedAt": "2026-12-09T08:33:45.936658+00:00"
+  },
+  "APO_C95F0FD1DC": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Consensus statement on human immunodeficiency virus pre-exposure prophylaxis in China.",
+    "reason": "属专家共识引言，仅交代中国重点人群HIV基线发病率及国际指南背景，无具体干预对照实测结果。",
+    "updatedAt": "2026-12-09T08:33:45.936660+00:00"
+  },
+  "APO_9951444B04": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Screening for Osteoporosis to Prevent Fractures: US Preventive Services Task Force Recommendation Statement.",
+    "reason": "属临床指南推荐声明，原摘要仅给出分级建议结论（B级推荐），未列出具体试验样本量与骨折减少定量数据。",
+    "updatedAt": "2026-12-09T08:33:45.936662+00:00"
+  },
+  "APO_4417BF16FD": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Screening for Osteoporosis to Prevent Fractures: A Systematic Evidence Review for the US Preventive Services Task Force.",
+    "updatedAt": "2026-12-09T08:33:45.936793+00:00"
+  },
+  "APO_D6AE7FA1FD": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Screening in the community to reduce fractures in older women (SCOOP): a randomised controlled trial.",
+    "reason": "原摘要在“Treatment was ”处截断，未呈现12483名老年女性5年随访的骨折与死亡结局实测数据。",
+    "updatedAt": "2026-12-09T08:33:45.936795+00:00"
+  },
+  "APO_14BC86CCEB": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Prevalence of Osteoporosis and Fracture in China: The China Osteoporosis Prevalence Study.",
+    "updatedAt": "2026-12-09T08:33:45.936888+00:00"
+  },
+  "APO_03293D577D": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Alendronate for the primary and secondary prevention of osteoporotic fractures in postmenopausal women.",
+    "reason": "原摘要仅包含检索方法与纳入标准，在结局指标处截断，缺失所有阿仑膦酸钠防骨折实测结果数据。",
+    "updatedAt": "2026-12-09T08:33:45.936890+00:00"
+  },
+  "APO_E94C9E470C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Zoledronic acid and clinical fractures and mortality after hip fracture.",
+    "updatedAt": "2026-12-09T08:33:45.937016+00:00"
+  },
+  "APO_751E9D8C68": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Association Between Drug Treatments for Patients With Osteoporosis and Overall Mortality Rates: A Meta-analysis.",
+    "reason": "英文原摘要截断于方法提取阶段，未展示任何具体死亡率对比或定量结果数字",
+    "updatedAt": "2026-12-09T08:33:45.937018+00:00"
+  },
+  "APO_6F809A2276": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "21st-century hazards of smoking and benefits of cessation in the United States.",
+    "updatedAt": "2026-12-09T08:33:45.937116+00:00"
+  },
+  "APO_BF93A37A98": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Contrasting male and female trends in tobacco-attributed mortality in China: evidence from successive nationwide prospective cohort studies.",
+    "updatedAt": "2026-12-09T08:33:45.937210+00:00"
+  },
+  "APO_2503EC1242": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Worldwide burden of disease from exposure to second-hand smoke: a retrospective analysis of data from 192 countries.",
+    "updatedAt": "2026-12-09T08:33:45.937305+00:00"
+  },
+  "APO_96108303E6": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The Associations Between Secondhand Smoke Exposure and Various Cardiovascular Diseases: A Meta-Analysis.",
+    "updatedAt": "2026-12-09T08:33:45.937395+00:00"
+  },
+  "APO_27A1FDB895": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Nicotine replacement therapy versus control for smoking cessation.",
+    "reason": "英文原摘要截断于数据收集与分析说明，未包含任何纳入研究数或戒烟率对比数字",
+    "updatedAt": "2026-12-09T08:33:45.937397+00:00"
+  },
+  "APO_1A79DF5093": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Different doses, durations and modes of delivery of nicotine replacement therapy for smoking cessation.",
+    "reason": "英文原摘要在结果开头截断，仅提及68项研究和43327名受试者，缺乏具体结局数据",
+    "updatedAt": "2026-12-09T08:33:45.937400+00:00"
+  },
+  "APO_C975C0B2E2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Gradual Versus Abrupt Smoking Cessation: A Randomized, Controlled Noninferiority Trial.",
+    "updatedAt": "2026-12-09T08:33:45.937528+00:00"
+  },
+  "APO_F6318F0726": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Combined pharmacotherapy and behavioural interventions for smoking cessation.",
+    "reason": "英文原摘要截断于方法部分，未包含任何试验数量或戒烟率对照结果数据",
+    "updatedAt": "2026-12-09T08:33:45.937530+00:00"
+  },
+  "APO_BED4C7F6E7": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Telephone counselling for smoking cessation.",
+    "reason": "英文原摘要在主要结果处截断，仅列出104项试验与111653名受试者，未包含结局对比数据",
+    "updatedAt": "2026-12-09T08:33:45.937531+00:00"
+  },
+  "APO_9F882E7969": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Electronic cigarettes for smoking cessation.",
+    "reason": "英文原摘要截断于数据合成方法，未提供任何戒烟率或不良事件实测数字",
+    "updatedAt": "2026-12-09T08:33:45.937533+00:00"
+  },
+  "APO_E94B400FBD": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Long-Term Consumption of Sugar-Sweetened and Artificially Sweetened Beverages and Risk of Mortality in US Adults.",
+    "updatedAt": "2026-12-09T08:33:45.937624+00:00"
+  },
+  "APO_04D6F5995A": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Association Between Soft Drink Consumption and Mortality in 10 European Countries.",
+    "reason": "英文原摘要在结果开头随访年限处截断，未包含任何软饮料摄入与死亡风险对比数字",
+    "updatedAt": "2026-12-09T08:33:45.937626+00:00"
+  },
+  "APO_00BAB149BC": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Chewing betel quid and the risk of metabolic disease, cardiovascular disease, and all-cause mortality: a meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.937721+00:00"
+  },
+  "APO_63FD131798": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Urinary sodium and potassium excretion, mortality, and cardiovascular events.",
+    "updatedAt": "2026-12-09T08:33:45.937821+00:00"
+  },
+  "APO_2EAEA5E689": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Routine oral health practices and all-cause mortality among older Japanese adults: A 6-year cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.937912+00:00"
+  },
+  "APO_795CF61764": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Deteriorated oral health and function as risk factors for physical disability and mortality in community-dwelling older adults: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.938004+00:00"
+  },
+  "APO_5FCF0D48F3": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Leisure time physical activity and mortality: a detailed pooled analysis of the dose-response relationship.",
+    "updatedAt": "2026-12-09T08:33:45.938088+00:00"
+  },
+  "APO_39885F0C99": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Dose-response associations between accelerometry measured physical activity and sedentary time and all cause mortality: systematic review and harmonised meta-analysis.",
+    "reason": "原摘要在结果部分截断，未呈现任何结局对照数值或死亡风险估计",
+    "updatedAt": "2026-12-09T08:33:45.938089+00:00"
+  },
+  "APO_7C91CF30B3": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from 170,000 participants in 26 randomised trials.",
+    "updatedAt": "2026-12-09T08:33:45.938229+00:00"
+  },
+  "APO_43176D3004": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Adherence to cardiovascular therapy: a meta-analysis of prevalence and clinical consequences.",
+    "updatedAt": "2026-12-09T08:33:45.938314+00:00"
+  },
+  "APO_E1DB5C649F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Sleep duration and all-cause mortality: a systematic review and meta-analysis of prospective studies.",
+    "updatedAt": "2026-12-09T08:33:45.938393+00:00"
+  },
+  "APO_09EF127B2B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Relationship of Sleep Duration With All-Cause Mortality and Cardiovascular Events: A Systematic Review and Dose-Response Meta-Analysis of Prospective Cohort Studies.",
+    "updatedAt": "2026-12-09T08:33:45.938479+00:00"
+  },
+  "APO_F83F54DFF8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Social jet lag is associated with incident cardiovascular disease independent of sleep duration and cardiac genetic risk.",
+    "updatedAt": "2026-12-09T08:33:45.938563+00:00"
+  },
+  "APO_705F883B4F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Associations of specific types of sports and exercise with all-cause and cardiovascular-disease mortality: a cohort study of 80 306 British adults.",
+    "updatedAt": "2026-12-09T08:33:45.938648+00:00"
+  },
+  "APO_061595677F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association of wearable device-measured vigorous intermittent lifestyle physical activity with mortality.",
+    "updatedAt": "2026-12-09T08:33:45.938741+00:00"
+  },
+  "APO_41ED038BDC": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Muscle-strengthening activities are associated with lower risk and mortality in major non-communicable diseases: a systematic review and meta-analysis of cohort studies.",
+    "updatedAt": "2026-12-09T08:33:45.938829+00:00"
+  },
+  "APO_BD6E9709F7": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Patterns of Sedentary Behavior and Mortality in U.S. Middle-Aged and Older Adults: A National Cohort Study.",
+    "updatedAt": "2026-12-09T08:33:45.938912+00:00"
+  },
+  "APO_7E590FD5EA": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Does physical activity attenuate, or even eliminate, the detrimental association of sitting time with mortality? A harmonised meta-analysis of data from more than 1 million men and women.",
+    "reason": "原摘要在结果部分截断，未呈现久坐与运动对死亡率影响的具体对照数值",
+    "updatedAt": "2026-12-09T08:33:45.938913+00:00"
+  },
+  "APO_7178190158": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Red meat and processed meat consumption and all-cause mortality: a meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.938996+00:00"
+  },
+  "APO_1AFFC542DF": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Food groups and risk of all-cause mortality: a systematic review and meta-analysis of prospective studies.",
+    "updatedAt": "2026-12-09T08:33:45.939085+00:00"
+  },
+  "APO_827ABE9B95": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Unprocessed Red Meat and Processed Meat Consumption: Dietary Guideline Recommendations From the Nutritional Recommendations (NutriRECS) Consortium.",
+    "reason": "原摘要仅为膳食指南委员会推荐声明，未提供任何结局对照数据或定量风险数值",
+    "updatedAt": "2026-12-09T08:33:45.939087+00:00"
+  },
+  "APO_E968FE1AF6": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Risk thresholds for alcohol consumption: combined analysis of individual-participant data for 599 912 current drinkers in 83 prospective studies.",
+    "reason": "原摘要在方法部分截断，未呈现饮酒阈值与死亡或心血管风险的实测结果数字",
+    "updatedAt": "2026-12-09T08:33:45.939089+00:00"
+  },
+  "APO_983F586413": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Alcohol use and burden for 195 countries and territories, 1990-2016: a systematic analysis for the Global Burden of Disease Study 2016.",
+    "reason": "属于全球疾病负担统计估算公报且结果部分截断，缺乏个体水平对照实测数据",
+    "updatedAt": "2026-12-09T08:33:45.939091+00:00"
+  },
+  "APO_9C42207B87": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Association Between Daily Alcohol Intake and Risk of All-Cause Mortality: A Systematic Review and Meta-analyses.",
+    "reason": "原摘要在结果部分截断，未给出每日饮酒量与全因死亡风险的定量对比数值",
+    "updatedAt": "2026-12-09T08:33:45.939092+00:00"
+  },
+  "APO_2B37871A3E": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Alcohol dosing and total mortality in men and women: an updated meta-analysis of 34 prospective studies.",
+    "updatedAt": "2026-12-09T08:33:45.939177+00:00"
+  },
+  "APO_7E97023AEE": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Alcohol withdrawal syndrome in hospitalized patients: a practical review.",
+    "reason": "系住院患者酒精戒断临床实践综述，无对照试验及定量结果数字。",
+    "updatedAt": "2026-12-09T08:33:45.939179+00:00"
+  },
+  "APO_D8A64E114E": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Mortality and alcohol-related morbidity in patients with delirium tremens, alcohol withdrawal state or alcohol dependence in Norway: A register-based prospective cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.939269+00:00"
+  },
+  "APO_30D256B224": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Effectiveness of brief alcohol interventions in primary care populations.",
+    "reason": "原摘要在纳入标准处截断，缺失干预结果与定量对照数字。",
+    "updatedAt": "2026-12-09T08:33:45.939271+00:00"
+  },
+  "APO_D11EDB08A6": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Pharmacotherapy for adults with alcohol use disorders in outpatient settings: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.939374+00:00"
+  },
+  "APO_DB06847041": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association of nut consumption with total and cause-specific mortality.",
+    "updatedAt": "2026-12-09T08:33:45.939466+00:00"
+  },
+  "APO_074566B6C1": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Associations of Processed Meat, Unprocessed Red Meat, Poultry, or Fish Intake With Incident Cardiovascular Disease and All-Cause Mortality.",
+    "reason": "原摘要在结果阐述处截断，缺失各类肉禽鱼摄入的具体风险对比数字。",
+    "updatedAt": "2026-12-09T08:33:45.939468+00:00"
+  },
+  "APO_77E45EAA5B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Whole grain consumption and risk of cardiovascular disease, cancer, and all cause and cause specific mortality: systematic review and dose-response meta-analysis of prospective studies.",
+    "updatedAt": "2026-12-09T08:33:45.939554+00:00"
+  },
+  "APO_E5BF0266F0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Tea consumption and the risk of atherosclerotic cardiovascular disease and all-cause mortality: The China-PAR project.",
+    "updatedAt": "2026-12-09T08:33:45.939648+00:00"
+  },
+  "APO_CB528BEA91": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Quantitative analysis and dietary risk assessment of aflatoxins in Chinese post-fermented dark tea.",
+    "updatedAt": "2026-12-09T08:33:45.939763+00:00"
+  },
+  "APO_3F113659A4": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Mycotoxins in Tea ((Camellia sinensis (L.) Kuntze)): Contamination and Dietary Exposure Profiling in the Chinese Population.",
+    "reason": "原摘要仅给出定性安全结论及除黑茶赭曲霉毒素A外达标，未列出具体检出率或暴露定量数值。",
+    "updatedAt": "2026-12-09T08:33:45.939766+00:00"
+  },
+  "APO_712F766B4C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The safety of green tea and green tea extract consumption in adults - Results of a systematic review.",
+    "updatedAt": "2026-12-09T08:33:45.939885+00:00"
+  },
+  "APO_C8F4F67221": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Coffee consumption and health: umbrella review of meta-analyses of multiple health outcomes.",
+    "updatedAt": "2026-12-09T08:33:45.939973+00:00"
+  },
+  "APO_8E799BB45A": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Fruit and Vegetable Intake and Mortality: Results From 2 Prospective Cohort Studies of US Men and Women and a Meta-Analysis of 26 Cohort Studies.",
+    "updatedAt": "2026-12-09T08:33:45.940083+00:00"
+  },
+  "APO_C38013FF53": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Ultra-processed food exposure and adverse health outcomes: umbrella review of epidemiological meta-analyses.",
+    "updatedAt": "2026-12-09T08:33:45.940176+00:00"
+  },
+  "APO_42907E3C7B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association of Solid Fuel Use With Risk of Cardiovascular and All-Cause Mortality in Rural China.",
+    "updatedAt": "2026-12-09T08:33:45.940269+00:00"
+  },
+  "APO_C90CE32705": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Long-term exposure to PM and all-cause and cause-specific mortality: A systematic review and meta-analysis.",
+    "reason": "原摘要在方法学段落截断，缺失纳入研究数量及PM2.5/PM10致死风险实测结果。",
+    "updatedAt": "2026-12-09T08:33:45.940272+00:00"
+  },
+  "APO_03D257315D": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Tea drinking habits and oesophageal cancer in a high risk area in northern Iran: population based case-control study.",
+    "updatedAt": "2026-12-09T08:33:45.940366+00:00"
+  },
+  "APO_B501D7111B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Avoidance of sun exposure as a risk factor for major causes of death: a competing risk analysis of the Melanoma in Southern Sweden cohort.",
+    "updatedAt": "2026-12-09T08:33:45.940441+00:00"
+  },
+  "APO_7232195FB0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Body-mass index and all-cause mortality: individual-participant-data meta-analysis of 239 prospective studies in four continents.",
+    "updatedAt": "2026-12-09T08:33:45.940525+00:00"
+  },
+  "APO_A280A8EE9E": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Association of all-cause mortality with overweight and obesity using standard body mass index categories: a systematic review and meta-analysis.",
+    "reason": "原摘要在结果部分截断，缺少超重与肥胖组相对于正常体重的具体定量结局数据，无法核验实测差异",
+    "updatedAt": "2026-12-09T08:33:45.940528+00:00"
+  },
+  "APO_019C1B4BA9": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Chili Pepper Consumption and Mortality in Italian Adults.",
+    "updatedAt": "2026-12-09T08:33:45.940605+00:00"
+  },
+  "APO_BDF18EB0D7": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association of dairy intake with cardiovascular disease and mortality in 21 countries from five continents (PURE): a prospective cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.940681+00:00"
+  },
+  "APO_524AFF0CE5": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Egg and cholesterol consumption and mortality from cardiovascular and different causes in the United States: A population-based cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.940758+00:00"
+  },
+  "APO_47D78B2C8F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Habitual tub bathing and risks of incident coronary heart disease and stroke.",
+    "updatedAt": "2026-12-09T08:33:45.940832+00:00"
+  },
+  "APO_17939A02B2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Multiple Health Outcomes of Daytime Napping: A Comprehensive Umbrella Review.",
+    "updatedAt": "2026-12-09T08:33:45.940908+00:00"
+  },
+  "APO_B772848099": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Objectively Measured Daytime Napping Patterns and All-Cause Mortality in Older Adults.",
+    "reason": "原摘要在主要结果风险比数字处截断且缺少其余午睡特征结局，无法核验完整实测差异",
+    "updatedAt": "2026-12-09T08:33:45.940911+00:00"
+  },
+  "APO_6102679AC4": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Genetic determinants of daytime napping and effects on cardiometabolic health.",
+    "reason": "属全基因组关联与孟德尔随机化机制研究，摘要仅列基因位点数，缺少血压与腰围等结局的具体定量变化数值",
+    "updatedAt": "2026-12-09T08:33:45.940913+00:00"
+  },
+  "APO_5D5DF36BB7": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Acute sleep rebound following sleep restriction is associated with reduced mortality risk.",
+    "updatedAt": "2026-12-09T08:33:45.940988+00:00"
+  },
+  "APO_93DC7F1B6D": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association between night shift work and cardiovascular disease: a systematic review and dose-response meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.941067+00:00"
+  },
+  "APO_05899A47EB": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Night shift work and breast cancer risk in healthcare workers: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.941144+00:00"
+  },
+  "APO_F5F16C6565": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Night shift work and risk of total and site-specific cancer: results from a prospective cohort study among Chinese men.",
+    "updatedAt": "2026-12-09T08:33:45.941220+00:00"
+  },
+  "APO_803B818941": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Exposure to bright light and darkness to treat physiologic maladaptation to night work.",
+    "updatedAt": "2026-12-09T08:33:45.941325+00:00"
+  },
+  "APO_BB414FC253": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The impact of small food workshops management regulations on aflatoxin B1 in home-made peanut oil and the liver function of high-consumption area residents: an interrupted time series study in Guangzhou, China.",
+    "updatedAt": "2026-12-09T08:33:45.941407+00:00"
+  },
+  "APO_2194FA3A6C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effect of homemade peanut oil consumption during pregnancy on low birth weight and preterm birth outcomes: a cohort study in Southwestern China.",
+    "updatedAt": "2026-12-09T08:33:45.941486+00:00"
+  },
+  "APO_44762BC150": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Reduction in saturated fat intake for cardiovascular disease.",
+    "reason": "原摘要在主要结果处截断，未保留任何干预分组结局对比或定量实测数字，无法提炼实证结论",
+    "updatedAt": "2026-12-09T08:33:45.941488+00:00"
+  },
+  "APO_8F3DA68020": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Omega-6 fats for the primary and secondary prevention of cardiovascular disease.",
+    "reason": "原摘要在主要结果处截断，未提供纳入试验数量、样本量及任何定量结局数据",
+    "updatedAt": "2026-12-09T08:33:45.941490+00:00"
+  },
+  "APO_9C05CAFB98": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Omega-3 fatty acids for the primary and secondary prevention of cardiovascular disease.",
+    "reason": "原摘要在主要结果描述处截断，缺少心血管事件、死亡率等任何结局定量实测数字",
+    "updatedAt": "2026-12-09T08:33:45.941492+00:00"
+  },
+  "APO_52C21E0782": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association between cooking oil fume exposure and lung cancer among Chinese nonsmoking women: a meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.941580+00:00"
+  },
+  "APO_E14CB8712A": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Impact of cooking oil fume exposure and fume extractor use on lung cancer risk in non-smoking Han Chinese women.",
+    "updatedAt": "2026-12-09T08:33:45.941668+00:00"
+  },
+  "APO_9FE43BB6C7": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Home kitchen ventilation, cooking fuels, and lung cancer risk in a prospective cohort of never smoking women in Shanghai, China.",
+    "updatedAt": "2026-12-09T08:33:45.941756+00:00"
+  },
+  "APO_5C9F5A79EE": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A meta-analysis of the impact of short-term sleep deprivation on cognitive variables.",
+    "updatedAt": "2026-12-09T08:33:45.941870+00:00"
+  },
+  "APO_8F04ABF220": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Caffeine effects on sleep taken 0, 3, or 6 hours before going to bed.",
+    "updatedAt": "2026-12-09T08:33:45.941978+00:00"
+  },
+  "APO_3782EB419B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Momentary interruptions can derail the train of thought.",
+    "updatedAt": "2026-12-09T08:33:45.942075+00:00"
+  },
+  "APO_02DAEAC537": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "No task left behind? examining the nature of fragmented work",
+    "updatedAt": "2026-12-09T08:33:45.942161+00:00"
+  },
+  "APO_4FD80D1307": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The cost of interrupted work: more speed and stress",
+    "reason": "原摘要未披露样本量、具体分组对照规模及任何定量实测数值",
+    "updatedAt": "2026-12-09T08:33:45.942163+00:00"
+  },
+  "APO_587131F057": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Task switching.",
+    "reason": "该文为机制综述且原摘要未给出任何受试者样本量或定量对照结果数字",
+    "updatedAt": "2026-12-09T08:33:45.942165+00:00"
+  },
+  "APO_ABCAC1ECED": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Cognitive control in media multitaskers.",
+    "reason": "原摘要未报告实验样本量及任务切换、干扰过滤等任何定量实测数值",
+    "updatedAt": "2026-12-09T08:33:45.942167+00:00"
+  },
+  "APO_D55F9FFC4F": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Evening use of light-emitting eReaders negatively affects sleep, circadian timing, and next-morning alertness.",
+    "reason": "背景引用了调查数字，但原摘要对发光电子书与纸质书对照试验本身的样本量及入睡延迟、褪黑素等结局均未给出定量数值",
+    "updatedAt": "2026-12-09T08:33:45.942168+00:00"
+  },
+  "APO_33A3218160": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Association Between Portable Screen-Based Media Device Access or Use and Sleep Outcomes: A Systematic Review and Meta-analysis.",
+    "reason": "原摘要在主要结果描述处截断，未提供睡眠时长、质量或日间嗜睡等任何定量结局数据",
+    "updatedAt": "2026-12-09T08:33:45.942170+00:00"
+  },
+  "APO_ABEB87948A": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Bedtime mobile phone use and sleep in adults.",
+    "reason": "原摘要末尾截断，且对睡眠潜伏期、失眠评分及睡眠时长等结局未报告具体定量效应数值",
+    "updatedAt": "2026-12-09T08:33:45.942172+00:00"
+  },
+  "APO_E586D090CA": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Pornography Problems Due to Moral Incongruence: An Integrative Model with a Systematic Review and Meta-Analysis.",
+    "reason": "原摘要仅提出理论模型框架，未给出系统评价纳入篇数、样本量及任何定量实测数据",
+    "updatedAt": "2026-12-09T08:33:45.942173+00:00"
+  },
+  "APO_7CD4494C98": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Viewing Sexual Stimuli Associated with Greater Sexual Responsiveness, Not Erectile Dysfunction.",
+    "reason": "原摘要仅给出总样本量280人，结果部分未提供分组对照及勃起功能、性欲等指标的任何定量实测数值",
+    "updatedAt": "2026-12-09T08:33:45.942175+00:00"
+  },
+  "APO_79A1D1FFBD": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Impaired decision making following 49 h of sleep deprivation.",
+    "updatedAt": "2026-12-09T08:33:45.942286+00:00"
+  },
+  "APO_DD0C230507": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The Productivity of Working Hours",
+    "reason": "原摘要未给出具体样本量、工时阈值或产出下降的定量实测数据，仅有定性趋势描述",
+    "updatedAt": "2026-12-09T08:33:45.942288+00:00"
+  },
+  "APO_3C812A6942": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Rethinking Rumination.",
+    "reason": "原摘要为理论综述，缺乏具体样本规模、对照分组与定量结局实测数字",
+    "updatedAt": "2026-12-09T08:33:45.942290+00:00"
+  },
+  "APO_56DA960334": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Pessimism is associated with greater all-cause and cardiovascular mortality, but optimism is not protective.",
+    "updatedAt": "2026-12-09T08:33:45.942375+00:00"
+  },
+  "APO_F2F54D1E1D": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The negative side of social interaction: impact on psychological well-being.",
+    "reason": "原摘要虽含120人样本与分组对比，但未给出任何具体定量结局数值或相关性指标",
+    "updatedAt": "2026-12-09T08:33:45.942377+00:00"
+  },
+  "APO_67E15F82C2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Dealing with feeling: a meta-analysis of the effectiveness of strategies derived from the process model of emotion regulation.",
+    "updatedAt": "2026-12-09T08:33:45.942494+00:00"
+  },
+  "APO_0B80F66F44": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The paradoxical consequences of revenge.",
+    "reason": "原摘要仅定性描述三项研究结论，未报告样本规模及任何定量情绪差值数据",
+    "updatedAt": "2026-12-09T08:33:45.942496+00:00"
+  },
+  "APO_018C6A7961": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials.",
+    "updatedAt": "2026-12-09T08:33:45.942628+00:00"
+  },
+  "APO_E3408BF462": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The efficacy of light therapy in the treatment of mood disorders: a review and meta-analysis of the evidence.",
+    "updatedAt": "2026-12-09T08:33:45.942745+00:00"
+  },
+  "APO_99041CA919": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Internet-Based Cognitive Behavioral Therapy for Depression: A Systematic Review and Individual Patient Data Network Meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.942872+00:00"
+  },
+  "APO_9B3892CA45": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "\"Looking up\" linked to feeling down: a meta-analysis of online upward social comparison and psychological maladjustment.",
+    "updatedAt": "2026-12-09T08:33:45.942963+00:00"
+  },
+  "APO_6B4DFEE4E6": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The Welfare Effects of Social Media",
+    "reason": "原摘要仅描述停用社交平台四周的方向性变化，未披露样本规模及任何定量实测数值",
+    "updatedAt": "2026-12-09T08:33:45.942965+00:00"
+  },
+  "APO_22BC95CF59": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "No More FOMO: Limiting Social Media Decreases Loneliness and Depression",
+    "updatedAt": "2026-12-09T08:33:45.943064+00:00"
+  },
+  "APO_A30F15E574": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The spotlight effect in social judgment: an egocentric bias in estimates of the salience of one's own actions and appearance.",
+    "reason": "原摘要虽含5项实验描述，但未给出样本人数及任何定量估计偏差比例数字",
+    "updatedAt": "2026-12-09T08:33:45.943066+00:00"
+  },
+  "APO_15A11538F9": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The Liking Gap in Conversations: Do People Like Us More Than We Think?",
+    "reason": "原摘要仅定性描述交谈后的好感低估现象，未披露样本量及任何定量评分对比数据",
+    "updatedAt": "2026-12-09T08:33:45.943067+00:00"
+  },
+  "APO_6BD9A12F5F": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The perniciousness of perfectionism: A meta-analytic review of the perfectionism-suicide relationship.",
+    "reason": "原摘要仅给出45项研究共11747人的规模，未报告任何具体的相关系数或风险增量定量数值",
+    "updatedAt": "2026-12-09T08:33:45.943069+00:00"
+  },
+  "APO_E5FD41B0E8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A meta-analytic review of anger management activities that increase or decrease arousal: What fuels or douses rage?",
+    "updatedAt": "2026-12-09T08:33:45.943176+00:00"
+  },
+  "APO_B0858AC71F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Experimental disclosure and its moderators: a meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.943265+00:00"
+  },
+  "APO_CF83C895A6": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The effect of expressive writing intervention on psychological and physical health outcomes in cancer patients--a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.943375+00:00"
+  },
+  "APO_14FB6F3495": {
+    "status": "neon_v23_rejected_scope",
+    "title": "On the sunk-cost effect in economic decision-making: a meta-analytic review",
+    "reason": "摘要仅提及纳入98项效应量及决策类型和年龄的定性调节方向，缺乏核心结局的量化数值或发生率对比数据",
+    "updatedAt": "2026-12-09T08:33:45.943377+00:00"
+  },
+  "APO_3FCF7218A7": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Exploring the \"planning fallacy\": Why people underestimate their task completion times.",
+    "reason": "摘要仅定性描述计划谬误及各子研究结论，未披露样本规模及工期低估的具体量化实测数字",
+    "updatedAt": "2026-12-09T08:33:45.943379+00:00"
+  },
+  "APO_2757A11EBA": {
+    "status": "neon_v23_rejected_scope",
+    "title": "From Nobel Prize to Project Management: Getting Risks Right",
+    "reason": "属于参考类预测方法的理论综述与基建案例介绍，摘要无对照试验或定量结果数值",
+    "updatedAt": "2026-12-09T08:33:45.943381+00:00"
+  },
+  "APO_1E0695628F": {
+    "status": "neon_v23_rejected_scope",
+    "title": "From origami to software development: a review of studies on judgment-based predictions of performance time.",
+    "reason": "属于任务耗时预测文献的叙述性综述，摘要未报告纳入研究数量或任何定量结局实测数据",
+    "updatedAt": "2026-12-09T08:33:45.943383+00:00"
+  },
+  "APO_463F355BA4": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The effects of stand-up and sit-down meeting formats on meeting outcomes.",
+    "updatedAt": "2026-12-09T08:33:45.943481+00:00"
+  },
+  "APO_5EEA401117": {
+    "status": "neon_v23_rejected_scope",
+    "title": "\"Not another meeting!\" Are meeting time demands related to employee well-being?",
+    "reason": "两项网络调查仅报告样本量676人与304人及定性调节关系，摘要未给出任何定量结局对比数值",
+    "updatedAt": "2026-12-09T08:33:45.943483+00:00"
+  },
+  "APO_2F86BD86FB": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Meetings and More Meetings: The Relationship Between Meeting Load and the Daily Well-Being of Employees.",
+    "reason": "自身为期1周的工作日记研究在摘要中未写明样本量与定量结果，所含百分比仅来自引用的旧背景调查",
+    "updatedAt": "2026-12-09T08:33:45.943485+00:00"
+  },
+  "APO_C666A28948": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The nature of procrastination: a meta-analytic and theoretical review of quintessential self-regulatory failure.",
+    "reason": "摘要仅提及汇总691项相关关系及预测因素方向，未报告任何具体的定量数值或对照实测差异",
+    "updatedAt": "2026-12-09T08:33:45.943487+00:00"
+  },
+  "APO_92CD3626E3": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Altering the availability or proximity of food, alcohol, and tobacco products to change their selection and consumption.",
+    "reason": "摘要在方法学检索部分截断，缺少纳入研究数量与全部定量实测结果数据",
+    "updatedAt": "2026-12-09T08:33:45.943489+00:00"
+  },
+  "APO_D27305A712": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Randomized trial of four financial-incentive programs for smoking cessation.",
+    "updatedAt": "2026-12-09T08:33:45.943619+00:00"
+  },
+  "APO_248F8EA4BD": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "How are habits formed: Modelling habit formation in the real world",
+    "updatedAt": "2026-12-09T08:33:45.943704+00:00"
+  },
+  "APO_08AA4DF0F4": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Internet-based cognitive-behavior therapy for procrastination: A randomized controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.943820+00:00"
+  },
+  "APO_AB13615D08": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Buying time promotes happiness.",
+    "reason": "摘要仅写明跨国调查总样本6271人及田野实验的定性方向，未提供满意度或幸福感的任何定量变化数值与对比数据",
+    "updatedAt": "2026-12-09T08:33:45.943822+00:00"
+  },
+  "APO_13D78A52F2": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Hidden Costs of Graphical User Interfaces: Failure to Make the Transition from Menus and Icon Toolbars to Keyboard Shortcuts",
+    "reason": "研究一251人问卷与研究二6人测试均仅在摘要中给出定性结论，无快捷键使用率或节省耗时的具体量化数值",
+    "updatedAt": "2026-12-09T08:33:45.943824+00:00"
+  },
+  "APO_D62873DAA6": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Stress that Doesn't Pay: The Commuting Paradox*",
+    "reason": "摘要仅定性说明长通勤者主观幸福感更低，未提供样本规模及任何量化实测结果数字",
+    "updatedAt": "2026-12-09T08:33:45.943826+00:00"
+  },
+  "APO_CD0A0EF7A6": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Commuting and wellbeing: a critical overview of the literature with implications for policy and future research",
+    "reason": "属于通勤与幸福感领域的文献综述，摘要未提供任何具体试验样本量或定量实测结果数据",
+    "updatedAt": "2026-12-09T08:33:45.943827+00:00"
+  },
+  "APO_8FEA7A93BE": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Why Do Consumers Buy Extended Service Contracts?",
+    "reason": "摘要仅概述消费者购买延保的决定因素与面板检验框架，未给出任何具体消费样本量或实测定量结果数值",
+    "updatedAt": "2026-12-09T08:33:45.943829+00:00"
+  },
+  "APO_E924562162": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Trading Is Hazardous to Your Wealth: The Common Stock Investment Performance of Individual Investors",
+    "updatedAt": "2026-12-09T08:33:45.943919+00:00"
+  },
+  "APO_89D1D2BF43": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Luck versus Skill in the Cross‐Section of Mutual Fund Returns",
+    "reason": "原摘要未提供样本量、时间跨度或具体费后超额收益比例等定量实测数据，无法核验具体数值",
+    "updatedAt": "2026-12-09T08:33:45.943921+00:00"
+  },
+  "APO_C74E417EC3": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Luck versus Skill in the Cross Section of Mutual Fund Returns: Reexamining the Evidence",
+    "reason": "属于计量经济学自助法抽样方法学讨论，未报告普通投资者可参考的基金收益实测对比数据",
+    "updatedAt": "2026-12-09T08:33:45.943923+00:00"
+  },
+  "APO_1B6AF1962B": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Judgment under Uncertainty: Heuristics and Biases.",
+    "reason": "属理论综述文章，原摘要仅概括三种启发式偏差概念，无样本规模、分组对照及定量实验结果",
+    "updatedAt": "2026-12-09T08:33:45.943924+00:00"
+  },
+  "APO_FFE728ACB2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Are Investors Reluctant to Realize Their Losses?",
+    "updatedAt": "2026-12-09T08:33:45.943997+00:00"
+  },
+  "APO_8311D972AF": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Multivitamins in the prevention of cancer in men: the Physicians' Health Study II randomized controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.944090+00:00"
+  },
+  "APO_5977F3B2F0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effects of n-3 Fatty Acid Supplements in Diabetes Mellitus.",
+    "updatedAt": "2026-12-09T08:33:45.944193+00:00"
+  },
+  "APO_916EEC0373": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The D-Health Trial: a randomised controlled trial of the effect of vitamin D on mortality.",
+    "updatedAt": "2026-12-09T08:33:45.944333+00:00"
+  },
+  "APO_8152DCC256": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Antioxidant supplements for prevention of mortality in healthy participants and patients with various diseases.",
+    "reason": "原摘要在主要结果部分之前截断，未呈现抗氧化补剂对死亡率影响的合并对比数值与置信区间",
+    "updatedAt": "2026-12-09T08:33:45.944335+00:00"
+  },
+  "APO_4EE39573E6": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The effect of vitamin E and beta carotene on the incidence of lung cancer and other cancers in male smokers.",
+    "updatedAt": "2026-12-09T08:33:45.944458+00:00"
+  },
+  "APO_134C729A88": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effects of a combination of beta carotene and vitamin A on lung cancer and cardiovascular disease.",
+    "updatedAt": "2026-12-09T08:33:45.944574+00:00"
+  },
+  "APO_CA9EFDAAF3": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Screening for Ovarian Cancer: US Preventive Services Task Force Recommendation Statement.",
+    "reason": "属于临床指南推荐声明摘要，仅给出定性结论与美国年死亡背景数字，缺少纳入试验样本量及假阳性或死亡率对比实测数据",
+    "updatedAt": "2026-12-09T08:33:45.944575+00:00"
+  },
+  "APO_7CDF9A8B77": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Whole-body CT screening: spectrum of findings and recommendations in 1192 patients.",
+    "updatedAt": "2026-12-09T08:33:45.944663+00:00"
+  },
+  "APO_5354134B41": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Effect of Wearable Technology Combined With a Lifestyle Intervention on Long-term Weight Loss: The IDEA Randomized Clinical Trial.",
+    "reason": "原摘要在结果部分刚开始即截断，未呈现24个月体重变化对比等任何实测结局数据",
+    "updatedAt": "2026-12-09T08:33:45.944665+00:00"
+  },
+  "APO_2926C01CDE": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Are organic foods safer or healthier than conventional alternatives?: a systematic review.",
+    "updatedAt": "2026-12-09T08:33:45.944783+00:00"
+  },
+  "APO_062EA19139": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A review of probiotic supplementation in healthy adults: helpful or hype?",
+    "updatedAt": "2026-12-09T08:33:45.944889+00:00"
+  },
+  "APO_BB0E39B5BC": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Detox diets for toxin elimination and weight management: a critical review of the evidence.",
+    "reason": "属批判性综述，原摘要明确指出尚无针对商业排毒饮食的人体随机对照试验，无任何对照组或定量实测数据",
+    "updatedAt": "2026-12-09T08:33:45.944891+00:00"
+  },
+  "APO_86FCAB64B2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Systematic review of the association between dietary acid load, alkaline water and cancer.",
+    "updatedAt": "2026-12-09T08:33:45.944967+00:00"
+  },
+  "APO_64A01CB2C9": {
+    "status": "neon_v23_rejected_scope",
+    "title": "\"Drink at least eight glasses of water a day.\" Really? Is there scientific evidence for \"8 x 8\"?",
+    "reason": "属文献回顾与专家访谈综述，原摘要仅称无科学依据支持每日八杯水，未给出具体调查样本量及饮水量对照数值",
+    "updatedAt": "2026-12-09T08:33:45.944969+00:00"
+  },
+  "APO_98FE510CD8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Donation of blood is associated with reduced risk of myocardial infarction. The Kuopio Ischaemic Heart Disease Risk Factor Study.",
+    "updatedAt": "2026-12-09T08:33:45.945052+00:00"
+  },
+  "APO_4139FC69AC": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Blood donation and blood donor mortality after adjustment for a healthy donor effect.",
+    "updatedAt": "2026-12-09T08:33:45.945129+00:00"
+  },
+  "APO_0201FCBDB9": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Reduction of iron stores and cardiovascular outcomes in patients with peripheral arterial disease: a randomized controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.945220+00:00"
+  },
+  "APO_EFAD7621C3": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Efficiency and safety of varying the frequency of whole blood donation (INTERVAL): a randomised trial of 45 000 donors.",
+    "reason": "原摘要在主要结局数值报道前截断，未呈现任何实测结局对比数据",
+    "updatedAt": "2026-12-09T08:33:45.945222+00:00"
+  },
+  "APO_59B0D1780E": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Impaired thermoregulation and thyroid function in iron-deficiency anemia.",
+    "updatedAt": "2026-12-09T08:33:45.945303+00:00"
+  },
+  "APO_5444616BFC": {
+    "status": "neon_v23_rejected_scope",
+    "title": "2020 American College of Rheumatology Guideline for the Management of Gout.",
+    "reason": "属临床诊疗指南概要，原摘要未提供具体患者对照或定量实测结局数据",
+    "updatedAt": "2026-12-09T08:33:45.945305+00:00"
+  },
+  "APO_50CDBEF5E5": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effects of Allopurinol on the Progression of Chronic Kidney Disease.",
+    "updatedAt": "2026-12-09T08:33:45.945425+00:00"
+  },
+  "APO_D934766D96": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Serum Urate Lowering with Allopurinol and Kidney Function in Type 1 Diabetes.",
+    "updatedAt": "2026-12-09T08:33:45.945551+00:00"
+  },
+  "APO_5FD1BB902D": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Natural history of gallstone disease: Expectant management or active treatment? Results from a population-based cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.945644+00:00"
+  },
+  "APO_E74BF0D1B2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The natural history of diagnosed gallstone disease in symptomatic and asymptomatic patients.",
+    "updatedAt": "2026-12-09T08:33:45.945726+00:00"
+  },
+  "APO_C371BFE5AD": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Effect of intended intraoperative cholangiography and early detection of bile duct injury on survival after cholecystectomy: population based cohort study.",
+    "reason": "属胆囊切除术中胆道造影的纯专科手术操作评估，非普通人预防或日常决策",
+    "updatedAt": "2026-12-09T08:33:45.945728+00:00"
+  },
+  "APO_CFC3352BD8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Prophylactic cholecystectomy or expectant management for silent gallstones. A decision analysis to assess survival.",
+    "updatedAt": "2026-12-09T08:33:45.945812+00:00"
+  },
+  "APO_53431E96B1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Cholecystectomy versus no cholecystectomy in patients with silent gallstones.",
+    "updatedAt": "2026-12-09T08:33:45.945926+00:00"
+  },
+  "APO_BDE96BEABD": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Small gallstones are associated with increased risk of acute pancreatitis: potential benefits of prophylactic cholecystectomy?",
+    "updatedAt": "2026-12-09T08:33:45.946011+00:00"
+  },
+  "APO_D317C0016F": {
+    "status": "neon_v23_rejected_scope",
+    "title": "[Consensus on the surgical management of benign gallbladder diseases(2021 edition)].",
+    "reason": "属良性胆囊疾病外科共识摘要，原摘要无任何对照组或定量实测结局数字",
+    "updatedAt": "2026-12-09T08:33:45.946013+00:00"
+  },
+  "APO_35801164EF": {
+    "status": "neon_v23_rejected_scope",
+    "title": "[Interpretation of consensus on the surgical management of benign gallbladder diseases (2021 edition)].",
+    "reason": "属外科专家共识解读综述，原摘要无任何具体对照设计或定量结果数据",
+    "updatedAt": "2026-12-09T08:33:45.946015+00:00"
+  },
+  "APO_1C01419B4C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Comparison of two diets for the prevention of recurrent stones in idiopathic hypercalciuria.",
+    "updatedAt": "2026-12-09T08:33:45.946129+00:00"
+  },
+  "APO_0717302C31": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The relationship between materialism and personal well-being: A meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.946215+00:00"
+  },
+  "APO_D4555F0504": {
+    "status": "neon_v23_rejected_scope",
+    "title": "To do or to have? That is the question.",
+    "reason": "原摘要未披露受试样本量及任何具体对照或定量结果数值，无法提取客观实测对比数据",
+    "updatedAt": "2026-12-09T08:33:45.946217+00:00"
+  },
+  "APO_AAF599F473": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Neighbors as Negatives: Relative Earnings and Well-Being",
+    "reason": "原摘要未给出样本规模及任何定量实测结果数值，仅含定性相关性描述",
+    "updatedAt": "2026-12-09T08:33:45.946219+00:00"
+  },
+  "APO_2597FBADB8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A Multilab Preregistered Replication of the Ego-Depletion Effect.",
+    "updatedAt": "2026-12-09T08:33:45.946321+00:00"
+  },
+  "APO_35041BDA02": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A Multisite Preregistered Paradigmatic Test of the Ego-Depletion Effect.",
+    "updatedAt": "2026-12-09T08:33:45.946419+00:00"
+  },
+  "APO_6B8CC2D2FF": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effects of Time-Restricted Eating on Weight Loss and Other Metabolic Parameters in Women and Men With Overweight and Obesity: The TREAT Randomized Clinical Trial.",
+    "updatedAt": "2026-12-09T08:33:45.946534+00:00"
+  },
+  "APO_6AB590F6B8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Calorie Restriction with or without Time-Restricted Eating in Weight Loss.",
+    "updatedAt": "2026-12-09T08:33:45.946648+00:00"
+  },
+  "APO_A4E6C30076": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The association between skipping breakfast and cardiovascular disease: a meta analysis.",
+    "updatedAt": "2026-12-09T08:33:45.946727+00:00"
+  },
+  "APO_AA62E1FE0C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association of Skipping Breakfast With Cardiovascular and All-Cause Mortality.",
+    "updatedAt": "2026-12-09T08:33:45.946805+00:00"
+  },
+  "APO_8D128F81D4": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Systematic Review and Meta-analysis of Randomized Clinical Trials Comparing Time-Restricted Eating With and Without Caloric Restriction for Weight Loss.",
+    "updatedAt": "2026-12-09T08:33:45.946921+00:00"
+  },
+  "APO_F6D9F50716": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Non-linear relationship between the first meal time of the day and gallstone incidence in American adults: a population-based cross-sectional study.",
+    "updatedAt": "2026-12-09T08:33:45.947001+00:00"
+  },
+  "APO_0AFEFC827B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Habitually Skipping Breakfast Is Associated with the Risk of Gastrointestinal Cancers: Evidence from the Kailuan Cohort Study.",
+    "updatedAt": "2026-12-09T08:33:45.947090+00:00"
+  },
+  "APO_7FE31E0B7D": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Ejaculation Frequency and Risk of Prostate Cancer: Updated Results with an Additional Decade of Follow-up.",
+    "reason": "原摘要在多变量分析结果处截断，缺少核心组间结局对比数值，无法提取实测结论",
+    "updatedAt": "2026-12-09T08:33:45.947092+00:00"
+  },
+  "APO_A3FBBC38B3": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Sexual activity and prostate cancer risk in men diagnosed at a younger age.",
+    "reason": "原摘要仅报告病例对照样本量，结果部分未披露任何具体比值或发生率定量数值",
+    "updatedAt": "2026-12-09T08:33:45.947093+00:00"
+  },
+  "APO_341765410B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Sexual Orientation Change Efforts, Adverse Childhood Experiences, and Suicide Ideation and Attempt Among Sexual Minority Adults, United States, 2016-2018.",
+    "updatedAt": "2026-12-09T08:33:45.947177+00:00"
+  },
+  "APO_DBC30A10AD": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Parent-Initiated Sexual Orientation Change Efforts With LGBT Adolescents: Implications for Young Adult Mental Health and Adjustment.",
+    "reason": "原摘要仅给出样本量与年龄范围，未报告任何具体心理或学业收入指标的定量对比数据",
+    "updatedAt": "2026-12-09T08:33:45.947179+00:00"
+  },
+  "APO_C82CA34D7D": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Sexual Orientation Change Efforts Do Not Increase Suicide: Correcting a False Research Narrative.",
+    "updatedAt": "2026-12-09T08:33:45.947265+00:00"
+  },
+  "APO_E4DAF28651": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effectiveness of job search interventions: a meta-analytic review.",
+    "updatedAt": "2026-12-09T08:33:45.947370+00:00"
+  },
+  "APO_DD7B7EEC5E": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The global prevalence of intimate partner homicide: a systematic review.",
+    "updatedAt": "2026-12-09T08:33:45.947458+00:00"
+  },
+  "APO_F5EFFEE46C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Non-fatal strangulation is an important risk factor for homicide of women.",
+    "updatedAt": "2026-12-09T08:33:45.947542+00:00"
+  },
+  "APO_6AEB8271D0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Is Romantic Desire Predictable? Machine Learning Applied to Initial Romantic Attraction.",
+    "updatedAt": "2026-12-09T08:33:45.947622+00:00"
+  },
+  "APO_0CBDCD8CD8": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Sex differences in mate preferences revisited: do people know what they initially desire in a romantic partner?",
+    "reason": "原摘要仅作定性结论陈述，未披露任何受试样本规模或具体定量对照数字",
+    "updatedAt": "2026-12-09T08:33:45.947624+00:00"
+  },
+  "APO_A72FADA44B": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Accurately Detecting Flirting: Error Management Theory, the Traditional Sexual Script, and Flirting Base Rate",
+    "reason": "原摘要仅报告实验人数与分组设计，结局部分无具体准确率或对照数值，且主题偏离普通人核心防病与决策账",
+    "updatedAt": "2026-12-09T08:33:45.947626+00:00"
+  },
+  "APO_D4D60CDFAE": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Do men overperceive women's sexual interest?",
+    "reason": "原摘要未报告任何受试人数、分组样本量及具体定量测算结果",
+    "updatedAt": "2026-12-09T08:33:45.947627+00:00"
+  },
+  "APO_C77BC2149D": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Machine learning uncovers the most robust self-report predictors of relationship quality across 43 longitudinal couples studies.",
+    "updatedAt": "2026-12-09T08:33:45.947707+00:00"
+  },
+  "APO_3E7AEAAF92": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The Experimental Generation of Interpersonal Closeness: A Procedure and Some Preliminary Findings",
+    "updatedAt": "2026-12-09T08:33:45.947806+00:00"
+  },
+  "APO_BB225E5AC2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "When long-distance dating partners become geographically close",
+    "updatedAt": "2026-12-09T08:33:45.947886+00:00"
+  },
+  "APO_6F2FCF337A": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Idealization, reunions, and stability in long-distance dating relationships",
+    "reason": "原摘要未报告受试样本规模、分组人数及任何定量对比结果数字",
+    "updatedAt": "2026-12-09T08:33:45.947888+00:00"
+  },
+  "APO_BE86BBC42E": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Go long! Predictors of positive relationship outcomes in long-distance dating relationships.",
+    "updatedAt": "2026-12-09T08:33:45.947969+00:00"
+  },
+  "APO_3EFFC1DA48": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Marital status and mortality in the elderly: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.948059+00:00"
+  },
+  "APO_FFBF09B7BB": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The rising relative risk of mortality for singles: meta-analysis and meta-regression.",
+    "updatedAt": "2026-12-09T08:33:45.948140+00:00"
+  },
+  "APO_771A281854": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Sex differences in the association between marital status and the risk of cardiovascular, cancer, and all-cause mortality: a systematic review and meta-analysis of 7,881,040 individuals.",
+    "updatedAt": "2026-12-09T08:33:45.948225+00:00"
+  },
+  "APO_8286A52DE0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Marital quality and health: a meta-analytic review.",
+    "updatedAt": "2026-12-09T08:33:45.948309+00:00"
+  },
+  "APO_FE1DDCC462": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Hostile marital interactions, proinflammatory cytokine production, and wound healing.",
+    "updatedAt": "2026-12-09T08:33:45.948423+00:00"
+  },
+  "APO_DFBEE83281": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Meta-analysis of couple therapy: Effects across outcomes, designs, timeframes, and other moderators.",
+    "updatedAt": "2026-12-09T08:33:45.948542+00:00"
+  },
+  "APO_B69EDEAFD9": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Research on the treatment of couple distress.",
+    "reason": "属叙事性十年研究综述，原摘要未列明纳入研究数、受试样本量及对照组定量结局数据",
+    "updatedAt": "2026-12-09T08:33:45.948546+00:00"
+  },
+  "APO_71BAF920AA": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Marital status and satisfaction five years following a randomized clinical trial comparing traditional versus integrative behavioral couple therapy.",
+    "updatedAt": "2026-12-09T08:33:45.948667+00:00"
+  },
+  "APO_8A97C3B250": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The Efficacy of Emotionally Focused Couples Therapy and Behavioral Couples Therapy: A Meta-Analysis.",
+    "updatedAt": "2026-12-09T08:33:45.948767+00:00"
+  },
+  "APO_3080FD76F5": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Meta-analysis of MFT interventions.",
+    "reason": "属20篇婚姻家庭干预荟萃的概述与方法学评述，摘要未报告样本规模及对照组对比数值",
+    "updatedAt": "2026-12-09T08:33:45.948769+00:00"
+  },
+  "APO_F20710B26E": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Couples Therapy for Intimate Partner Violence: A Systematic Review and Meta-Analysis.",
+    "reason": "摘要仅提及纳入6项亲密伴侣暴力伴侣治疗研究，未报告受试人数及任何定量结局对比数据",
+    "updatedAt": "2026-12-09T08:33:45.948771+00:00"
+  },
+  "APO_A240F77200": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A Scientific Approach to Entrepreneurial Decision Making: Evidence from a Randomized Control Trial",
+    "updatedAt": "2026-12-09T08:33:45.948878+00:00"
+  },
+  "APO_190C7F3579": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Predictors of survival from out-of-hospital cardiac arrest: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.948961+00:00"
+  },
+  "APO_86DFEB8506": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Incidence, process of care, and outcomes of out-of-hospital cardiac arrest in China: a prospective study of the BASIC-OHCA registry.",
+    "reason": "原摘要在研究方法处截断，未包含中国院外心脏骤停发病率、施救比例及存活结局实测数字",
+    "updatedAt": "2026-12-09T08:33:45.948963+00:00"
+  },
+  "APO_3795611327": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effect of treatment delay, age, and stroke severity on the effects of intravenous thrombolysis with alteplase for acute ischaemic stroke: a meta-analysis of individual patient data from randomised trials.",
+    "updatedAt": "2026-12-09T08:33:45.949119+00:00"
+  },
+  "APO_930BB4C72A": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "BE-FAST (Balance, Eyes, Face, Arm, Speech, Time): Reducing the Proportion of Strokes Missed Using the FAST Mnemonic.",
+    "updatedAt": "2026-12-09T08:33:45.949213+00:00"
+  },
+  "APO_57D7687387": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Management of Central Retinal Artery Occlusion: A Scientific Statement From the American Heart Association.",
+    "reason": "属美国心脏协会视网膜中央动脉阻塞科学声明，原摘要无任何样本量或实测对比数字",
+    "updatedAt": "2026-12-09T08:33:45.949215+00:00"
+  },
+  "APO_13DE4C001E": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Effect of urgent treatment of transient ischaemic attack and minor stroke on early recurrent stroke (EXPRESS study): a prospective population-based sequential comparison.",
+    "reason": "原摘要在报告评估延迟与90天卒中复发对比结局前截断，未呈现核心试验结果",
+    "updatedAt": "2026-12-09T08:33:45.949217+00:00"
+  },
+  "APO_53B4DB25E1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Clinical presentation of acute primary angle closure during the COVID-19 epidemic lockdown.",
+    "updatedAt": "2026-12-09T08:33:45.949314+00:00"
+  },
+  "APO_28C27F5FF8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Predictors of long-term visual field outcome after an episode of acute primary angle closure.",
+    "updatedAt": "2026-12-09T08:33:45.949400+00:00"
+  },
+  "APO_CBD9DE9ACC": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Asymmetric Intraocular Pressure Changes in Dominant and Contralateral Eyes: The Dark Room Prone Provocative Test.",
+    "updatedAt": "2026-12-09T08:33:45.949488+00:00"
+  },
+  "APO_B7D1BE2D94": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Door-to-balloon time and mortality in patients with ST-elevation myocardial infarction undergoing primary angioplasty.",
+    "updatedAt": "2026-12-09T08:33:45.949582+00:00"
+  },
+  "APO_569977F112": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The International Registry of Acute Aortic Dissection (IRAD): new insights into an old disease.",
+    "updatedAt": "2026-12-09T08:33:45.949673+00:00"
+  },
+  "APO_5AD17EB099": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Clinical decision rules to rule out subarachnoid hemorrhage for acute headache.",
+    "updatedAt": "2026-12-09T08:33:45.949765+00:00"
+  },
+  "APO_BC7240C59C": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Expert consensus on drug treatment of chronic subdural hematoma.",
+    "reason": "属慢性硬膜下血肿他汀联合激素药物治疗专家共识，非实证对照研究且属专科处方方案",
+    "updatedAt": "2026-12-09T08:33:45.949768+00:00"
+  },
+  "APO_38AC4644DB": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Global prevalence and incidence of chronic subdural hematoma: A systematic review.",
+    "reason": "属慢性硬膜下血肿全球发病率流行病学综述，未报告症状识别、筛查或干预对照结局",
+    "updatedAt": "2026-12-09T08:33:45.949769+00:00"
+  },
+  "APO_3CD7C6B04F": {
+    "status": "neon_v23_rejected_scope",
+    "title": "[Diagnostic and therapeutic management of chronic subdural hematoma in elderly patients].",
+    "reason": "慢性硬膜下血肿临床诊疗与微创手术综述，摘要无具体样本量、对照组及定量结局数字",
+    "updatedAt": "2026-12-09T08:33:45.949771+00:00"
+  },
+  "APO_914A4228F4": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Acute pulmonary embolism: clinical outcomes in the International Cooperative Pulmonary Embolism Registry (ICOPER).",
+    "updatedAt": "2026-12-09T08:33:45.949851+00:00"
+  },
+  "APO_03E7981AB7": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Cool Running Water First Aid Decreases Skin Grafting Requirements in Pediatric Burns: A Cohort Study of Two Thousand Four Hundred Ninety-five Children.",
+    "updatedAt": "2026-12-09T08:33:45.949931+00:00"
+  },
+  "APO_F05A37EE79": {
+    "status": "neon_v23_rejected_scope",
+    "title": "The effect of 20 minutes of cool running water first aid within three hours of thermal burn injury on patient outcomes: A systematic review and meta-analysis.",
+    "reason": "烫伤凉水冲洗系统评价摘要仅提及纳入7项研究，未报告任何具体效应量或结局对比数字",
+    "updatedAt": "2026-12-09T08:33:45.949933+00:00"
+  },
+  "APO_82AA4FBB21": {
+    "status": "neon_v23_rejected_scope",
+    "title": "EAACI guidelines: Anaphylaxis (2021 update).",
+    "reason": "过敏性休克临床指南更新声明，摘要无具体研究样本量、对照分组或定量实测结果",
+    "updatedAt": "2026-12-09T08:33:45.949934+00:00"
+  },
+  "APO_DDE2392DB2": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Wilderness Medical Society Clinical Practice Guidelines for the Prevention and Treatment of Heat Illness: 2019 Update.",
+    "reason": "热射病临床实践指南更新说明，摘要仅介绍循证分级流程，无定量对照数据",
+    "updatedAt": "2026-12-09T08:33:45.949936+00:00"
+  },
+  "APO_B4DCA77CB9": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Wilderness Medical Society Clinical Practice Guidelines for the Out-of-Hospital Evaluation and Treatment of Accidental Hypothermia: 2019 Update.",
+    "reason": "意外失温院外急救指南更新说明，摘要无临床试验样本量、分组或定量结果数字",
+    "updatedAt": "2026-12-09T08:33:45.949937+00:00"
+  },
+  "APO_C68164E451": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Risk factors associated with moderate and serious injuries attributable to the 1994 Northridge Earthquake, Los Angeles, California.",
+    "reason": "地震损伤记录分析摘要仅定性列出相关因素，未给出任何损伤发生率或风险倍数等定量结果",
+    "updatedAt": "2026-12-09T08:33:45.949939+00:00"
+  },
+  "APO_59EC61880D": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Wilderness Medical Society Clinical Practice Guidelines for the Prevention, Diagnosis, and Treatment of Acute Altitude Illness: 2024 Update.",
+    "reason": "急性高原病临床实践指南更新说明，摘要无具体人群试验对照或定量结局数字",
+    "updatedAt": "2026-12-09T08:33:45.949940+00:00"
+  },
+  "APO_263B362EAC": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Part 6: Pediatric Basic Life Support: 2025 American Heart Association and American Academy of Pediatrics Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care.",
+    "reason": "2025儿科基础生命支持指南摘要仅陈述推荐条目更新，无具体对照试验或定量结局数据",
+    "updatedAt": "2026-12-09T08:33:45.949942+00:00"
+  },
+  "APO_3E72AD6E35": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association of Bystander Cardiopulmonary Resuscitation With Overall and Neurologically Favorable Survival After Pediatric Out-of-Hospital Cardiac Arrest in the United States: A Report From the Cardiac Arrest Registry to Enhance Survival Surveillance Registry.",
+    "updatedAt": "2026-12-09T08:33:45.950033+00:00"
+  },
+  "APO_06B3B94587": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A meta-analysis of the association between adherence to drug therapy and mortality.",
+    "updatedAt": "2026-12-09T08:33:45.950109+00:00"
+  },
+  "APO_BF88A83354": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Efficacy and cost-effectiveness of nurse-led care involving education and engagement of patients and a treat-to-target urate-lowering strategy versus usual care for gout: a randomised controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.950238+00:00"
+  },
+  "APO_35EE387827": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Nurse-led care is preferred over GP-led care of gout and improves gout outcomes: results of Nottingham Gout Treatment Trial follow-up study.",
+    "updatedAt": "2026-12-09T08:33:45.950321+00:00"
+  },
+  "APO_0E64376FC3": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Preoperative Pressure Ulcers, Mortality, and Complications in Older Hip Fracture Surgery Patients.",
+    "updatedAt": "2026-12-09T08:33:45.950405+00:00"
+  },
+  "APO_AAD8A08DDC": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Impact of pressure ulcers and frailty on long-term mortality: a prospective cohort study of hospitalized older adults.",
+    "updatedAt": "2026-12-09T08:33:45.950489+00:00"
+  },
+  "APO_01D8730496": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Support surfaces for pressure ulcer prevention: A network meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.950602+00:00"
+  },
+  "APO_C24A705FAC": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Repositioning for pressure injury prevention in adults.",
+    "reason": "翻身防压疮系统评价摘要在结局指标处截断，未包含任何纳入研究数量与定量结果",
+    "updatedAt": "2026-12-09T08:33:45.950604+00:00"
+  },
+  "APO_2BF03E37BA": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Falls and health status in elderly women following first eye cataract surgery: a randomised controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.950718+00:00"
+  },
+  "APO_F489864BD0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Falls and health status in elderly women following second eye cataract surgery: a randomised controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.950829+00:00"
+  },
+  "APO_1DE21FF0BE": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Risk of fractures following cataract surgery in Medicare beneficiaries.",
+    "updatedAt": "2026-12-09T08:33:45.950913+00:00"
+  },
+  "APO_A976EFADE3": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Vision improvement and reduction in falls after expedited cataract surgery Systematic review and metaanalysis.",
+    "updatedAt": "2026-12-09T08:33:45.951027+00:00"
+  },
+  "APO_9F62700FB9": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "First eye cataract surgery and hospitalization from injuries due to a fall: a population-based study.",
+    "updatedAt": "2026-12-09T08:33:45.951109+00:00"
+  },
+  "APO_74DFE96956": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The impact of first- and second-eye cataract surgery on injurious falls that require hospitalisation: a whole-population study.",
+    "updatedAt": "2026-12-09T08:33:45.951187+00:00"
+  },
+  "APO_A47F295B8A": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The incidence of falls after first and second eye cataract surgery: a longitudinal cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.951274+00:00"
+  },
+  "APO_B4DA5984C0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Workplace bullying and workplace violence as risk factors for cardiovascular disease: a multi-cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.951359+00:00"
+  },
+  "APO_4F51FCDC3F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Workplace Bullying and Suicidal Ideation: A 3-Wave Longitudinal Norwegian Study.",
+    "updatedAt": "2026-12-09T08:33:45.951441+00:00"
+  },
+  "APO_6BA094DB91": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Sleep-Related Infant Deaths: Updated 2022 Recommendations for Reducing Infant Deaths in the Sleep Environment.",
+    "reason": "原摘要为婴儿安全睡眠临床指南建议综述，仅含背景死亡总数，缺乏具体分组对照或干预前后定量实测数据",
+    "updatedAt": "2026-12-09T08:33:45.951442+00:00"
+  },
+  "APO_BE7FCFC3C8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Assessing Hot Water Reconstitution Instructions and Labeling of Powdered Infant Formula to Ensure Cronobacter spp. Reduction.",
+    "updatedAt": "2026-12-09T08:33:45.951560+00:00"
+  },
+  "APO_224EA4FB93": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Emerging microbial risks: Cronobacter sakazakii in powdered infant formula for infants under six months of age in Ethiopia.",
+    "updatedAt": "2026-12-09T08:33:45.951652+00:00"
+  },
+  "APO_59649AE823": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Belgian Consensus Recommendations to Prevent Vitamin K Deficiency Bleeding in the Term and Preterm Infant.",
+    "reason": "原摘要为新生儿维生素K预防的临床专家共识推荐，仅列出给药剂量方案，无具体对照试验或队列定量结局对比数据",
+    "updatedAt": "2026-12-09T08:33:45.951654+00:00"
+  },
+  "APO_11F00D3D11": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Estimated costs for treatment and prophylaxis of newborn vitamin K deficiency bleeding in Tashkent, Uzbekistan.",
+    "updatedAt": "2026-12-09T08:33:45.951740+00:00"
+  },
+  "APO_1BD21D3D41": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Evaluation and Management of Well-Appearing Febrile Infants 8 to 60 Days Old.",
+    "reason": "原摘要仅说明8至60日龄发热婴儿临床评估指南的制定方法与分龄路径，无任何定量对比或实测结局数据",
+    "updatedAt": "2026-12-09T08:33:45.951742+00:00"
+  },
+  "APO_EA84AEAE40": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Fatal Abusive Head Trauma Among Children Aged <5 Years - United States, 1999-2014.",
+    "reason": "原摘要为美国1999至2014年虐待性颅脑外伤死亡率流行病学监测公报，无暴露对照或干预效果对比数据",
+    "updatedAt": "2026-12-09T08:33:45.951743+00:00"
+  },
+  "APO_856DEFBA74": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Consensus statement on abusive head trauma in infants and young children.",
+    "reason": "原摘要为儿童虐待性颅脑外伤医学诊断与司法辨析共识声明，无任何对照或定量实测数据",
+    "updatedAt": "2026-12-09T08:33:45.951745+00:00"
+  },
+  "APO_D7FE6FACF7": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Randomized trial of peanut consumption in infants at risk for peanut allergy.",
+    "updatedAt": "2026-12-09T08:33:45.951856+00:00"
+  },
+  "APO_2782C3D491": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Randomized Trial of Introduction of Allergenic Foods in Breast-Fed Infants.",
+    "updatedAt": "2026-12-09T08:33:45.951983+00:00"
+  },
+  "APO_27CEC3CC7B": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Neonatal hyperbilirubinemia and Rhesus disease of the newborn: incidence and impairment estimates for 2010 at regional and global levels.",
+    "reason": "纯全球疾病负担模型估算，无对照干预方案或家用识别实测数据，对个人实操决策信息增量有限",
+    "updatedAt": "2026-12-09T08:33:45.951985+00:00"
+  },
+  "APO_AC47911936": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Universal screening for biliary atresia using an infant stool color card in Taiwan.",
+    "updatedAt": "2026-12-09T08:33:45.952075+00:00"
+  },
+  "APO_61B8490971": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Infant Stool Color Card Screening Helps Reduce the Hospitalization Rate and Mortality of Biliary Atresia: A 14-Year Nationwide Cohort Study in Taiwan.",
+    "updatedAt": "2026-12-09T08:33:45.952185+00:00"
+  },
+  "APO_A16D17417F": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Mindfulness-Based Stress Reduction vs Escitalopram for the Treatment of Adults With Anxiety Disorders: A Randomized Clinical Trial.",
+    "reason": "入库英文原摘要在结果部分截断，未载明第8周焦虑评分对比及非劣效实测数据，无法据实提炼结局数字",
+    "updatedAt": "2026-12-09T08:33:45.952187+00:00"
+  },
+  "APO_268BE70B0A": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Loneliness and social isolation as risk factors for mortality: a meta-analytic review.",
+    "updatedAt": "2026-12-09T08:33:45.952277+00:00"
+  },
+  "APO_3814974EDF": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Green spaces and mortality: a systematic review and meta-analysis of cohort studies.",
+    "reason": "入库英文原摘要在纳入文献数量处截断，未载明绿地暴露与全因死亡风险的定量关联结果，无法据实提炼",
+    "updatedAt": "2026-12-09T08:33:45.952280+00:00"
+  },
+  "APO_4623938E77": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effects of education on adult mortality: a global systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.952364+00:00"
+  },
+  "APO_4178D253C9": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Returns to investment in education: a decennial review of the global literature",
+    "updatedAt": "2026-12-09T08:33:45.952446+00:00"
+  },
+  "APO_D1C8DAF822": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Returns to Investment in Education: A Decennial Review of the Global Literature",
+    "reason": "与同批期刊论文为同一项2018年教育回报综述的电子书版本，核心数据重复，保留期刊正式发表版本",
+    "updatedAt": "2026-12-09T08:33:45.952448+00:00"
+  },
+  "APO_D091559B74": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Testing (quizzing) boosts classroom learning: A systematic and meta-analytic review.",
+    "updatedAt": "2026-12-09T08:33:45.952560+00:00"
+  },
+  "APO_75AC5381BD": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Improving Students' Learning With Effective Learning Techniques: Promising Directions From Cognitive and Educational Psychology.",
+    "reason": "入库英文原摘要在方法介绍处截断，未载明10种学习技术的效用评级及对照实测数据，无法据实提炼",
+    "updatedAt": "2026-12-09T08:33:45.952562+00:00"
+  },
+  "APO_102C400DB1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Distributed practice in verbal recall tasks: A review and quantitative synthesis.",
+    "updatedAt": "2026-12-09T08:33:45.952653+00:00"
+  },
+  "APO_24AB3D2A5D": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Similarity matters: A meta-analysis of interleaved learning and its moderators.",
+    "updatedAt": "2026-12-09T08:33:45.952767+00:00"
+  },
+  "APO_41FFB7425F": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Learning Styles: Concepts and Evidence.",
+    "reason": "入库英文原摘要在方法标准处截断，未载明学习风格匹配假设的实证检验结果与结论，无法据实提炼",
+    "updatedAt": "2026-12-09T08:33:45.952769+00:00"
+  },
+  "APO_8BEF967B6C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Transfer of test-enhanced learning: Meta-analytic review and synthesis.",
+    "updatedAt": "2026-12-09T08:33:45.952878+00:00"
+  },
+  "APO_9FC79BE9EB": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Effects and safety of periconceptional oral folate supplementation for preventing birth defects.",
+    "reason": "入库英文原摘要在纳入试验描述处截断，未载明叶酸补充对神经管缺陷发生率的具体风险降幅，无法据实提炼",
+    "updatedAt": "2026-12-09T08:33:45.952879+00:00"
+  },
+  "APO_B5AB5F2773": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Epidural versus non-epidural or no analgesia for pain management in labour.",
+    "reason": "入库英文原摘要在纳入试验分组处截断，未载明无痛分娩与剖宫产率等结局指标的实测对比数据，无法据实提炼",
+    "updatedAt": "2026-12-09T08:33:45.952881+00:00"
+  },
+  "APO_2CA3497703": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Mortality rates in patients with anorexia nervosa and other eating disorders. A meta-analysis of 36 studies.",
+    "updatedAt": "2026-12-09T08:33:45.952968+00:00"
+  },
+  "APO_66E5D98031": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Onset of adolescent eating disorders: population based cohort study over 3 years.",
+    "updatedAt": "2026-12-09T08:33:45.953045+00:00"
+  },
+  "APO_EC53E430A3": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Update on Avoiding and Treating Blindness From Fillers: A Recent Review of the World Literature.",
+    "updatedAt": "2026-12-09T08:33:45.953131+00:00"
+  },
+  "APO_08BC5DE272": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effect of sibutramine on cardiovascular outcomes in overweight and obese subjects.",
+    "updatedAt": "2026-12-09T08:33:45.953253+00:00"
+  },
+  "APO_8C296EFFF2": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Health consequences of androgenic anabolic steroid use.",
+    "updatedAt": "2026-12-09T08:33:45.953332+00:00"
+  },
+  "APO_B2D5817B7D": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Cross-sex Hormones and Acute Cardiovascular Events in Transgender Persons: A Cohort Study.",
+    "updatedAt": "2026-12-09T08:33:45.953413+00:00"
+  },
+  "APO_DEDA67DDB6": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Prevalence of Body Dysmorphic Disorder in Plastic Surgery and Dermatology Patients: A Systematic Review with Meta-Analysis.",
+    "updatedAt": "2026-12-09T08:33:45.953493+00:00"
+  },
+  "APO_B63F2AB03C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Risk of acute myocardial infarction after the death of a significant person in one's life: the Determinants of Myocardial Infarction Onset Study.",
+    "updatedAt": "2026-12-09T08:33:45.953572+00:00"
+  },
+  "APO_DC0D14EA72": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Increased risk of acute cardiovascular events after partner bereavement: a matched cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.953656+00:00"
+  },
+  "APO_4621A332E8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Suicide and cardiovascular death after a cancer diagnosis.",
+    "updatedAt": "2026-12-09T08:33:45.953739+00:00"
+  },
+  "APO_CA2959EA48": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Losing life and livelihood: a systematic review and meta-analysis of unemployment and all-cause mortality.",
+    "updatedAt": "2026-12-09T08:33:45.953815+00:00"
+  },
+  "APO_0970DA1D44": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Association Between Spousal Suicide and Mental, Physical, and Social Health Outcomes: A Longitudinal and Nationwide Register-Based Study.",
+    "reason": "原摘要在结果处截断，缺少具体的组间结局定量对比数值",
+    "updatedAt": "2026-12-09T08:33:45.953816+00:00"
+  },
+  "APO_F7CE8D5BD4": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Effects of suicide bereavement on mental health and suicide risk.",
+    "reason": "属叙述性综述，原摘要仅含宏观背景估算与纳入篇数，无具体定量结局数据",
+    "updatedAt": "2026-12-09T08:33:45.953818+00:00"
+  },
+  "APO_2C4D90826C": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Bereavement and mental health after sudden and violent losses: a review.",
+    "reason": "属定性文献综述，原摘要未提供任何样本规模、对照数值或定量实测结果",
+    "updatedAt": "2026-12-09T08:33:45.953820+00:00"
+  },
+  "APO_05AA2B1E89": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Widowhood and mortality: a meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.953897+00:00"
+  },
+  "APO_2A606A077A": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Widowhood and mortality: a meta-analysis and meta-regression.",
+    "updatedAt": "2026-12-09T08:33:45.953978+00:00"
+  },
+  "APO_3DF35661E1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Living alone and cardiovascular risk in outpatients at risk of or with atherothrombosis.",
+    "updatedAt": "2026-12-09T08:33:45.954071+00:00"
+  },
+  "APO_90EFBEBB7A": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Mortality after parental death in childhood: a nationwide cohort study from three Nordic countries.",
+    "updatedAt": "2026-12-09T08:33:45.954150+00:00"
+  },
+  "APO_D89F438158": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Prevalence of prolonged grief disorder in adult bereavement: A systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.954221+00:00"
+  },
+  "APO_462278D9CD": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Prolonged grief disorder: Psychometric validation of criteria proposed for DSM-V and ICD-11.",
+    "reason": "原摘要在末尾截断，仅说明基于291名受试者构建延长哀伤障碍诊断条目，未提供灵敏度、特异度或结局对比的定量实测数据。",
+    "updatedAt": "2026-12-09T08:33:45.954223+00:00"
+  },
+  "APO_926DC3BBA5": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Treatment of complicated grief: a randomized controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.954330+00:00"
+  },
+  "APO_65ECB9D3F8": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The effectiveness of psychotherapeutic interventions for bereaved persons: a comprehensive quantitative review.",
+    "updatedAt": "2026-12-09T08:33:45.954425+00:00"
+  },
+  "APO_A96887DA77": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The prevention and treatment of complicated grief: a meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.954519+00:00"
+  },
+  "APO_B6E68C88E1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Resilience to loss and chronic grief: a prospective study from preloss to 18-months postloss.",
+    "updatedAt": "2026-12-09T08:33:45.954590+00:00"
+  },
+  "APO_3DFD3F98E6": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Health outcomes of bereavement.",
+    "reason": "原摘要为叙述性医学综述，未提供纳入研究数量、样本规模或任何对照试验的定量实测结果数字。",
+    "updatedAt": "2026-12-09T08:33:45.954592+00:00"
+  },
+  "APO_524CA5B659": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Divorce and Death: A Meta-Analysis and Research Agenda for Clinical, Social, and Health Psychology.",
+    "updatedAt": "2026-12-09T08:33:45.954670+00:00"
+  },
+  "APO_6E5FEA4759": {
+    "status": "neon_v23_rejected_scope",
+    "title": "A Systematic Review of Testicle Survival Time After a Torsion Event.",
+    "reason": "原摘要在结果部分中途截断，虽提及纳入30项研究但未给出任何治疗时间窗与睾丸存活率的定量实测数据。",
+    "updatedAt": "2026-12-09T08:33:45.954672+00:00"
+  },
+  "APO_EEA1505E1F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effects of bracing in adolescents with idiopathic scoliosis.",
+    "updatedAt": "2026-12-09T08:33:45.954773+00:00"
+  },
+  "APO_A69354A0F3": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Relationship between peer victimization, cyberbullying, and suicide in children and adolescents: a meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.954855+00:00"
+  },
+  "APO_2C29D0E1B0": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effect of Time Spent Outdoors at School on the Development of Myopia Among Children in China: A Randomized Clinical Trial.",
+    "updatedAt": "2026-12-09T08:33:45.954992+00:00"
+  },
+  "APO_C46CDD50AB": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Association between digital smart device use and myopia: a systematic review and meta-analysis.",
+    "reason": "原摘要在方法部分即被截断，未公布纳入研究数量及智能设备屏幕时长与近视关联的任何实测结果数值。",
+    "updatedAt": "2026-12-09T08:33:45.954994+00:00"
+  },
+  "APO_215F1C3127": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Associations Between Screen Use and Child Language Skills: A Systematic Review and Meta-analysis.",
+    "reason": "原摘要在结果开头处截断，仅给出42项研究共18905名受试者总量，未披露屏幕使用与儿童语言能力的任何结局数据。",
+    "updatedAt": "2026-12-09T08:33:45.954996+00:00"
+  },
+  "APO_707DAA5BBA": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "The Complications of Myopia: A Review and Meta-Analysis.",
+    "updatedAt": "2026-12-09T08:33:45.955081+00:00"
+  },
+  "APO_D204347FB7": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Screening for Depression and Suicide Risk in Children and Adolescents: US Preventive Services Task Force Recommendation Statement.",
+    "reason": "原摘要为临床预防指南推荐声明，仅作定性获益与证据不足判断，未提供任何具体研究规模或定量筛查数据。",
+    "updatedAt": "2026-12-09T08:33:45.955083+00:00"
+  },
+  "APO_B519A81801": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Pit and fissure sealants for preventing dental decay in permanent teeth.",
+    "reason": "原摘要在数据提取阶段截断，未呈现纳入随机试验数量及窝沟封闭预防恒磨牙龋齿的任何实测结果数字。",
+    "updatedAt": "2026-12-09T08:33:45.955085+00:00"
+  },
+  "APO_87A8DE5A05": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Global prevalence of gaming disorder: A systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.955169+00:00"
+  },
+  "APO_45D25BAB7F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Time spent playing video games is unlikely to impact well-being.",
+    "updatedAt": "2026-12-09T08:33:45.955249+00:00"
+  },
+  "APO_1D9AD71212": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Sexual minority status and suicidal behaviour among Chinese adolescents: a nationally representative cross-sectional study.",
+    "updatedAt": "2026-12-09T08:33:45.955344+00:00"
+  },
+  "APO_90FAAFA85B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Estimating the Risk of Attempted Suicide Among Sexual Minority Youths: A Systematic Review and Meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.955430+00:00"
+  },
+  "APO_D1C6B6D1EE": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Family rejection as a predictor of negative health outcomes in white and Latino lesbian, gay, and bisexual young adults.",
+    "updatedAt": "2026-12-09T08:33:45.955513+00:00"
+  },
+  "APO_A61D4DEAFE": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Spanking and child outcomes: Old controversies and new meta-analyses.",
+    "updatedAt": "2026-12-09T08:33:45.955594+00:00"
+  },
+  "APO_4A0D093ACB": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Physical punishment and child outcomes: a narrative review of prospective studies.",
+    "reason": "摘要为69项纵向研究的定性叙事综述，未报告总样本量或任何具体定量对照结果数值",
+    "updatedAt": "2026-12-09T08:33:45.955597+00:00"
+  },
+  "APO_AD36941C51": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Longitudinal links between fathers' and mothers' harsh verbal discipline and adolescents' conduct problems and depressive symptoms.",
+    "updatedAt": "2026-12-09T08:33:45.955680+00:00"
+  },
+  "APO_FFDD90E955": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Spanking, corporal punishment and negative long-term outcomes: a meta-analytic review of longitudinal studies.",
+    "updatedAt": "2026-12-09T08:33:45.955767+00:00"
+  },
+  "APO_D0826E511C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Comparing child outcomes of physical punishment and alternative disciplinary tactics: a meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.955850+00:00"
+  },
+  "APO_1D1112AAA8": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Behavioural and cognitive-behavioural group-based parenting programmes for early-onset conduct problems in children aged 3 to 12 years.",
+    "reason": "英文摘要在纳入标准处截断，缺失所有试验结果与定量实测数据",
+    "updatedAt": "2026-12-09T08:33:45.955853+00:00"
+  },
+  "APO_1524CB36DA": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Effects over time of parenting interventions to reduce physical and emotional violence against children: a systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.955973+00:00"
+  },
+  "APO_50A47E4AD6": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A Randomized Controlled Trial of Group Triple P With Chinese Parents in Mainland China.",
+    "updatedAt": "2026-12-09T08:33:45.956078+00:00"
+  },
+  "APO_10A6551B2C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A self-directed parenting program to reduce the risk of child maltreatment in rural China: A cluster randomized controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.956195+00:00"
+  },
+  "APO_6F4511F116": {
+    "status": "neon_v23_rejected_scope",
+    "title": "A systematic review of the management of autonomic dysreflexia after spinal cord injury.",
+    "reason": "聚焦脊髓损伤后自主神经反射异常临床处置，摘要仅有证据分级而无任何定量结局数值",
+    "updatedAt": "2026-12-09T08:33:45.956197+00:00"
+  },
+  "APO_4256D970CF": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Suicide and traumatic spinal cord injury-a cohort study.",
+    "updatedAt": "2026-12-09T08:33:45.956285+00:00"
+  },
+  "APO_2150A7846E": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Caregiving as a risk factor for mortality: the Caregiver Health Effects Study.",
+    "updatedAt": "2026-12-09T08:33:45.956379+00:00"
+  },
+  "APO_48DEF7E2E6": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A randomized clinical trial on preventing pressure ulcers with wheelchair seat cushions.",
+    "updatedAt": "2026-12-09T08:33:45.956510+00:00"
+  },
+  "APO_273A889CF8": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Organised inpatient (stroke unit) care for stroke: network meta-analysis.",
+    "reason": "英文摘要在检索方法处截断缺失结果数据，且主题为医院内卒中病房组织管理，非普通人居家决策",
+    "updatedAt": "2026-12-09T08:33:45.956513+00:00"
+  },
+  "APO_4299E6F461": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Efficacy and safety of very early mobilisation within 24 h of stroke onset (AVERT): a randomised controlled trial.",
+    "reason": "英文原摘要截断未给出3个月主要康复结局的对照实测数据，且属卒中单元住院期超早期康复方案",
+    "updatedAt": "2026-12-09T08:33:45.956515+00:00"
+  },
+  "APO_127676C2A5": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Hearing intervention versus health education control to reduce cognitive decline in older adults with hearing loss in the USA (ACHIEVE): a multicentre, randomised controlled trial.",
+    "reason": "英文原摘要截断未保留3年随访认知评分改变的具体对照实测数据",
+    "updatedAt": "2026-12-09T08:33:45.956517+00:00"
+  },
+  "APO_E659317528": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Acetaminophen-induced acute liver failure: results of a United States multicenter, prospective study.",
+    "updatedAt": "2026-12-09T08:33:45.956599+00:00"
+  },
+  "APO_8565D60136": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Reye's syndrome in the United States from 1981 through 1997.",
+    "updatedAt": "2026-12-09T08:33:45.956685+00:00"
+  },
+  "APO_DFC7F5D330": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Vascular and upper gastrointestinal effects of non-steroidal anti-inflammatory drugs: meta-analyses of individual participant data from randomised trials.",
+    "updatedAt": "2026-12-09T08:33:45.956815+00:00"
+  },
+  "APO_7928394DA5": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Over-the-counter (OTC) medications for acute cough in children and adults in community settings.",
+    "reason": "英文原摘要截断于偏倚风险评估前，未包含任何止咳药与安慰剂对比的结局实测数据",
+    "updatedAt": "2026-12-09T08:33:45.956817+00:00"
+  },
+  "APO_34492BB4F8": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Antibiotics for the common cold and acute purulent rhinitis.",
+    "reason": "英文原摘要在列出纳入研究数后截断，未保留任何抗生素对比安慰剂的结局实测数据",
+    "updatedAt": "2026-12-09T08:33:45.956819+00:00"
+  },
+  "APO_44C17D6AB1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Reduced osmolarity oral rehydration solution for treating dehydration caused by acute diarrhoea in children.",
+    "updatedAt": "2026-12-09T08:33:45.956935+00:00"
+  },
+  "APO_13DBEF20EF": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Headache Classification Committee of the International Headache Society (IHS) The International Classification of Headache Disorders, 3rd edition.",
+    "reason": "仅为国际头痛分类第三版标准文献题录，原摘要无任何受试样本、对照设计或定量结果数据",
+    "updatedAt": "2026-12-09T08:33:45.956938+00:00"
+  },
+  "APO_92D0BFD2FF": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Trends in Emergency Department Visits for Unsupervised Pediatric Medication Exposures, 2004-2013.",
+    "updatedAt": "2026-12-09T08:33:45.957029+00:00"
+  },
+  "APO_B4E30403EF": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Circumstances Involved in Unsupervised Solid Dose Medication Exposures among Young Children.",
+    "updatedAt": "2026-12-09T08:33:45.957120+00:00"
+  },
+  "APO_AA15416911": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Nut consumption and risk of cardiovascular disease, total cancer, all-cause and cause-specific mortality: a systematic review and dose-response meta-analysis of prospective studies.",
+    "updatedAt": "2026-12-09T08:33:45.957211+00:00"
+  },
+  "APO_18C49F4542": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Accruing evidence on benefits of adherence to the Mediterranean diet on health: an updated systematic review and meta-analysis.",
+    "updatedAt": "2026-12-09T08:33:45.957293+00:00"
+  },
+  "APO_68210F0A62": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Saving and using encountered information: implications for electronic periodicals",
+    "reason": "属人机交互电子期刊设计定性访谈（N=20），无对照实验与定量结局指标",
+    "updatedAt": "2026-12-09T08:33:45.957295+00:00"
+  },
+  "APO_44CDFB896D": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Executive control of cognitive processes in task switching.",
+    "reason": "基础认知心理学实验原摘要未提供受试样本量及任务切换耗时损失的具体定量数值",
+    "updatedAt": "2026-12-09T08:33:45.957297+00:00"
+  },
+  "APO_F7A5588305": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Ego depletion: is the active self a limited resource?",
+    "reason": "原摘要未给出4项实验的受试样本量及自控消耗后坚持时长或正确率等定量对比数据",
+    "updatedAt": "2026-12-09T08:33:45.957299+00:00"
+  },
+  "APO_F741B2C709": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Modeling the impact of potential vaccines on epidemics of sexually transmitted Chlamydia trachomatis infection.",
+    "reason": "属假想衣原体疫苗传播的数学模型推演研究，非真实人群临床试验或观察队列",
+    "updatedAt": "2026-12-09T08:33:45.957301+00:00"
+  },
+  "APO_F4EDF9465D": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Marital status and outcomes in patients with cardiovascular disease.",
+    "reason": "属综述性文献，原摘要无具体纳入研究数、样本量或心血管事件发生率定量对比数据",
+    "updatedAt": "2026-12-09T08:33:45.957302+00:00"
+  },
+  "APO_CA802A2893": {
+    "status": "neon_v23_rejected_scope",
+    "title": "European Resuscitation Council Guidelines 2021: Cardiac arrest in special circumstances.",
+    "reason": "摘要为急救指南综述提纲，无具体对照试验或定量结果数字。",
+    "updatedAt": "2026-12-09T08:33:45.957304+00:00"
+  },
+  "APO_885032A34C": {
+    "status": "neon_v23_rejected_scope",
+    "title": "2024 American Heart Association and American Red Cross Guidelines for First Aid.",
+    "reason": "摘要为急救指南更新概览，无具体对照数据或定量实测结果。",
+    "updatedAt": "2026-12-09T08:33:45.957306+00:00"
+  },
+  "APO_951442191A": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Efforts to Improve Survival Outcomes of Out-of-Hospital Cardiac Arrest in China: BASIC-OHCA.",
+    "reason": "摘要为院外心脏骤停登记库设计及基线特征公报，无干预或对照结局比较数据。",
+    "updatedAt": "2026-12-09T08:33:45.957314+00:00"
+  },
+  "APO_1D89131738": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Western Validation of a Novel Gastric Cancer Prognosis Prediction Model in US Gastric Cancer Patients.",
+    "reason": "研究为胃癌术后生存预后模型验证，属专科肿瘤术后评估，与普通人预防筛查或日常决策无关。",
+    "updatedAt": "2026-12-09T08:33:45.957316+00:00"
+  },
+  "APO_CB1A4F4F95": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Electric- and lightning-induced cardiac arrest reversed by cardiopulmonary resuscitation.",
+    "reason": "文献为读者来信评论，未报告原创对照试验的实测样本与定量对比数据。",
+    "updatedAt": "2026-12-09T08:33:45.957318+00:00"
+  },
+  "APO_283E631515": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Consensus Statement: Abusive Head Trauma in Infants and Young Children.",
+    "reason": "文献为婴幼儿虐待性颅脑损伤医学与司法共识声明，无对照试验或定量数据。",
+    "updatedAt": "2026-12-09T08:33:45.957320+00:00"
+  },
+  "APO_4FF98A65D0": {
+    "status": "neon_v23_rejected_scope",
+    "title": "2020 International Consensus on First Aid Science With Treatment Recommendations.",
+    "reason": "摘要为国际急救共识议题概述，未在摘要中报告具体对照样本或定量结果数字。",
+    "updatedAt": "2026-12-09T08:33:45.957321+00:00"
+  },
+  "APO_137CC32F5C": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Discrete emotions predict changes in cognition, judgment, experience, behavior, and physiology: a meta-analysis of experimental emotion elicitations.",
+    "reason": "纯基础情绪理论实验方法学荟萃，摘要未提供可供生活决策参考的具体量化效应数值。",
+    "updatedAt": "2026-12-09T08:33:45.957323+00:00"
+  },
+  "APO_B7D663ECD2": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Portrait of the angry decision maker: how appraisal tendencies shape anger's influence on cognition",
+    "reason": "纯情绪决策理论综述框架介绍，摘要无实测对照数据或定量结果。",
+    "updatedAt": "2026-12-09T08:33:45.957325+00:00"
+  },
+  "APO_C2069CF284": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Internet-based cognitive behavior therapy for procrastination: study protocol for a randomized controlled trial.",
+    "reason": "研究仅为拖延症线上认知行为疗法的临床试验方案，尚无任何结果数据。",
+    "updatedAt": "2026-12-09T08:33:45.957326+00:00"
+  },
+  "APO_6DFCAE89D3": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Side Effect Patterns in a Crossover Trial of Statin, Placebo, and No Treatment.",
+    "updatedAt": "2026-12-09T08:33:45.957452+00:00"
+  },
+  "APO_598C59294C": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association between dietary habits and risk of functional dyspepsia: a systematic review and meta-analysis of observational data.",
+    "updatedAt": "2026-12-09T08:33:45.957535+00:00"
+  },
+  "APO_34685F9A0F": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Do permanent night workers show circadian adjustment? A review based on the endogenous melatonin rhythm.",
+    "updatedAt": "2026-12-09T08:33:45.957616+00:00"
+  },
+  "APO_FB6EEDEC2D": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Adverse metabolic and cardiovascular consequences of circadian misalignment.",
+    "updatedAt": "2026-12-09T08:33:45.957733+00:00"
+  },
+  "APO_4965B08268": {
+    "status": "neon_v23_rejected_scope",
+    "title": "Daytime eating prevents internal circadian misalignment and glucose intolerance in night work.",
+    "reason": "原摘要仅给出14天模拟夜班定性结论，未提供样本量与血糖等结局指标的具体定量实测数值。",
+    "updatedAt": "2026-12-09T08:33:45.957735+00:00"
+  },
+  "APO_BDE8C21F7B": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Daytime eating during simulated night work mitigates changes in cardiovascular risk factors: secondary analyses of a randomized controlled trial.",
+    "updatedAt": "2026-12-09T08:33:45.957860+00:00"
+  },
+  "APO_D047670855": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Cardiometabolic status among shift workers under meal time regulation: A systematic review of randomized controlled trials.",
+    "updatedAt": "2026-12-09T08:33:45.957980+00:00"
+  },
+  "APO_5F81F6DC80": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A systematic review and meta-analysis on light therapy for sleep disorders in shift workers.",
+    "updatedAt": "2026-12-09T08:33:45.958099+00:00"
+  },
+  "APO_AC35243B63": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Efficacy of intermittent exposure to bright light for treating maladaptation to night work on a counterclockwise shift work rotation.",
+    "updatedAt": "2026-12-09T08:33:45.958209+00:00"
+  },
+  "APO_A142D519C5": {
+    "status": "neon_v23_rejected_scope",
+    "title": "European Resuscitation Council Guidelines 2025 Paediatric Life Support.",
+    "reason": "原摘要为欧洲复苏委员会儿科生命支持指南概述，未包含任何具体样本对照或定量实测结果数据",
+    "updatedAt": "2026-12-09T08:33:45.958211+00:00"
+  },
+  "APO_7A6DBFF698": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Association between indoor formaldehyde exposure and asthma: A systematic review and meta-analysis of observational studies.",
+    "updatedAt": "2026-12-09T08:33:45.958297+00:00"
+  },
+  "APO_758F50FF35": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Sodium intake, life expectancy, and all-cause mortality.",
+    "updatedAt": "2026-12-09T08:33:45.958379+00:00"
+  },
+  "APO_2C9C2D03F1": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "A Randomized Trial of Intensive versus Standard Blood-Pressure Control.",
+    "updatedAt": "2026-12-09T08:33:45.958496+00:00"
+  },
+  "APO_9E5AB4B8DA": {
+    "status": "accepted_v23_htlb_neon",
+    "title": "Urinary volume, water and recurrences in idiopathic calcium nephrolithiasis: a 5-year randomized prospective study.",
+    "updatedAt": "2026-12-09T08:33:45.958614+00:00"
   }
 }

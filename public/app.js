@@ -30,6 +30,7 @@
   const ROI_FILTER_LABELS = {
     zeroCost: '零花钱',
     quick5m: '≤5分钟/次',
+    oneOff: '免毅力/一次性',
     nullDebunk: '反面避坑',
     strictIndep: '独立经费主干'
   };
@@ -191,12 +192,14 @@
     if (!roiSet || roiSet.size === 0) return true;
     const needZero = roiSet.has('zeroCost');
     const needQuick = roiSet.has('quick5m');
+    const needOneOff = roiSet.has('oneOff');
     const needDebunk = roiSet.has('nullDebunk');
     const needIndep = roiSet.has('strictIndep');
     if (needIndep && (!tree || !tree.strictIndepRoot)) return false;
     if (!meta) return false;
     if (needZero && !meta.zeroCost) return false;
     if (needQuick && !meta.quick5m) return false;
+    if (needOneOff && !meta.oneOff) return false;
     if (needDebunk && !meta.nullDebunk) return false;
     if (needIndep && !meta.strictIndep) return false;
     return true;
@@ -208,6 +211,7 @@
     }
     const needZero = roiSet.has('zeroCost');
     const needQuick = roiSet.has('quick5m');
+    const needOneOff = roiSet.has('oneOff');
     const needDebunk = roiSet.has('nullDebunk');
     const needIndep = roiSet.has('strictIndep');
     if (needIndep && !tree.strictIndepRoot) {
@@ -215,7 +219,7 @@
     }
     const hitLabels = Array.from(roiSet).map((k) => ROI_FILTER_LABELS[k]).filter(Boolean);
 
-    if (!needZero && !needQuick && !needDebunk) {
+    if (!needZero && !needQuick && !needOneOff && !needDebunk) {
       return { hit: true, matchedBranchIdx: -1, hitLabels };
     }
 

@@ -17,6 +17,7 @@ Subcommands:
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import re
 import sys
@@ -62,9 +63,15 @@ def load_bundle(pack_path: Path | None = None, use_remote: bool = False) -> dict
         target = pack_path or DEFAULT_PACK_PATH
         if target.is_file():
             return json.loads(target.read_text(encoding="utf-8"))
-    req = urllib.request.Request(REMOTE_PACK_URL, headers={"User-Agent": "apo-cli/1.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    req = urllib.request.Request(
+        REMOTE_PACK_URL,
+        headers={"User-Agent": "apo-cli/1.1", "Accept-Encoding": "gzip"},
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        raw = resp.read()
+        if resp.headers.get("Content-Encoding") == "gzip" or raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        return json.loads(raw.decode("utf-8"))
 
 
 def node_matches_roi_set(action_meta: dict[str, Any] | None, roi_set: set[str], tree: dict[str, Any]) -> bool:
@@ -77,6 +84,8 @@ def node_matches_roi_set(action_meta: dict[str, Any] | None, roi_set: set[str], 
     if "zeroCost" in roi_set and not action_meta.get("zeroCost"):
         return False
     if "quick5m" in roi_set and not action_meta.get("quick5m"):
+        return False
+    if "oneOff" in roi_set and not action_meta.get("oneOff"):
         return False
     if "nullDebunk" in roi_set and not action_meta.get("nullDebunk"):
         return False
@@ -109,9 +118,10 @@ def cmd_stats(args: argparse.Namespace) -> int:
     tag_cnt = Counter(tag for t in trees for tag in (t.get("tags") or []))
     roi_cnt = {
         roi: sum(1 for t in trees if tree_matches_roi_set(t, {roi})[0])
-        for roi in ("zeroCost", "quick5m", "nullDebunk", "strictIndep")
+        for roi in ("zeroCost", "quick5m", "oneOff", "nullDebunk", "strictIndep")
     }
     roi_cnt["zeroCost+quick5m"] = sum(1 for t in trees if tree_matches_roi_set(t, {"zeroCost", "quick5m"})[0])
+    roi_cnt["zeroCost+oneOff"] = sum(1 for t in trees if tree_matches_roi_set(t, {"zeroCost", "oneOff"})[0])
     fund_cnt = Counter((p.get("funding") or {}).get("status") or "unknown" for p in papers.values())
     payload = {
         "bundleVersion": bundle.get("version") or f"schema-v{bundle.get('schemaVersion', 22)}",
@@ -406,7 +416,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_q.add_argument("--q", default="", help="Space-separated keywords (Chinese/English/DOI/PMID)")
     sp_q.add_argument("--tags", default="", help="Comma-separated tags, e.g. #感官护眼,#防病筛查")
     sp_q.add_argument("--lane", default="全部", choices=["全部", "主干实证", "前沿探索"])
-    sp_q.add_argument("--roi", default="", help="Comma-separated single-node ROI flags: zeroCost,quick5m,nullDebunk,strictIndep")
+    sp_q.add_argument("--roi", default="", help="Comma-separated single-node ROI flags: zeroCost,quick5m,oneOff,nullDebunk,strictIndep")
     sp_q.add_argument("--pop", default="", help="Population filter, e.g. 常规成人")
     sp_q.add_argument("--exclude-commercial", action="store_true", help="Exclude trees whose papers are 100%% commercial")
     sp_q.add_argument("--limit", type=int, default=20)

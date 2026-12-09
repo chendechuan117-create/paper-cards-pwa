@@ -141,10 +141,30 @@ CANONICAL_TOPIC_RULES: list[tuple[str, str, re.Pattern[str]]] = [
     ("kinesio_taping_sham_null", "#省钱避坑", re.compile(r"kinesio taping.*(?:sham|musculoskeletal|placebo)|肌内效贴.*假贴", re.I)),
     ("oral_collagen_skin_aging", "#省钱避坑", re.compile(r"oral collagen.*skin|collagen supplementation.*skin elasticity|口服胶原蛋白.*皮肤", re.I)),
     ("cashless_credit_card_spending", "#省钱避坑", re.compile(r"pain of paying|credit card.*willingness-to-pay|cashless.*spending|刷卡.*支付痛感|无现金支付.*消费", re.I)),
-    ("antioxidant_vit_e_mortality", "#省钱避坑", re.compile(r"antioxidant supplements.*mortality|beta-carotene.*vitamin e.*mortality|抗氧化补剂.*死亡率", re.I)),
+    ("antioxidant_vit_e_mortality", "#省钱避坑", re.compile(r"antioxidant supplements.*mortality|beta-carotene.*vitamin e.*mortality|抗氧化补剂.*死亡率|β-?胡萝卜素.*肺癌", re.I)),
+    # v23 HowToLiveBetter Full-Book Empirical Veins
+    ("otc_acetaminophen_liver_overdose", "#居家安全", re.compile(r"acetaminophen.*(?:hepatotoxicity|liver|overdose)|paracetamol.*(?:overdose|liver)|对乙酰氨基酚.*(?:肝|过量)", re.I)),
+    ("nsaid_ibuprofen_gi_renal_risk", "#居家安全", re.compile(r"(?:nsaid|ibuprofen|nonsteroidal).*gastrointestinal.*bleed|coxib and traditional nsaid|布洛芬.*(?:胃出血|消化道|心血管)", re.I)),
+    ("medication_overuse_headache", "#居家安全", re.compile(r"medication-?overuse headache|analgesic overuse.*headache|药物过度使用性头痛|止痛药.*头痛", re.I)),
+    ("antibiotic_common_cold_null", "#省钱避坑", re.compile(r"antibiotics for the common cold|antibiotics.*acute purulent rhinitis|普通感冒.*抗生素", re.I)),
+    ("ors_acute_diarrhea_rehydration", "#居家安全", re.compile(r"oral rehydration.*diarrh|polymer-based oral rehydration|reduced osmolarity.*oral rehydration|口服补液盐.*腹泻", re.I)),
+    ("bystander_cpr_aed_survival", "#居家安全", re.compile(r"chest-compression-only.*cpr|public-access defibrillation|bystander cpr.*out-of-hospital cardiac arrest|胸外按压.*除颤|院外心脏骤停.*按压", re.I)),
+    ("h_pylori_eradication_gastric_cancer", "#防病筛查", re.compile(r"helicobacter pylori.*eradication.*gastric cancer|幽门螺杆菌.*根除.*胃癌", re.I)),
+    ("adult_vaccines_hpv_zoster_pneumo", "#防病筛查", re.compile(r"human papillomavirus vaccin.*cervical cancer|herpes zoster.*vaccin|pneumococcal.*vaccin.*older|hpv.*疫苗.*宫颈癌|带状疱疹.*疫苗|肺炎球菌.*疫苗", re.I)),
+    ("smoking_cessation_pharmacotherapy", "#防病筛查", re.compile(r"nicotine receptor partial agonists.*smoking cessation|nicotine replacement therapy.*smoking cessation|abrupt versus gradual smoking cessation|戒烟.*(?:伐尼克兰|尼古丁替代|突然戒断)", re.I)),
+    ("wearable_tracker_weight_loss_null", "#省钱避坑", re.compile(r"wearable technology.*weight loss|activity tracker.*weight loss|穿戴设备.*减重|运动手环.*减重", re.I)),
+    ("organic_food_health_null", "#省钱避坑", re.compile(r"organic foods? safer or healthier|organic food.*health outcomes|有机食品.*(?:营养|健康)", re.I)),
+    ("blood_donation_iron_deficiency", "#省钱避坑", re.compile(r"blood don(?:or|ation).*iron deficiency|inter-donation intervals.*blood donors|献血.*缺铁", re.I)),
+    ("learning_styles_myth_null", "#专注记忆", re.compile(r"learning styles.*concepts and evidence|meshing hypothesis.*learning style|学习风格.*(?:视觉型|听觉型|证据)", re.I)),
+    ("implementation_intentions_commitment", "#专注记忆", re.compile(r"implementation intentions.*goal attainment|planning fallacy|commitment devices?.*savings|执行意图.*目标达成|计划谬误|承诺契约", re.I)),
+    ("retail_trading_index_fund_return", "#省钱避坑", re.compile(r"trading is hazardous to your wealth|common stock investments of individual investors|persistence in mutual fund performance|散户.*频繁交易|主动.*指数基金", re.I)),
+    ("bereavement_debriefing_crisis", "#睡眠精力", re.compile(r"psychological debriefing for preventing post traumatic|bereavement.*(?:mortality|myocardial|cardiovascular)|takotsubo|心理简报.*创伤|丧亲.*(?:死亡|心梗|心血管)", re.I)),
+    ("cosmetic_filler_extreme_diet_harm", "#省钱避坑", re.compile(r"blindness.*facial filler|hyaluronic acid.*vascular occlusion|anabolic-androgenic steroid.*adverse|面部填充.*(?:失明|血管栓塞)|合成代谢类固醇", re.I)),
+    ("osteoporosis_dxa_screening", "#防病筛查", re.compile(r"screening for osteoporosis.*prevent fractures|bone mineral density.*fracture screening|骨密度.*筛查.*骨折", re.I)),
 ]
 
 DISTINCT_PROPOSITION_SOLO_IDS: set[str] = {
+    "APO_F773C1E510",  # VITAL 2000 IU Vitamin D 5.3y fracture null RCT (distinct from IV zoledronic acid post-hip-fracture drug therapy)
     "APO_711ADECC94",  # musicianship cocktail-party listening vs non-musicians
     "APO_E1C2176F11",  # background music exposure during spatial working memory test
     "APO_EEB6714442",  # laptop vs phone vs e-reader display ocular surface comparison
@@ -972,6 +992,46 @@ def clean_meta_tongbi(txt: str) -> str:
     return s
 
 
+PAPER_ONEOFF_POSITIVE_RX = re.compile(
+    r"(?:salt substitute|potassium-enriched salt|low-sodium salt|低钠盐|富钾盐|代盐|"
+    r"vaccin(?:e|ation)|immunization|疫苗|接种|"
+    r"helicobacter pylori.*eradication|幽门螺杆菌.*根除|"
+    r"colonoscopy|sigmoidoscopy|fecal immunochemical|fecal occult blood|mammography|low-dose ct|bone mineral density.*screening|"
+    r"肠镜|乙状结肠镜|便潜血|粪便隐血|粪便DNA|钼靶筛查|低剂量螺旋CT|骨密度筛查|"
+    r"smoke alarm|carbon monoxide alarm|home modification|home safety assessment|window.*guard|"
+    r"烟雾报警|一氧化碳报警|居家安全改造|防跌倒改造|"
+    r"air cleaner|air purifier|hepa.*filtration|bedroom ventilation|空气净化器|卧室通风|"
+    r"sit-stand desk|standing desk|arm support|medium-firm mattress|high-heat-conductivity mattress|cervical pillow|latex.*pillow|under-pillow.*alarm|"
+    r"升降桌|坐站桌|前臂支撑|工效学扶手|中等硬度床垫|高导热床垫|乳胶与弹簧枕|压力传感闹钟|"
+    r"powered toothbrush|electric toothbrush|defocus incorporated multiple segments|spectacle lenses.*myopia control|earplugs|"
+    r"电动牙刷|防控微透镜|近视防控.*框架镜|耳塞.*(?:音乐节|演唱会|听力)|"
+    r"notification batch|batching.*notifications|phone.*out of sight|automatic renewal|default.*opt-in|upfront fee disclosure|abrupt.*smoking cessation|implementation intentions|"
+    r"批量.*通知|分批.*通知|关闭.*通知|手机放.*视线外|自动续费|默认续订|设定戒烟日一次断烟|执行意图|"
+    r"cool running water.*burn|oral rehydration.*diarrh|public-access defibrillation|chest-compression-only.*cpr|"
+    r"流动冷水.*烫伤|口服补液盐|自动体外除颤|单纯胸外按压|只按胸不吹气)",
+    flags=re.I,
+)
+PAPER_DAILY_WILLPOWER_RX = re.compile(
+    r"(?:每周\d+次|抗阻训练|有氧训练|高强度间歇|慢跑|禁食|限时进食|热量限制|正念冥想|每日拉伸|泡沫轴|"
+    r"resistance training|aerobic training|interval training|time-restricted eating|calorie restriction|mindfulness meditation)",
+    flags=re.I,
+)
+
+
+def is_paper_one_off(p: dict[str, Any]) -> bool:
+    db = str(p.get("designBadge") or "")
+    if any(k in db for k in ("观察", "队列", "横断面", "病例对照", "仅相关", "事后相关")):
+        return False
+    if p.get("popCategory") == "动物/细胞" or bool(p.get("isNullDebunk")):
+        return False
+    blob = f"{p.get('enTitle','')} {p.get('headline','')} {p.get('methodText','')}"
+    if PAPER_DAILY_WILLPOWER_RX.search(blob) and not re.search(r"居家安全改造|坐站桌|升降桌|低钠盐|疫苗|根除|报警器|净化器", blob):
+        return False
+    if bool(p.get("isOneOff")):
+        return True
+    return bool(PAPER_ONEOFF_POSITIVE_RX.search(blob))
+
+
 def compute_node_action_meta(
     pids: list[str],
     papers: dict[str, dict[str, Any]],
@@ -983,7 +1043,7 @@ def compute_node_action_meta(
 ) -> dict[str, Any]:
     backed = [papers[pid] for pid in pids if pid in papers]
     if not backed:
-        return {"zeroCost": False, "quick5m": False, "nullDebunk": False, "strictIndep": False, "costMoney": "unknown", "activeMinutes": None}
+        return {"zeroCost": False, "quick5m": False, "oneOff": False, "nullDebunk": False, "strictIndep": False, "costMoney": "unknown", "activeMinutes": None}
     lead = backed[0]
     cm = lead.get("costMoney", "unknown")
     act_m = lead.get("activeMinutes")
@@ -1031,10 +1091,17 @@ def compute_node_action_meta(
     else:
         paper_null_ok = any(bool(p.get("isNullDebunk")) and p.get("tier") == "主干实证" for p in backed)
     null_debunk = bool(paper_null_ok and is_node_genuinely_null_debunk(node_text, is_root=is_root))
+    one_off = bool(
+        not is_pure_ctrl
+        and not null_debunk
+        and all(is_paper_one_off(p) for p in backed)
+        and not PAPER_DAILY_WILLPOWER_RX.search(f"{branch_label} {node_text}")
+    )
     strict_indep = all(bool((p.get("funding") or {}).get("independentStrict")) for p in backed)
     return {
         "zeroCost": zero_cost,
         "quick5m": quick_5m,
+        "oneOff": one_off,
         "nullDebunk": null_debunk,
         "strictIndep": strict_indep,
         "costMoney": cm,
@@ -2051,6 +2118,12 @@ def main() -> int:
         if (t["root"] and t["root"]["actionMeta"]["quick5m"])
         or any(b["actionMeta"]["quick5m"] for b in t["branches"])
     )
+    oneoff_trees = sum(
+        1
+        for t in final_trees
+        if (t["root"] and t["root"]["actionMeta"].get("oneOff"))
+        or any(b["actionMeta"].get("oneOff") for b in t["branches"])
+    )
     debunk_trees = sum(
         1
         for t in final_trees
@@ -2062,7 +2135,7 @@ def main() -> int:
     print(
         f"[done] Generated {len(final_trees)} Evidence Trees (主干实证={main_trees}, 前沿探索={front_trees}) "
         f"covering {covered_papers}/{len(papers)} papers!\n"
-        f"  Filter coverage: 零花钱={zero_cost_trees}, ≤5分钟={quick_trees}, 反面避坑={debunk_trees}, 独立经费主干={indep_trees}\n"
+        f"  Filter coverage: 零花钱={zero_cost_trees}, ≤5分钟={quick_trees}, 免毅力一次性={oneoff_trees}, 反面避坑={debunk_trees}, 独立经费主干={indep_trees}\n"
         f"  Output -> {TREES_PACK_PATH} ({TREES_PACK_PATH.stat().st_size / 1024 / 1024:.2f} MB)",
         flush=True,
     )
