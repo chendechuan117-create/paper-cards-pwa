@@ -444,25 +444,33 @@ def get_paper_embeddings_matrix(papers_list: list[dict[str, Any]]) -> dict[str, 
     out: dict[str, list[float]] = {}
     missing: list[dict[str, Any]] = []
     for p in papers_list:
-        vec = bc._extract_cached_vec(raw_cache.get(p["id"]))
+        ent = raw_cache.get(p["id"])
+        vec = bc._extract_cached_vec(ent) or (ent.get("vec") if isinstance(ent, dict) and isinstance(ent.get("vec"), list) else None)
         if vec:
             out[p["id"]] = vec
         else:
             missing.append(p)
 
     if missing:
-        print(f"[embed] Computing Ollama nomic-embed-text embeddings for {len(missing)} new/unpacked papers...", flush=True)
-        for p in missing:
+        print(f"[embed] Checking local Ollama nomic-embed-text for {len(missing)} new/unpacked papers...", flush=True)
+        wrote_any = False
+        for idx, p in enumerate(missing):
             txt, digest = bc._card_embed_text_and_hash(p)
             vec = bc.fetch_ollama_embedding(txt)
-            if vec:
-                arr = np.asarray(vec, dtype=np.float32)
-                norm = float(np.linalg.norm(arr))
-                if norm > 0:
-                    vec = (arr / norm).tolist()
-                raw_cache[p["id"]] = {"hash": digest, "vec": vec}
-                out[p["id"]] = vec
-        bc.atomic_write_json(bc.EMBEDDINGS_CACHE_PATH, raw_cache)
+            if not vec:
+                if idx == 0:
+                    print("[embed] Local nomic-embed-text unavailable or sandboxed; skipping uncached embedding calls.", flush=True)
+                    break
+                continue
+            arr = np.asarray(vec, dtype=np.float32)
+            norm = float(np.linalg.norm(arr))
+            if norm > 0:
+                vec = (arr / norm).tolist()
+            raw_cache[p["id"]] = {"h": digest, "v": vec, "vec": vec}
+            out[p["id"]] = vec
+            wrote_any = True
+        if wrote_any:
+            bc.atomic_write_json(bc.EMBEDDINGS_CACHE_PATH, raw_cache)
     return out
 
 

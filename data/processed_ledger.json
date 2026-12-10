@@ -13368,10 +13368,10 @@
     "updatedAt": "2026-12-08T14:08:21.786042+00:00"
   },
   "APO_D75AEA395B": {
-    "status": "neon_rejected_scope",
+    "status": "neon_v24_rejected_scope",
     "title": "Honey for acute cough in children.",
-    "reason": "摘要在主要结果开头截断，仅说明纳入6项试验899名儿童，缺少结局比较数值",
-    "updatedAt": "2026-12-08T14:08:21.786044+00:00"
+    "reason": "原摘要在偏倚风险描述处截断，缺少具体疗效与对照结局定量数据",
+    "updatedAt": "2026-12-09T14:13:01.738187+00:00"
   },
   "APO_0CE121D2E1": {
     "status": "accepted_v22_neon",
@@ -14081,10 +14081,10 @@
     "updatedAt": "2026-12-09T08:33:45.941486+00:00"
   },
   "APO_44762BC150": {
-    "status": "neon_v23_rejected_scope",
+    "status": "neon_v24_rejected_scope",
     "title": "Reduction in saturated fat intake for cardiovascular disease.",
-    "reason": "原摘要在主要结果处截断，未保留任何干预分组结局对比或定量实测数字，无法提炼实证结论",
-    "updatedAt": "2026-12-09T08:33:45.941488+00:00"
+    "reason": "与APO_ED1097B89A重复且原摘要截断，无样本量及主要结局定量数据",
+    "updatedAt": "2026-12-09T14:13:01.738442+00:00"
   },
   "APO_8F3DA68020": {
     "status": "neon_v23_rejected_scope",
@@ -15083,10 +15083,10 @@
     "updatedAt": "2026-12-09T08:33:45.952185+00:00"
   },
   "APO_A16D17417F": {
-    "status": "neon_v23_rejected_scope",
+    "status": "neon_v24_rejected_scope",
     "title": "Mindfulness-Based Stress Reduction vs Escitalopram for the Treatment of Adults With Anxiety Disorders: A Randomized Clinical Trial.",
-    "reason": "入库英文原摘要在结果部分截断，未载明第8周焦虑评分对比及非劣效实测数据，无法据实提炼结局数字",
-    "updatedAt": "2026-12-09T08:33:45.952187+00:00"
+    "reason": "所给英文摘要在基线人口学特征处被截断，未包含第8周终点及随访期临床整体印象严重度量表的组间非劣效对比结果，依据原文无法提炼疗效结论。",
+    "updatedAt": "2026-12-09T14:13:01.739455+00:00"
   },
   "APO_268BE70B0A": {
     "status": "accepted_v23_htlb_neon",
@@ -15154,10 +15154,10 @@
     "updatedAt": "2026-12-09T08:33:45.952879+00:00"
   },
   "APO_B5AB5F2773": {
-    "status": "neon_v23_rejected_scope",
+    "status": "neon_v24_rejected_scope",
     "title": "Epidural versus non-epidural or no analgesia for pain management in labour.",
-    "reason": "入库英文原摘要在纳入试验分组处截断，未载明无痛分娩与剖宫产率等结局指标的实测对比数据，无法据实提炼",
-    "updatedAt": "2026-12-09T08:33:45.952881+00:00"
+    "reason": "原摘要在对照组描述处截断，缺少主要结局对照定量数据",
+    "updatedAt": "2026-12-09T14:13:01.738437+00:00"
   },
   "APO_2CA3497703": {
     "status": "accepted_v23_htlb_neon",
@@ -15339,10 +15339,10 @@
     "updatedAt": "2026-12-09T08:33:45.955083+00:00"
   },
   "APO_B519A81801": {
-    "status": "neon_v23_rejected_scope",
+    "status": "neon_v24_rejected_scope",
     "title": "Pit and fissure sealants for preventing dental decay in permanent teeth.",
-    "reason": "原摘要在数据提取阶段截断，未呈现纳入随机试验数量及窝沟封闭预防恒磨牙龋齿的任何实测结果数字。",
-    "updatedAt": "2026-12-09T08:33:45.955085+00:00"
+    "reason": "原摘要在方法部分截断，无纳入样本量及主要结局定量数据",
+    "updatedAt": "2026-12-09T14:13:01.737898+00:00"
   },
   "APO_87A8DE5A05": {
     "status": "accepted_v23_htlb_neon",
@@ -15450,10 +15450,10 @@
     "updatedAt": "2026-12-09T08:33:45.956515+00:00"
   },
   "APO_127676C2A5": {
-    "status": "neon_v23_rejected_scope",
+    "status": "neon_v24_rejected_scope",
     "title": "Hearing intervention versus health education control to reduce cognitive decline in older adults with hearing loss in the USA (ACHIEVE): a multicentre, randomised controlled trial.",
-    "reason": "英文原摘要截断未保留3年随访认知评分改变的具体对照实测数据",
-    "updatedAt": "2026-12-09T08:33:45.956517+00:00"
+    "reason": "所给英文摘要在入组人数与性别比例处被截断，未包含3年随访全球认知综合评分变化等主要结局数据，依据原文无法得出听力干预是否减缓认知下降的结论。",
+    "updatedAt": "2026-12-09T14:13:01.740281+00:00"
   },
   "APO_E659317528": {
     "status": "accepted_v23_htlb_neon",
@@ -15598,10 +15598,10 @@
     "updatedAt": "2026-12-09T08:33:45.957325+00:00"
   },
   "APO_C2069CF284": {
-    "status": "neon_v23_rejected_scope",
-    "title": "Internet-based cognitive behavior therapy for procrastination: study protocol for a randomized controlled trial.",
-    "reason": "研究仅为拖延症线上认知行为疗法的临床试验方案，尚无任何结果数据。",
-    "updatedAt": "2026-12-09T08:33:45.957326+00:00"
+    "status": "neon_v24_rejected_scope",
+    "title": "Internet-Based Cognitive Behavior Therapy for Procrastination: Study Protocol for a Randomized Controlled Trial",
+    "reason": "本文为随机对照试验研究方案（Study Protocol），仅描述计划招募150名受试者及分组设计，尚无任何实际试验结局与定量对照数据",
+    "updatedAt": "2026-12-09T14:13:01.744381+00:00"
   },
   "APO_6DFCAE89D3": {
     "status": "accepted_v23_htlb_neon",
@@ -15674,5 +15674,253 @@
     "status": "accepted_v23_htlb_neon",
     "title": "Urinary volume, water and recurrences in idiopathic calcium nephrolithiasis: a 5-year randomized prospective study.",
     "updatedAt": "2026-12-09T08:33:45.958614+00:00"
+  },
+  "APO_257AF6C4FA": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Medication overuse headache.",
+    "reason": "无具体样本量或对照定量数据的临床综述",
+    "updatedAt": "2026-12-09T14:13:01.735713+00:00"
+  },
+  "APO_1C234CC49A": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Stress reactions to cognitively demanding tasks and open-plan office noise.",
+    "updatedAt": "2026-12-09T14:13:01.736722+00:00"
+  },
+  "APO_D14669C9FC": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Blue light from light-emitting diodes elicits a dose-dependent suppression of melatonin in humans.",
+    "updatedAt": "2026-12-09T14:13:01.737092+00:00"
+  },
+  "APO_E8CF98F4D0": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Bed sharing and the risk of sudden infant death syndrome: can we resolve the debate?",
+    "updatedAt": "2026-12-09T14:13:01.737371+00:00"
+  },
+  "APO_FD85BA592D": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Long working hours and risk of coronary heart disease and stroke: a systematic review and meta-analysis of published and unpublished data for 603,838 individuals.",
+    "updatedAt": "2026-12-09T14:13:01.737655+00:00"
+  },
+  "APO_B976661F8C": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Health Risks Associated with Meat Consumption: A Review of Epidemiological Studies.",
+    "reason": "无具体样本量或对照定量数据的流行病学综述",
+    "updatedAt": "2026-12-09T14:13:01.737657+00:00"
+  },
+  "APO_94E2799D71": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Swaddling and the Risk of Sudden Infant Death Syndrome: A Meta-analysis.",
+    "updatedAt": "2026-12-09T14:13:01.737894+00:00"
+  },
+  "APO_FCC9813DFE": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Position in the second stage of labour for women without epidural anaesthesia.",
+    "reason": "原摘要在主要结果输出前截断，缺少具体结局定量对照数据",
+    "updatedAt": "2026-12-09T14:13:01.737896+00:00"
+  },
+  "APO_ECC651C355": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Blocking nocturnal blue light for insomnia: A randomized controlled trial.",
+    "updatedAt": "2026-12-09T14:13:01.738185+00:00"
+  },
+  "APO_D6C4688866": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Association between acute mountain sickness (AMS) and age: a meta-analysis.",
+    "updatedAt": "2026-12-09T14:13:01.738435+00:00"
+  },
+  "APO_00EA5767FC": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Clostridioides difficile Infection: Update on Management.",
+    "reason": "无具体样本量或对照定量数据的临床诊疗指南综述",
+    "updatedAt": "2026-12-09T14:13:01.738439+00:00"
+  },
+  "APO_ED1097B89A": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Reduction in saturated fat intake for cardiovascular disease.",
+    "reason": "原摘要在纳入研究数量处截断，无样本量及主要结局定量数据",
+    "updatedAt": "2026-12-09T14:13:01.738441+00:00"
+  },
+  "APO_BD24B1D088": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Document of revision and updating of medication overuse headache (MOH).",
+    "reason": "无具体样本量或对照定量数据的临床共识指南",
+    "updatedAt": "2026-12-09T14:13:01.738444+00:00"
+  },
+  "APO_95483F356A": {
+    "status": "accepted_v24_gap_neon",
+    "title": "A Meta-Analysis of Comparing Intermittent Epidural Boluses and Continuous Epidural Infusion for Labor Analgesia.",
+    "updatedAt": "2026-12-09T14:13:01.738738+00:00"
+  },
+  "APO_AA38A1D5A9": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Oral antihistamine-decongestant-analgesic combinations for the common cold.",
+    "reason": "所给英文摘要在结局结果段前被截断，仅含纳入研究与样本量信息（30项研究、6304名受试者），缺少任何症状缓解或不良反应定量对照数据，依据原文无法提炼实证结论。",
+    "updatedAt": "2026-12-09T14:13:01.738740+00:00"
+  },
+  "APO_8FD816470F": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Effects of acetazolamide on pulmonary artery pressure and prevention of high-altitude pulmonary edema after rapid active ascent to 4,559 m.",
+    "updatedAt": "2026-12-09T14:13:01.739111+00:00"
+  },
+  "APO_E3BBBABC45": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Oral pre-exposure prophylaxis (PrEP) to prevent HIV: a systematic review and meta-analysis of clinical effectiveness, safety, adherence and risk compensation in all populations.",
+    "updatedAt": "2026-12-09T14:13:01.739453+00:00"
+  },
+  "APO_053D8F20C8": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Association of Hearing Aids and Cochlear Implants With Cognitive Decline and Dementia: A Systematic Review and Meta-analysis.",
+    "reason": "所给英文摘要在定量汇总样本数处被截断，未包含助听器或人工耳蜗与认知下降及痴呆风险的合并风险比或均值比数据，依据原文无法提炼结论。",
+    "updatedAt": "2026-12-09T14:13:01.739458+00:00"
+  },
+  "APO_8FA1046800": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Association Between Commuting Time and Subjective Well-Being in Relation to Regional Differences in Korea.",
+    "updatedAt": "2026-12-09T14:13:01.739733+00:00"
+  },
+  "APO_803154D674": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Green space exposure on depression and anxiety outcomes: A meta-analysis.",
+    "updatedAt": "2026-12-09T14:13:01.739975+00:00"
+  },
+  "APO_E4BA36246B": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Honey for acute cough in children - a systematic review.",
+    "updatedAt": "2026-12-09T14:13:01.740278+00:00"
+  },
+  "APO_34266A337B": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Safety and Efficacy of Long-Acting Injectable Agents for HIV-1: Systematic Review and Meta-Analysis.",
+    "reason": "所给英文摘要在呈现长效注射抗逆转录病毒药物（CAB-LA与RPV-LA）有效性定量数据前被截断，仅保留了因不良事件停药率与安慰剂相当的描述，缺少核心防病/抑毒疗效对照数字。",
+    "updatedAt": "2026-12-09T14:13:01.740282+00:00"
+  },
+  "APO_BA767462C5": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Effects of acetazolamide combined with remote ischemic preconditioning on risk of acute mountain sickness: a randomized clinical trial.",
+    "updatedAt": "2026-12-09T14:13:01.740653+00:00"
+  },
+  "APO_2C0C27759D": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Electronic cigarettes for smoking cessation.",
+    "reason": "所给英文摘要在检索与统计方法段即被截断，未提供任何纳入试验数、受试者样本量、戒烟率或不良事件定量数据。",
+    "updatedAt": "2026-12-09T14:13:01.740655+00:00"
+  },
+  "APO_51AC557BC4": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Clinical effectiveness of pit and fissure sealants in primary and permanent teeth of children and adolescents: an umbrella review.",
+    "updatedAt": "2026-12-09T14:13:01.740953+00:00"
+  },
+  "APO_28A52FE447": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Association of ultra-processed food consumption with all cause and cause specific mortality: population based cohort study.",
+    "updatedAt": "2026-12-09T14:13:01.741259+00:00"
+  },
+  "APO_0F8984FBBC": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Outcomes in Randomized Clinical Trials Testing Changes in Daily Water Intake: A Systematic Review.",
+    "updatedAt": "2026-12-09T14:13:01.741611+00:00"
+  },
+  "APO_CF6323AF33": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Network meta-analysis comparing efficacy of different strategies on medication-overuse headache.",
+    "updatedAt": "2026-12-09T14:13:01.742069+00:00"
+  },
+  "APO_21C3BEA31F": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Treatment of medication-overuse headache in children and adolescents: A systematic review.",
+    "reason": "所给英文摘要在列举儿童及青少年药物过度使用性头痛的干预手段处被截断，虽含16项研究及7978名受试者基线信息，但未提供任何疗效对比或结局定量结果。",
+    "updatedAt": "2026-12-09T14:13:01.742079+00:00"
+  },
+  "APO_F42FF51388": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Electronic cigarettes for smoking cessation.",
+    "reason": "摘要在研究合成方法处截断，未呈现纳入研究数量、具体样本量及任何对照结局的定量数据，属于无定量数字的综述摘要",
+    "updatedAt": "2026-12-09T14:13:01.742082+00:00"
+  },
+  "APO_E67DAF5532": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Effects of MBSR and escitalopram on self-compassion in anxiety disorders.",
+    "updatedAt": "2026-12-09T14:13:01.742462+00:00"
+  },
+  "APO_696ABE5EF6": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Lenacapavir as pre-exposure prophylaxis for HIV prevention.",
+    "reason": "摘要在纳入标准处截断，未包含具体纳入试验样本量及任何对照结局定量数据，无法提取实证对比结论",
+    "updatedAt": "2026-12-09T14:13:01.742465+00:00"
+  },
+  "APO_509566EB82": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Deprescribing Intervention and Reduction of Proton Pump Inhibitor Use in Primary Care: A Cluster Randomized Clinical Trial.",
+    "reason": "摘要在基线人口学特征处截断，缺失各分组减药或停药比例等主要定量结局数据，无法判断干预是否有效",
+    "updatedAt": "2026-12-09T14:13:01.742466+00:00"
+  },
+  "APO_4A6549543A": {
+    "status": "neon_v24_rejected_scope",
+    "title": "An App-Based Proton Pump Inhibitor Discontinuation Tool: A Multicentre, Open-Label, Randomised Superiority Trial.",
+    "reason": "摘要在结果首句截断（仅展示干预组66/77即86%停药），缺失对照组停药率与组间比较结果，无法确定应用工具是否优于宣传册",
+    "updatedAt": "2026-12-09T14:13:01.742468+00:00"
+  },
+  "APO_1A85E052F3": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Is it really a neuromyth? A meta-analysis of the learning styles matching hypothesis",
+    "updatedAt": "2026-12-09T14:13:01.742861+00:00"
+  },
+  "APO_C71C42F1C1": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Student`s Learning and Teaching Styles: Predictors of Academic Performance in Science",
+    "updatedAt": "2026-12-09T14:13:01.743144+00:00"
+  },
+  "APO_1C019BD4B1": {
+    "status": "accepted_v24_gap_neon",
+    "title": "The illusion of transparency in performance appraisals: When and why accuracy motivation explains unintentional feedback inflation",
+    "updatedAt": "2026-12-09T14:13:01.743474+00:00"
+  },
+  "APO_4DDFE16D83": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Policy Spotlight Effects on Critical Time-Sensitive Diseases: Nationwide Retrospective Cohort Study on Taiwan’s Hospital Emergency Capability Categorization Policy",
+    "updatedAt": "2026-12-09T14:13:01.743770+00:00"
+  },
+  "APO_C07549B8A9": {
+    "status": "accepted_v24_gap_neon",
+    "title": "When Action-Inaction Framing Leads to Higher Escalation of Commitment: A New Inaction-Effect Perspective on the Sunk-Cost Fallacy",
+    "updatedAt": "2026-12-09T14:13:01.744048+00:00"
+  },
+  "APO_ADB1D8C109": {
+    "status": "accepted_v24_gap_neon",
+    "title": "The Planning Fallacy in the Orthopedic Operating Room",
+    "updatedAt": "2026-12-09T14:13:01.744378+00:00"
+  },
+  "APO_F4D3DEBD6D": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Effectiveness of an internet-based intervention for procrastination in college students (StudiCare Procrastination): Study protocol of a randomized controlled trial",
+    "reason": "本文为随机对照试验研究方案（Study Protocol），仅说明计划招募120名大学生及评估量表，尚无任何实际试验结局与定量对照数据",
+    "updatedAt": "2026-12-09T14:13:01.744383+00:00"
+  },
+  "APO_BBC80B600C": {
+    "status": "accepted_v24_gap_neon",
+    "title": "European Mutual Fund Performance",
+    "updatedAt": "2026-12-09T14:13:01.744676+00:00"
+  },
+  "APO_B3FB7DA12C": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Mutual fund performance: the model for selecting persistent winners",
+    "reason": "摘要未披露纳入基金样本数量及具体超额收益或胜率定量数值，仅定性描述新模型相比传统模型可识别更多持续36个月的优胜基金",
+    "updatedAt": "2026-12-09T14:13:01.744678+00:00"
+  },
+  "APO_0D36D3256A": {
+    "status": "neon_v24_rejected_scope",
+    "title": "Does Bulk Buying Save Money or Increase Spending? A Qualitative Exploration of Consumer Perceptions and Behaviours",
+    "reason": "本文为18名受访者的半结构化定性访谈研究，无对照组及任何量化消费金额或浪费比例数据",
+    "updatedAt": "2026-12-09T14:13:01.744679+00:00"
+  },
+  "APO_D6BB769A4D": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Individual investor flows and cross-section of stock returns : Evidence from Japan",
+    "updatedAt": "2026-12-09T14:13:01.744924+00:00"
+  },
+  "APO_493053EE84": {
+    "status": "accepted_v24_gap_neon",
+    "title": "Speculative Retail Trading and Asset Prices",
+    "updatedAt": "2026-12-09T14:13:01.745213+00:00"
   }
 }

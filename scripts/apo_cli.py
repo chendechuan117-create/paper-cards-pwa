@@ -31,6 +31,11 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_PACK_PATH = ROOT_DIR / "public" / "trees_pack.json"
 REMOTE_PACK_URL = "https://chendechuan117-create.github.io/paper-cards-pwa/trees_pack.json"
+DLC_PACK_FILES = {
+    "first_aid": "dlc/dlc_first_aid.json",
+    "cn_rules": "dlc/dlc_cn_rules.json",
+}
+REMOTE_BASE_URL = "https://chendechuan117-create.github.io/paper-cards-pwa/"
 PWA_BASE_URL = "https://chendechuan117-create.github.io/paper-cards-pwa/"
 
 IME_CLIPBOARD_CAP = 5000
@@ -58,20 +63,58 @@ def to_apo_id(raw_id: str) -> str:
     return s
 
 
-def load_bundle(pack_path: Path | None = None, use_remote: bool = False) -> dict[str, Any]:
-    if not use_remote:
-        target = pack_path or DEFAULT_PACK_PATH
-        if target.is_file():
-            return json.loads(target.read_text(encoding="utf-8"))
+def _fetch_remote_json(url: str) -> dict[str, Any]:
     req = urllib.request.Request(
-        REMOTE_PACK_URL,
-        headers={"User-Agent": "apo-cli/1.1", "Accept-Encoding": "gzip"},
+        url,
+        headers={"User-Agent": "apo-cli/1.2", "Accept-Encoding": "gzip"},
     )
     with urllib.request.urlopen(req, timeout=25) as resp:
         raw = resp.read()
         if resp.headers.get("Content-Encoding") == "gzip" or raw[:2] == b"\x1f\x8b":
             raw = gzip.decompress(raw)
         return json.loads(raw.decode("utf-8"))
+
+
+def load_bundle(pack_path: Path | None = None, use_remote: bool = False, dlc_mode: str = "none") -> dict[str, Any]:
+    if not use_remote:
+        target = pack_path or DEFAULT_PACK_PATH
+        if target.is_file():
+            base = json.loads(target.read_text(encoding="utf-8"))
+        else:
+            base = _fetch_remote_json(REMOTE_PACK_URL)
+    else:
+        base = _fetch_remote_json(REMOTE_PACK_URL)
+
+    mode = (dlc_mode or "none").strip().lower()
+    if mode in ("none", ""):
+        return base
+
+    want_dlcs = list(DLC_PACK_FILES.keys()) if mode == "all" else [k.strip() for k in mode.split(",") if k.strip() in DLC_PACK_FILES]
+    if not want_dlcs:
+        return base
+
+    merged_trees = list(base.get("trees") or [])
+    merged_papers = dict(base.get("papers") or {})
+    merged_p2t = dict(base.get("paperToTreeMap") or {})
+    for dk in want_dlcs:
+        rel = DLC_PACK_FILES[dk]
+        d_obj = None
+        if not use_remote:
+            lp = (pack_path.parent if pack_path else (ROOT_DIR / "public")) / rel
+            if lp.is_file():
+                d_obj = json.loads(lp.read_text(encoding="utf-8"))
+        if d_obj is None:
+            d_obj = _fetch_remote_json(REMOTE_BASE_URL + rel)
+        merged_trees.extend(d_obj.get("trees") or [])
+        merged_papers.update(d_obj.get("papers") or {})
+        merged_p2t.update(d_obj.get("paperToTreeMap") or {})
+
+    out = dict(base)
+    out["trees"] = merged_trees
+    out["papers"] = merged_papers
+    out["paperToTreeMap"] = merged_p2t
+    out["mountedDlcs"] = want_dlcs
+    return out
 
 
 def node_matches_roi_set(action_meta: dict[str, Any] | None, roi_set: set[str], tree: dict[str, Any]) -> bool:
@@ -111,7 +154,7 @@ def tree_matches_roi_set(tree: dict[str, Any], roi_set: set[str]) -> tuple[bool,
 
 
 def cmd_stats(args: argparse.Namespace) -> int:
-    bundle = load_bundle(args.pack, args.remote)
+    bundle = load_bundle(args.pack, args.remote, getattr(args, "dlc", "none"))
     trees = bundle.get("trees") or []
     papers = bundle.get("papers") or {}
     lane_cnt = Counter(t.get("lane") or t.get("tier") or "主干实证" for t in trees)
@@ -147,7 +190,7 @@ def cmd_stats(args: argparse.Namespace) -> int:
 
 
 def cmd_query(args: argparse.Namespace, force_debunk: bool = False) -> int:
-    bundle = load_bundle(args.pack, args.remote)
+    bundle = load_bundle(args.pack, args.remote, getattr(args, "dlc", "none"))
     trees = bundle.get("trees") or []
     papers = bundle.get("papers") or {}
 
@@ -306,7 +349,7 @@ def resolve_ids_to_trees(raw_ids: list[str], bundle: dict[str, Any]) -> list[tup
 
 
 def cmd_show(args: argparse.Namespace) -> int:
-    bundle = load_bundle(args.pack, args.remote)
+    bundle = load_bundle(args.pack, args.remote, getattr(args, "dlc", "none"))
     papers = bundle.get("papers") or {}
     pairs = resolve_ids_to_trees(args.ids, bundle)
     if not pairs:
@@ -327,7 +370,7 @@ def cmd_show(args: argparse.Namespace) -> int:
 
 
 def cmd_export(args: argparse.Namespace) -> int:
-    bundle = load_bundle(args.pack, args.remote)
+    bundle = load_bundle(args.pack, args.remote, getattr(args, "dlc", "none"))
     papers = bundle.get("papers") or {}
     pairs = resolve_ids_to_trees(args.ids, bundle)
     if not pairs:
@@ -371,7 +414,7 @@ def cmd_export(args: argparse.Namespace) -> int:
 
 
 def cmd_make_receipt(args: argparse.Namespace) -> int:
-    bundle = load_bundle(args.pack, args.remote)
+    bundle = load_bundle(args.pack, args.remote, getattr(args, "dlc", "none"))
     trees_by_id = {t["id"] for t in (bundle.get("trees") or [])}
     papers_by_id = set((bundle.get("papers") or {}).keys())
     raw_notes = json.loads(args.notes_json or "[]")
@@ -407,6 +450,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="APo Evidence Tree CLI for AI Agents & Power Users")
     p.add_argument("--pack", type=Path, default=None, help="Local path to trees_pack.json")
     p.add_argument("--remote", action="store_true", help="Fetch latest trees_pack.json from GitHub Pages")
+    p.add_argument("--dlc", default="none", help="Mount optional DLC packs: none (default), all, first_aid, cn_rules")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp_stats = sub.add_parser("stats", help="Show 8-tag ledger, lane, ROI, and funding statistics")

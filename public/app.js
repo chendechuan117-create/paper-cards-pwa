@@ -3,6 +3,43 @@
 
   const USER_STATE_KEY = 'apotheosis_user_state_v1';
   const LEGACY_STATE_KEY = 'ep_user_state_v1';
+  const DLC_PREFS_KEY = 'apotheosis_dlc_prefs_v1';
+  const DLC_CATALOG = {
+    first_aid: {
+      id: 'first_aid',
+      url: './dlc/dlc_first_aid.json',
+      label: '🚑 急救与高危避险 DLC',
+      badgeText: '🚑 急救规程·DLC',
+      badgeClass: 'badge-dlc-fa'
+    },
+    cn_rules: {
+      id: 'cn_rules',
+      url: './dlc/dlc_cn_rules.json',
+      label: '⚖️ 中国法律·社保·财务防线 DLC',
+      badgeText: '⚖️ 本土制度·DLC',
+      badgeClass: 'badge-dlc-cn'
+    }
+  };
+
+  function loadDlcPrefs() {
+    try {
+      const raw = localStorage.getItem(DLC_PREFS_KEY);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return new Set();
+      return new Set(arr.filter((k) => Boolean(DLC_CATALOG[k])));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveDlcPrefs(setObj) {
+    try {
+      localStorage.setItem(DLC_PREFS_KEY, JSON.stringify(Array.from(setObj || [])));
+    } catch {
+      // non-fatal
+    }
+  }
   // 可选：填入公开仓库 Issues 地址（如 'https://github.com/owner/repo/issues/new'）后自动在空白疑问旁开启一键提交公共榜
   const REPO_ISSUES_URL = '';
   const ALLOWED_TAGS = [
@@ -289,7 +326,10 @@
     singleExportPaperId: null,
     singleExportScope: 'tree',
     singleIncludePrompt: true,
+    baseTreesBundle: null,
     rawTreesBundle: null,
+    enabledDlcs: loadDlcPrefs(),
+    loadedDlcBundles: new Map(),
     lastDismissed: null,
     poolTier: '全部',
     selectedPoolTags: new Set(),
@@ -2228,6 +2268,93 @@
     }
   }
 
+  function updateDlcMenuLabel() {
+    const btn = $('btn-menu-dlc');
+    if (btn) {
+      btn.textContent = `📦 扩展卡包 DLC (${state.enabledDlcs.size}/2)`;
+    }
+  }
+
+  function composeActiveBundle(options = {}) {
+    const base = state.baseTreesBundle || { trees: [], papers: {}, paperToTreeMap: {} };
+    const mergedTrees = Array.isArray(base.trees) ? base.trees.slice() : [];
+    const mergedPapers = { ...(base.papers || {}) };
+    const mergedP2t = { ...(base.paperToTreeMap || {}) };
+
+    for (const dlcId of state.enabledDlcs) {
+      const dBundle = state.loadedDlcBundles.get(dlcId);
+      if (!dBundle) continue;
+      if (Array.isArray(dBundle.trees)) {
+        for (const t of dBundle.trees) mergedTrees.push(t);
+      }
+      if (dBundle.papers && typeof dBundle.papers === 'object') {
+        Object.assign(mergedPapers, dBundle.papers);
+      }
+      if (dBundle.paperToTreeMap && typeof dBundle.paperToTreeMap === 'object') {
+        Object.assign(mergedP2t, dBundle.paperToTreeMap);
+      }
+    }
+
+    const combined = {
+      ...base,
+      trees: mergedTrees,
+      papers: mergedPapers,
+      paperToTreeMap: mergedP2t
+    };
+    state.rawTreesBundle = combined;
+    hydrateTreesBundle(combined, options);
+    updateDlcMenuLabel();
+    return combined;
+  }
+
+  async function ensureDlcBundleLoaded(dlcId) {
+    const spec = DLC_CATALOG[dlcId];
+    if (!spec) return null;
+    if (state.loadedDlcBundles.has(dlcId)) return state.loadedDlcBundles.get(dlcId);
+    const resp = await fetch(spec.url, { cache: 'no-cache' });
+    if (!resp.ok) throw new Error(`DLC HTTP ${resp.status}`);
+    const data = await resp.json();
+    state.loadedDlcBundles.set(dlcId, data);
+    return data;
+  }
+
+  async function toggleDlcPack(dlcId, forceState = null) {
+    const spec = DLC_CATALOG[dlcId];
+    if (!spec) return false;
+    const willEnable = typeof forceState === 'boolean' ? forceState : !state.enabledDlcs.has(dlcId);
+    const keepId = currentCard()?.id || null;
+    if (willEnable) {
+      try {
+        const dBundle = await ensureDlcBundleLoaded(dlcId);
+        state.enabledDlcs.add(dlcId);
+        saveDlcPrefs(state.enabledDlcs);
+        composeActiveBundle();
+        rebuildQueue(keepId);
+        renderCurrentCard(true);
+        renderFeedFilterPanel();
+        if ($('pool-sheet')?.classList.contains('open')) renderPoolSheet();
+        const cnt = Array.isArray(dBundle?.trees) ? dBundle.trees.length : 0;
+        showToast(`已挂载 ${spec.label}（+${cnt} 棵命题树）`);
+        return true;
+      } catch {
+        showToast(`${spec.label} 拉取失败，请检查网络连接`);
+        return false;
+      }
+    } else {
+      state.enabledDlcs.delete(dlcId);
+      saveDlcPrefs(state.enabledDlcs);
+      state.foilTrail = [];
+      composeActiveBundle();
+      const stillExists = keepId && state.cards.some((c) => c.id === keepId);
+      rebuildQueue(stillExists ? keepId : null);
+      renderCurrentCard(true);
+      renderFeedFilterPanel();
+      if ($('pool-sheet')?.classList.contains('open')) renderPoolSheet();
+      showToast(`已卸载 ${spec.label}（本地收藏与批注仍无损保留）`);
+      return true;
+    }
+  }
+
   function renderFeedFilterPanel() {
     const panel = $('feed-filter-panel');
     if (!panel) return;
@@ -2237,11 +2364,29 @@
       const singleSet = new Set([key]);
       const matchCnt = state.cards.filter((c) => getItemState(c.id).vote !== -1 && treeMatchesRoiSet(c, singleSet).hit).length;
       const baseTitle = ROI_FILTER_LABELS[key] || key;
-      const icon = key === 'zeroCost' ? '💸 ' : (key === 'quick5m' ? '⏱ ' : (key === 'nullDebunk' ? '🛡 ' : '🏛 '));
+      const icon = key === 'zeroCost'
+        ? '💸 '
+        : (key === 'quick5m'
+          ? '⏱ '
+          : (key === 'oneOff'
+            ? '⚡ '
+            : (key === 'nullDebunk' ? '🛡 ' : '🏛 ')));
       btn.textContent = `${icon}${baseTitle} (${matchCnt})`;
       const isAct = state.feedRoiSet.has(key);
       btn.classList.toggle('active', isAct);
       btn.setAttribute('aria-pressed', String(isAct));
+    });
+
+    document.querySelectorAll('#ff-dlc-chips .ff-dlc-chip').forEach((btn) => {
+      const dlcId = btn.dataset.dlc;
+      const spec = DLC_CATALOG[dlcId];
+      if (!spec) return;
+      const isOn = state.enabledDlcs.has(dlcId);
+      const loaded = state.loadedDlcBundles.get(dlcId);
+      const cntTxt = loaded && Array.isArray(loaded.trees) ? ` (${loaded.trees.length})` : '';
+      btn.textContent = `${spec.label}${cntTxt}${isOn ? ' · 已挂载' : ''}`;
+      btn.classList.toggle('active', isOn);
+      btn.setAttribute('aria-pressed', String(isOn));
     });
 
     const packWrap = $('ff-pack-chips');
@@ -2627,16 +2772,31 @@
       if (selIdx >= branches.length) selIdx = -1;
 
       const tierBadge = $('card-tier-badge');
-      tierBadge.textContent = cLane;
-      tierBadge.className = `badge ${isExplore ? 'badge-explore' : 'badge-robust'}`;
+      if (card.isDlc) {
+        const dlcSpec = DLC_CATALOG[card.dlcPack] || DLC_CATALOG.cn_rules;
+        tierBadge.textContent = dlcSpec.badgeText;
+        tierBadge.className = `badge ${dlcSpec.badgeClass}`;
+      } else {
+        tierBadge.textContent = cLane;
+        tierBadge.className = `badge ${isExplore ? 'badge-explore' : 'badge-robust'}`;
+      }
+
+      const absNavBtn = $('btn-open-abstract');
+      if (absNavBtn) {
+        absNavBtn.textContent = card.isDlc ? '法条/出处' : '原摘要';
+      }
 
       const designBadge = $('card-design-badge');
       if (designBadge) {
-        const pCnt = Number(card.paperCount || 1);
-        const sgCnt = Number(card.sampleGroupCount || pCnt);
-        designBadge.textContent = pCnt > 1
-          ? (sgCnt < pCnt ? `聚合 ${pCnt} 篇·${sgCnt}组样本` : `聚合 ${pCnt} 篇实证`)
-          : (card.designBadge || '实证研究');
+        if (card.isDlc) {
+          designBadge.textContent = card.designBadge || `规程聚合·${Number(card.paperCount || 1)}条`;
+        } else {
+          const pCnt = Number(card.paperCount || 1);
+          const sgCnt = Number(card.sampleGroupCount || pCnt);
+          designBadge.textContent = pCnt > 1
+            ? (sgCnt < pCnt ? `聚合 ${pCnt} 篇·${sgCnt}组样本` : `聚合 ${pCnt} 篇实证`)
+            : (card.designBadge || '实证研究');
+        }
       }
 
       $('card-sample-badge').textContent = card.costLabel || card.popCategory || '';
@@ -2892,7 +3052,9 @@
           const moreBtn = document.createElement('button');
           moreBtn.type = 'button';
           moreBtn.className = 'tree-branch-btn is-overflow-btn';
-          moreBtn.textContent = `+${hiddenCnt} 条细分研究 · 展开全树与原摘要 →`;
+          moreBtn.textContent = card.isDlc
+            ? `+${hiddenCnt} 条细分情形 · 展开全树与法条出处 →`
+            : `+${hiddenCnt} 条细分研究 · 展开全树与原摘要 →`;
           moreBtn.addEventListener('click', (ev) => {
             ev.stopPropagation();
             openAbstractDrawer();
@@ -3215,14 +3377,24 @@
       }
     }
 
+    const stampEl = document.querySelector('#abstract-drawer .drawer-stamp');
+    if (stampEl) {
+      stampEl.textContent = card.isDlc ? '指南/法规依据 · CC BY 4.0 溯源' : '原始实验摘要 · 防伪钢印';
+    }
+
     const oaBadge = $('abs-oa-badge');
-    oaBadge.textContent = p.isOpenAccess ? 'Open Access' : 'Indexed Abstract';
-    oaBadge.className = p.isOpenAccess ? 'abs-badge' : 'abs-badge subtle';
+    if (card.isDlc) {
+      oaBadge.textContent = card.dlcPack === 'first_aid' ? '急救与避险规程' : '中国大陆现行规定';
+      oaBadge.className = 'abs-badge';
+    } else {
+      oaBadge.textContent = p.isOpenAccess ? 'Open Access' : 'Indexed Abstract';
+      oaBadge.className = p.isOpenAccess ? 'abs-badge' : 'abs-badge subtle';
+    }
 
     const fundPill = $('abs-funding-pill');
     if (fundPill) {
       const fObj = p.funding || null;
-      fundPill.textContent = fObj && fObj.badge ? fObj.badge : '公开库未录经费披露';
+      fundPill.textContent = fObj && fObj.badge ? fObj.badge : (card.isDlc ? '同步基准：2026-10 · CC BY 4.0' : '公开库未录经费披露');
       fundPill.className = (fObj && fObj.independentStrict) ? 'abs-badge' : 'abs-badge subtle';
     }
 
@@ -3240,7 +3412,7 @@
       suppWrap.classList.remove('hidden');
       const titleEl = document.createElement('div');
       titleEl.className = 'abs-supporting-title';
-      titleEl.textContent = `当前选中文献实验提炼（#${p.id}）`;
+      titleEl.textContent = card.isDlc ? `当前选中条目纪实提炼（#${p.id}）` : `当前选中文献实验提炼（#${p.id}）`;
       suppWrap.appendChild(titleEl);
 
       const item = document.createElement('div');
@@ -3252,28 +3424,35 @@
       if (curSelBranch >= 0 && branches[curSelBranch]) {
         const bEl = document.createElement('div');
         bEl.className = 'abs-supporting-proto';
-        bEl.textContent = `当前分支实测（${branches[curSelBranch].axisTag}）：${branches[curSelBranch].detail || branches[curSelBranch].label || '—'}`;
+        bEl.textContent = `当前分支（${branches[curSelBranch].axisTag}）：${branches[curSelBranch].detail || branches[curSelBranch].label || '—'}`;
         item.appendChild(bEl);
       }
       const mEl = document.createElement('div');
       mEl.className = 'abs-supporting-proto';
-      mEl.textContent = `怎么测的：${p.methodText || '—'}`;
+      mEl.textContent = `${card.isDlc ? '规程与法条边界' : '怎么测的'}：${p.methodText || '—'}`;
       const rEl = document.createElement('div');
       rEl.className = 'abs-supporting-proto';
-      rEl.textContent = `实测结果：${p.resultText || '—'}`;
+      rEl.textContent = `${card.isDlc ? '后果与过程成本' : '实测结果'}：${p.resultText || '—'}`;
       item.appendChild(mEl);
       item.appendChild(rEl);
       suppWrap.appendChild(item);
     }
 
     const doiLink = $('abs-doi-link');
-    doiLink.href = p.doiUrl || (p.doi ? `https://doi.org/${p.doi}` : '#');
+    doiLink.textContent = card.isDlc ? '查看官方/原书依据 ↗' : '打开 DOI 原文 ↗';
+    doiLink.href = p.doiUrl || (p.doi ? `https://doi.org/${p.doi}` : (card.isDlc ? 'https://github.com/eternity4719/HowToLiveBetter' : '#'));
 
     const pmidLink = $('abs-pmid-link');
-    if (p.pmid) {
+    if (card.isDlc) {
+      pmidLink.href = 'https://creativecommons.org/licenses/by/4.0/';
+      pmidLink.textContent = 'CC BY 4.0 许可 ↗';
+      pmidLink.classList.remove('hidden');
+    } else if (p.pmid) {
       pmidLink.href = `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`;
+      pmidLink.textContent = 'PubMed ↗';
       pmidLink.classList.remove('hidden');
     } else {
+      pmidLink.textContent = 'PubMed ↗';
       pmidLink.classList.add('hidden');
     }
   }
@@ -5623,6 +5802,25 @@
           renderFeedFilterPanel();
         });
       });
+      document.querySelectorAll('#ff-dlc-chips .ff-dlc-chip[data-dlc]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const dlcId = chip.dataset.dlc;
+          if (dlcId) toggleDlcPack(dlcId);
+        });
+      });
+      const menuDlcBtn = $('btn-menu-dlc');
+      if (menuDlcBtn) {
+        menuDlcBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const moreMenu = $('more-menu');
+          if (moreMenu) moreMenu.classList.add('hidden');
+          $('btn-more-menu')?.setAttribute('aria-expanded', 'false');
+          ffPanel.classList.remove('hidden');
+          ffBtn.setAttribute('aria-expanded', 'true');
+          renderFeedFilterPanel();
+          $('ff-dlc-row')?.scrollIntoView({ block: 'nearest' });
+        });
+      }
       document.querySelectorAll('#ff-lane-chips .ff-chip[data-ff-lane]').forEach((chip) => {
         chip.addEventListener('click', () => {
           switchFeedLane(chip.dataset.ffLane);
@@ -6226,15 +6424,27 @@
     bindEvents();
     registerServiceWorker();
 
+    const spInit = new URLSearchParams(window.location.search);
+    const urlCardParam = spInit.get('card');
+    const urlTreeParam = spInit.get('tree');
+    const deepClean = String(urlCardParam || urlTreeParam || '').trim().toUpperCase();
+    if (deepClean.startsWith('TREE_FA') || deepClean.startsWith('APO_FA')) {
+      state.enabledDlcs.add('first_aid');
+    } else if (deepClean.startsWith('TREE_CD') || deepClean.startsWith('APO_CD')) {
+      state.enabledDlcs.add('cn_rules');
+    }
+
     try {
+      const dlcInitPromises = Array.from(state.enabledDlcs).map((dId) => ensureDlcBundleLoaded(dId).catch(() => null));
       const [packResp, gapResp] = await Promise.all([
         fetch('./trees_pack.json', { cache: 'no-cache' }),
-        fetch('./gap_resolutions.json', { cache: 'no-cache' }).catch(() => null)
+        fetch('./gap_resolutions.json', { cache: 'no-cache' }).catch(() => null),
+        ...dlcInitPromises
       ]);
       if (!packResp.ok) throw new Error(`HTTP ${packResp.status}`);
       const bundle = await packResp.json();
-      state.rawTreesBundle = bundle;
-      hydrateTreesBundle(bundle);
+      state.baseTreesBundle = bundle;
+      composeActiveBundle();
 
       if (gapResp && gapResp.ok) {
         try {
@@ -6245,14 +6455,12 @@
         }
       }
     } catch {
-      hydrateTreesBundle({ trees: [], papers: {}, paperToTreeMap: {} });
+      state.baseTreesBundle = { trees: [], papers: {}, paperToTreeMap: {} };
+      composeActiveBundle();
       showToast('命题证据树拉取失败，请检查网络连接');
     }
 
     rebuildQueue(null);
-    const spInit = new URLSearchParams(window.location.search);
-    const urlCardParam = spInit.get('card');
-    const urlTreeParam = spInit.get('tree');
     if (urlCardParam) {
       jumpToCardById(urlCardParam, urlTreeParam);
     } else {
@@ -6264,6 +6472,9 @@
     window.__EP_APP__ = {
     IME_PASTE_SAFE_LIMIT,
     SINGLE_MD_BUNDLE_LIMIT,
+    DLC_CATALOG,
+    toggleDlcPack,
+    composeActiveBundle,
     compileMarkdownPacket,
     compileSingleCardPacket,
     compileGapResearchBrief,

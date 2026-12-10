@@ -39,15 +39,19 @@ paper-cards-pwa/
 │   ├── curate_v21_pool.py    # 底层论文池清洗去重与严格公共经费标定
 │   ├── apply_v22_neon_pool.py # v22 Gemini 4 Neon 全池白话重铸与四本账薄弱板块新卡合并清洗管线
 │   ├── apply_v23_htlb_pool.py # v23 《高性价比人生指南》全书实证文献直采合并与免毅力标定管线
+│   ├── build_v24_dlc_and_gaps.py # v24 主盘补盲实证入池 + 双套独立 CC BY 4.0 DLC 扩展卡包编译管线
 │   ├── synthesize_v21_trees.py # 非传递中心点聚类 + 一卡一命题证据树离线合成管线（支持 --no-deepseek）
-│   └── apo_cli.py            # 外接 AI / Agent（如 AGY）零依赖命令行检索、避坑核查与自动打包接口
+│   └── apo_cli.py            # 外接 AI / Agent（如 AGY）零依赖命令行检索、DLC 挂载与自动打包接口
 ├── skills/
-│   └── apo-evidence/SKILL.md # 绑定 apo_cli.py 的本地 AGY 实证检索与排表技能（已同步至 ~/.gemini/config/skills）
+│   └── apo-evidence/SKILL.md # 绑定 apo_cli.py 的本地 AGY 实证+DLC 检索排表技能（同步至 ~/.gemini/config/skills）
 └── public/                   # 纯静态可部署根目录
-    ├── index.html            # 单页应用入口（主干短摘要 + 同族条件分支树 + 五维硬筛 + 自动打包）
-    ├── styles.css            # 高对比深色/浅色主题与零位移绝对栅格布局
-    ├── app.js                # 双层 CRDT 无损状态、证据树交互、五维行动一致硬筛、4500字智能打包/PKZIP 与 AI 编译器
-    ├── trees_pack.json       # v23 命题证据树主数据包（861 棵命题树无损统摄 1,365 篇论文）
+    ├── index.html            # 单页应用入口（主干短摘要 + 同族条件分支树 + 五维硬筛 + DLC 挂载开关）
+    ├── styles.css            # 高对比深色/浅色主题、零位移绝对栅格布局与双 DLC 专属色标
+    ├── app.js                # 双层 CRDT 无损状态、证据树交互、懒加载双 DLC、4500字智能打包/PKZIP 与 AI 编译器
+    ├── trees_pack.json       # v24 纯学术命题证据树主数据包（887 棵命题树无损统摄 1,393 篇论文）
+    ├── dlc/
+    │   ├── dlc_first_aid.json # 可选挂载 DLC 1：急救与高危避险规程包（19 棵树统摄 54 条权威规程 · CC BY 4.0）
+    │   └── dlc_cn_rules.json  # 可选挂载 DLC 2：中国法律·社保·财务防线包（99 棵树统摄 380 条规定 · 2026-10 基准）
     ├── cards_pack.json       # 历史单篇题库兼容快照
     ├── gap_resolutions.json  # 脚本 --resolve-gaps 产出的跨卡空白鉴真与 PICO 草案
     ├── manifest.json         # PWA 桌面全屏配置（display: standalone）
@@ -65,12 +69,16 @@ paper-cards-pwa/
 `["#防病筛查", "#睡眠精力", "#专注记忆", "#运动体能", "#饮食代谢", "#省钱避坑", "#居家安全", "#感官护眼"]`
 - 前端启动与导入备份时通过 `LEGACY_TAG_MAP` 自动将旧版 8 标签（如 `#睡眠恢复`→`#睡眠精力`、`#补剂摄入`→`#省钱避坑`）的 `UCB1` 曝光与正向权重无损归并至新标签。
 
-### 4.1.1 一卡一命题证据树 Schema（`public/trees_pack.json` · `v23` 主数据包）
-- **核心架构（遵循两大公理：① 不担风险、零主观评判；② 高信息差性价比）**：完整吸纳《高性价比人生指南》全书 34 章与 117 份核实记录中的全部可定量实验/队列文献，将 **1,365 篇**经核验的同行评审论文按非传递主题聚类合成为 **861 棵「命题证据树 (`TREE_xxx`)」**（`主干实证` 337 棵 / `前沿探索` 524 棵；八大场景均衡覆盖：`#运动体能` 339、`#防病筛查` 244、`#饮食代谢` 198、`#省钱避坑` 171、`#居家安全` 135、`#睡眠精力` 120、`#专注记忆` 115、`#感官护眼` 74），100% 无损保留全部单篇 `papers[APO_xxx]` 原摘要、DOI/PMID、经费披露（`funding.badge` / `independentStrict`，任何含商业关联或撤回归档的论文严禁进入主干 `root.basisPaperIds`）与同队列样本组标识 `sampleGroupId`。
+### 4.1.1 一卡一命题证据树 Schema（`public/trees_pack.json` · `v24` 主数据包 + `public/dlc/*.json` 双扩展包）
+- **核心架构（遵循两大公理：① 不担风险、零主观评判；② 高信息差性价比）**：
+  1. **纯血学术主盘（`trees_pack.json`）**：将 **1,393 篇**经核验的同行评审论文按非传递主题聚类合成为 **887 棵「命题证据树 (`TREE_xxx`)」**（`主干实证` 344 棵 / `前沿探索` 543 棵；八大场景均衡覆盖：`#运动体能` 339、`#防病筛查` 256、`#饮食代谢` 199、`#省钱避坑` 177、`#居家安全` 143、`#睡眠精力` 127、`#专注记忆` 121、`#感官护眼` 75），100% 无损保留全部单篇 `papers[APO_xxx]` 原摘要、DOI/PMID、经费披露与 `sampleGroupId`。
+  2. **双套可插拔懒加载 DLC 卡包（`public/dlc/`，默认关闭，不占首屏加载体积）**：将《高性价比人生指南》全部非实验论文类硬核内容统一重铸为 APo 零说教纪实风命题树（**全量挂载后总规模达 `1,005` 棵命题树 / `1,827` 条实证与法规规程档案**），开关偏好独立存储于 `apotheosis_dlc_prefs_v1`（零扰动主状态 CRDT 半格），卸载时本地已存批注与收藏 100% 无损保留：
+     - `dlc_first_aid.json`（`🚑 急救与高危避险 DLC`）：**19 棵命题树统摄 54 条**现场急救、中毒、动物/蛇/蜱咬伤、火灾/溺水/触电及高危红旗规程；
+     - `dlc_cn_rules.json`（`⚖️ 中国法律·社保·财务防线 DLC`）：**99 棵命题树统摄 380 条**中国大陆现行法规、劳动仲裁、防诈止付、程序员刑法红线、个税/公积金/医保共济、合同担保与过程成本账（左滑抽屉切换为「指南/法规依据 · `2026-10` 同步基准 · CC BY 4.0 署名链接」，且 `strictIndepRoot: false` 严格与公共经费学术主干隔离）。
 - **上短摘要 + 下条件分支树（零纵向滚动、零点击跳高）**：
   - 上方锁死 `top: 88px` 命题首句 + 固定高度 `主干短摘要`（`前沿探索` 栏 `root === null`，展示暗绛红警示横幅与 `探索实测概览`）；
   - 下方（原评论区位置）按视口高度动态分配 `3 / 4 / 5` 个单行槽位（`375×667 → 3`、`390×844 → 4`、`412×915 → 5`），展示 `剂量分叉 / 时机窗口 / 人群差异 / 对照底牌 / 载体形式 / 长短期 / 研究设计 / 场景条件` 分支及 `企资 / 探索` 客观标记；点击任一树枝在上方框**原地 `0px` 零位移预览**实测细节（点 `↩ 回主干` 还原），超出槽位时末槽显示 `+N 条细分研究 · 展开全树与原摘要 →`。
-- **高性价比五维行动一致硬筛（补齐钱 / 时间 / 毅力三本成本账）**：`💸 零花钱`（`zeroCost`，185 棵）、`⏱ ≤5分钟/次`（`quick5m`，30 棵，严格核对英文原摘要原词时长）、`⚡ 免毅力/一次性`（`oneOff`，42 棵，一次性设置/环境耗材替换/疫苗筛查/急救现场单次执行，无需日常消耗自律）、`🛡 反面避坑`（`nullDebunk`，25 棵，大样本阴性/假对照零净获益试验）、`🏛 独立经费主干`（`strictIndep`，26 棵）；多选求交时强制要求**同一主干或同一条行动分支同时满足**所选条件，杜绝跨分支拼凑假命中。
+- **高性价比五维行动一致硬筛（补齐钱 / 时间 / 毅力三本成本账）**：主盘命中 `💸 零花钱`（`zeroCost`，189 棵）、`⏱ ≤5分钟/次`（`quick5m`，30 棵，严格核对英文原摘要原词时长）、`⚡ 免毅力/一次性`（`oneOff`，43 棵；挂载双 DLC 后达 140 棵）、`🛡 反面避坑`（`nullDebunk`，25 棵）、`🏛 独立经费主干`（`strictIndep`，27 棵）；多选求交时强制要求**同一主干或同一条行动分支同时满足**所选条件，杜绝跨分支拼凑假命中。
 - **双粒度导出与手机输入法安全自动打包（`IME_PASTE_SAFE_LIMIT = 4500`）**：
   - 单卡导出窗支持一键切换 `🌳 整棵证据树（含未截断全部分支 + 全部纳入文献英文原摘要）` 与 `📄 仅当前选中单篇`；
   - 针对主流手机输入法单条剪贴板 `5,000` 字硬上限预留 `500` 字安全缓冲（`4,500` 字阈值）：`≤ 4,500` 字直接写入剪贴板；`4,501 ~ 120,000` 字自动打包下载单个 `.md` 附件（外部大模型聊天框可直接上传读取）并同步复制 `<180` 字引导提示词到剪贴板；`> 120,000` 字（或点击 `🗜 打包 .zip`）纯前端零依赖生成 UTF-8 `STORE + IEEE 802.3 CRC-32` 多分卷 `.zip`（含 `00-总览目录与AI排表主指令.md` 与按标签 `≤ 75,000` 字分卷）。
@@ -223,6 +231,6 @@ paper-cards-pwa/
     - **AI 排表回执反哺批注（`⇄ 粘贴 AI 回执`）**：导出提示词自动约定末尾 JSON 回执块，用户可直接将外部 AI 整篇回复粘贴进回执窗，自动提取各卡片执行时间窗写回本地 `note` 批注并导入新发现的跨卡空白；
     - **便签池可折叠全库秒搜（`🔍 搜全库`）**：主视图保持绝对零干扰，便签池顶栏可展开毫秒级全库检索（支持中文、英文、DOI、PMID、卡号），一键入池或跳回原卡；
     - **零服务器公共空白榜预留与 GitHub Pages 部署**：`public/app.js` 顶部预留 `REPO_ISSUES_URL` 常量（填入公开 GitHub 仓库 `issues/new` 地址即自动开启一键提交空白议题，默认置空零死链），并内置 `.github/workflows/pages.yml` 纯静态自动部署工作流。
-  - **外接 AI / Agent 命令行接口（`scripts/apo_cli.py` + `skills/apo-evidence/SKILL.md` · `v23`）与零 DeepSeek 离线合成模式**：
-    - `python3 scripts/apo_cli.py {stats,query,debunk,show,export,make-receipt}` 零第三方依赖直接读取本地 `public/trees_pack.json`（或 `--remote` gzip 线上包），保持与前端完全一致的单节点五维 ROI（`zeroCost,quick5m,oneOff,nullDebunk,strictIndep`）求交过滤与 `4,500` 字超限自动打包 / `.zip` 分卷导出；配套 `skills/apo-evidence/SKILL.md` 供 AGY 等本地 Agent 自动检索实证树、核查时间窗拮抗并生成可反哺 PWA 的 `AI 回执 JSON`；
+  - **外接 AI / Agent 命令行接口（`scripts/apo_cli.py` + `skills/apo-evidence/SKILL.md` · `v24`）与零 DeepSeek 离线合成模式**：
+    - `python3 scripts/apo_cli.py [--dlc {none,first_aid,cn_rules,all}] {stats,query,debunk,show,export,make-receipt}` 零第三方依赖直接读取本地 `public/trees_pack.json` 与可选 `public/dlc/*.json`（或 `--remote` gzip 线上包），保持与前端完全一致的单节点五维 ROI（`zeroCost,quick5m,oneOff,nullDebunk,strictIndep`）求交过滤与 `4,500` 字超限自动打包 / `.zip` 分卷导出；配套 `skills/apo-evidence/SKILL.md` 供 AGY 等本地 Agent 按需组合纯学术实证与双套 DLC 规程并生成可反哺 PWA 的 `AI 回执 JSON`；
     - `python3 scripts/synthesize_v21_trees.py --export-uncached <jobs.json>` 与 `--no-deepseek` 支持完全脱离 DeepSeek API，由外部工作流（如 `Gemini 4 Neon`）批量写入 `data/raw_cache/v21_tree_synth_cache.json` 后确定性编译并通过 `build_cards.py --validate` 全量零违规验收。

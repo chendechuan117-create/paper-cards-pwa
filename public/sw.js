@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'apo-shell-v23';
-const DATA_CACHE = 'apo-data-v23';
+const SHELL_CACHE = 'apo-shell-v24';
+const DATA_CACHE = 'apo-data-v24';
 const REQUIRED_DATA_ASSETS = [
   './trees_pack.json'
 ];
@@ -49,10 +49,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // stale-while-revalidate for trees_pack.json, cards_pack.json & gap_resolutions.json
+  // stale-while-revalidate for trees_pack.json, cards_pack.json, gap_resolutions.json & lazy-mounted DLC packs
   const isDataAsset =
     url.pathname.endsWith('/trees_pack.json') ||
     url.pathname === '/trees_pack.json' ||
+    url.pathname.includes('/dlc/dlc_') ||
     url.pathname.endsWith('/cards_pack.json') ||
     url.pathname === '/cards_pack.json' ||
     url.pathname.endsWith('/gap_resolutions.json') ||

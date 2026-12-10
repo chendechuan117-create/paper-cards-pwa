@@ -36,6 +36,7 @@
               <span id="backup-dot" class="backup-dot hidden" title="建议备份便签数据"></span>
             </button>
             <div id="more-menu" class="popover-menu hidden" role="menu">
+              <button id="btn-menu-dlc" class="menu-item" type="button" role="menuitem">📦 扩展卡包 DLC (0/2)</button>
               <button id="btn-toggle-theme" class="menu-item" type="button" role="menuitem">切换日/夜主题</button>
               <button id="btn-export-backup" class="menu-item" type="button" role="menuitem">导出全量备份 (.json)</button>
               <label class="menu-item menu-file-label" role="menuitem">
@@ -58,6 +59,13 @@
             <button type="button" class="ff-chip ff-roi-chip" data-roi="oneOff" aria-pressed="false">⚡ 免毅力/一次性</button>
             <button type="button" class="ff-chip ff-roi-chip" data-roi="nullDebunk" aria-pressed="false">🛡 反面避坑</button>
             <button type="button" class="ff-chip ff-roi-chip" data-roi="strictIndep" aria-pressed="false">🏛 独立经费主干</button>
+          </div>
+        </div>
+        <div class="ff-row" id="ff-dlc-row">
+          <span class="ff-title">扩展卡包 DLC（默认关闭，开启后懒加载混排 · CC BY 4.0 改编自《高性价比人生指南》）</span>
+          <div class="ff-chips" id="ff-dlc-chips">
+            <button type="button" class="ff-chip ff-dlc-chip" data-dlc="first_aid" aria-pressed="false">🚑 急救与高危避险 DLC</button>
+            <button type="button" class="ff-chip ff-dlc-chip" data-dlc="cn_rules" aria-pressed="false">⚖️ 中国法律·社保·财务防线 DLC</button>
           </div>
         </div>
         <div class="ff-row">
